@@ -5,16 +5,19 @@ import { createRequire } from 'node:module'
 import { perfunc } from '@nperf/perfunc/native'
 import { cases, measure, batch } from './measure.js'
 
-const flags =
-  readFileSync('/proc/cpuinfo', 'utf8')
-    .match(/^flags\s*:\s*(.*)$/m)?.[1]
-    .split(' ') ?? []
-assert.ok(
-  flags.includes('avx2') && flags.includes('avx512f'),
-  'Need both CPU widths for comparison',
-)
+const arm = process.arch === 'arm64' && process.platform === 'darwin'
+if (!arm) {
+  const flags =
+    readFileSync('/proc/cpuinfo', 'utf8')
+      .match(/^flags\s*:\s*(.*)$/m)?.[1]
+      .split(' ') ?? []
+  assert.ok(
+    flags.includes('avx2') && flags.includes('avx512f'),
+    'Need both CPU widths for comparison',
+  )
+}
 const require = createRequire(import.meta.url)
-const variants = [256, 512].flatMap((bits) =>
+const variants = (arm ? [128] : [256, 512]).flatMap((bits) =>
   [0, 1, 2, 4, 8].map((unroll) => ({ bits, unroll })),
 )
 console.log('operation,precision,elements,bytes,variant,ns')
@@ -49,12 +52,17 @@ for (const [name, { expression, args, js }] of Object.entries(cases)) {
       const path = Object.keys(require.cache).find(
         (k) => k.endsWith('.node') && !before.has(k),
       )
-      const asm = execFileSync('objdump', ['-d', path], { encoding: 'utf8' })
-      assert.ok(
-        asm.includes(bits === 512 ? '%zmm' : '%ymm'),
-        name + ' missing ' + bits + '-bit instructions',
-      )
-      if (bits === 256) assert.ok(!asm.includes('%zmm'))
+      if (arm) {
+        const asm = execFileSync('otool', ['-tvV', path], { encoding: 'utf8' })
+        assert.match(asm, /fmul\.(4s|2d)|fdiv\.(4s|2d)/)
+      } else {
+        const asm = execFileSync('objdump', ['-d', path], { encoding: 'utf8' })
+        assert.ok(
+          asm.includes(bits === 512 ? '%zmm' : '%ymm'),
+          name + ' missing ' + bits + '-bit instructions',
+        )
+        if (bits === 256) assert.ok(!asm.includes('%zmm'))
+      }
       return op
     })
     for (const n of [

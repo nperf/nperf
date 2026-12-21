@@ -48,3 +48,5 @@ To run the example from the workspace root, build @nperf/simd followed by @nperf
 ## Benchmark
 
 After building both workspaces, run `npm run bench -w @nperf/perfunc` from the repository root to compare native, Wasm and handwritten JavaScript loops.
+
+On Linux x64 with AVX2 and AVX-512F, or macOS arm64, use `npm run bench:width -w @nperf/perfunc` to compare native loop unrolling and effective data throughput. The benchmark checks emitted instructions with objdump on Linux and otool on macOS. It reuses outputs and tests array lengths up to 16,777,216. Divide the bytes column by nanoseconds for effective decimal GB/s. The copy reference uses TypedArray.set. Cache hits count as useful data, and hardware memory traffic can differ.
