@@ -1,0 +1,25 @@
+{
+  "name": "@nperf/simd",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./dist/index.js",
+    "./native": "./dist/native.js",
+    "./wasm": "./dist/wasm.js",
+    "./auto": {
+      "node": "./dist/auto.js",
+      "default": "./dist/browser.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --test test.js"
+  },
+  "dependencies": {
+    "@nperf/bindgen": "^0.1.0"
+  }
+}

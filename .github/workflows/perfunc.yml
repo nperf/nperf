@@ -1,0 +1,47 @@
+name: Perfunc x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/perfunc-x64]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
+    env:
+      CCACHE_DISABLE: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - name: Record CPU and toolchain
+        run: |
+          test "$(uname -m)" = x86_64
+          mkdir results
+          {
+            echo "Commit $GITHUB_SHA"
+            uname -a
+            lscpu
+            node --version
+            clang --version
+          } | tee results/host.txt
+          grep -m1 'Model name:' results/host.txt >> "$GITHUB_STEP_SUMMARY"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build -w @nperf/simd -w @nperf/perfunc
+      - run: npm test -w @nperf/simd -w @nperf/perfunc
+      - name: Benchmark three independent caches
+        run: |
+          for i in 1 2 3; do
+            NPERF_CACHE="$(mktemp -d)" npm run --silent bench -w @nperf/perfunc | tee "results/run$i.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perfunc-x64-${{ matrix.sample }}
+          path: results/
+          if-no-files-found: error

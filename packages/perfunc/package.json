@@ -1,0 +1,23 @@
+{
+  "name": "@nperf/perfunc",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./dist/auto.js",
+    "./wasm": "./dist/wasm.js",
+    "./native": "./dist/native.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "bench": "node bench.js",
+    "test": "tsc --ignoreConfig --noEmit --module nodenext --strict --types node test.ts && node --test test.ts promotion.test.js"
+  },
+  "dependencies": {
+    "@nperf/simd": "^0.1.0",
+    "acorn": "^8.19.0"
+  }
+}

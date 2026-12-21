@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>perfunc · WebAssembly SIMD</title>
+<script type="importmap">
+{
+  "imports": {
+    "@nperf/perfunc": "./dist/auto.js",
+    "@nperf/simd/auto": "../simd/dist/browser.js",
+    "@nperf/simd/wasm": "../simd/dist/wasm.js",
+    "acorn": "../../node_modules/acorn/dist/acorn.mjs"
+  }
+}
+</script>
+<pre id="result">Loading…</pre>
+<script type="module">
+  import { perfunc, wasmArrays } from '@nperf/perfunc'
+  const normalize = perfunc((x, mean, std) => (x - mean) / std)
+  for (const Type of [Float32Array, Float64Array]) {
+    const x = new Type([1, 3, 5, 7, 9])
+    const y = normalize(x, 5, 2)
+    const [input, output] = wasmArrays(Type, 1025)
+    input.fill(9)
+    normalize.into(output, input, 5, 2)
+    if (!output.every(v => v === 2)) throw Error('Incorrect direct result')
+    if (y.join() !== '-2,-1,0,1,2') throw Error('Incorrect result')
+  }
+  document.querySelector('#result').textContent = 'WASM SIMD passed in both precisions'
+</script>
