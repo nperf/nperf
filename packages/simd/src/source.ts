@@ -53,11 +53,19 @@ export function source(...[code, scalar, double]: Parameters<Compiler>) {
     )
     return lines.join('\n')
   }
+  // Diagnostic caps never bypass runtime CPU checks. The generated header
+  // is part of the cache key, including any loop tuning.
+  const bits = Number(process.env.NPERF_SIMD_BITS ?? 512)
+  const unroll = Number(process.env.NPERF_UNROLL ?? 0)
+  if (![128, 256, 512].includes(bits) || ![0, 1, 2, 4, 8].includes(unroll))
+    throw RangeError('Invalid SIMD width or unroll factor')
+  const pragma = unroll ? '#pragma clang loop unroll_count(' + unroll + ')' : ''
   function loop(bits: number) {
     return `static inline void map${bits}(${signature}){
    enum { lanes=${bits / (double ? 64 : 32)} };
    typedef T V __attribute__((ext_vector_type(lanes)));
    unsigned p=0;
+   ${pragma}
    for(;p+lanes<=(unsigned)n;p+=lanes){${body(true)}}
    for(;p<(unsigned)n;++p){${body(false)}}
    }`
@@ -65,12 +73,19 @@ export function source(...[code, scalar, double]: Parameters<Compiler>) {
   const header = `typedef ${type} T;
  #pragma clang fp contract(off)
  ${loop(128)}
- #ifdef __x86_64__
+ #if defined(__x86_64__) && ${bits} >= 256
  __attribute__((target("avx2")))
  ${loop(256)}
  #endif
+ #if defined(__x86_64__) && ${bits} >= 512
+ __attribute__((target("avx512f")))
+ ${loop(512)}
+ #endif
  static inline void run(${signature}){
- #ifdef __x86_64__
+ #if defined(__x86_64__) && ${bits} >= 512
+ if(__builtin_cpu_supports("avx512f")){map512(${args});return;}
+ #endif
+ #if defined(__x86_64__) && ${bits} >= 256
  if(__builtin_cpu_supports("avx2")){map256(${args});return;}
  #endif
  map128(${args});

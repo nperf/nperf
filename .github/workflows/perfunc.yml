@@ -35,6 +35,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build -w @nperf/simd -w @nperf/perfunc
       - run: npm test -w @nperf/simd -w @nperf/perfunc
+      - name: Compare AVX2 and AVX-512 with different loop unroll counts
+        run: |
+          if grep -qw avx512f /proc/cpuinfo; then
+            NPERF_CACHE="$(mktemp -d)" npm run --silent bench:width -w @nperf/perfunc > results/width.csv
+          else
+            echo "AVX-512 unavailable" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Benchmark three independent caches
         run: |
           for i in 1 2 3; do

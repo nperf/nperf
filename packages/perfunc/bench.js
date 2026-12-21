@@ -5,33 +5,7 @@ import { perfunc as auto, wasmArrays } from '@nperf/perfunc'
 import { perfunc as native } from '@nperf/perfunc/native'
 import { perfunc as wasm } from '@nperf/perfunc/wasm'
 
-const cases = {
-  square: {
-    expression: (x) => x * x,
-    args: (x) => [x],
-    js(out, x) {
-      for (let i = 0; i < x.length; i++) out[i] = x[i] * x[i]
-      return out
-    },
-  },
-  normalize: {
-    expression: (x, mean, std) => (x - mean) / std,
-    args: (x) => [x, 0.375, 1.75],
-    js(out, x, mean, std) {
-      for (let i = 0; i < x.length; i++) out[i] = (x[i] - mean) / std
-      return out
-    },
-  },
-  distance: {
-    expression: (x, y) => Math.sqrt(x * x + y * y),
-    args: (x, y) => [x, y],
-    js(out, x, y) {
-      for (let i = 0; i < x.length; i++)
-        out[i] = Math.sqrt(x[i] * x[i] + y[i] * y[i])
-      return out
-    },
-  },
-}
+import { cases, measure, batch } from './measure.js'
 const sizes = [
   1, 16, 64, 128, 256, 384, 512, 640, 768, 896, 1024, 1280, 1536, 2048, 3072,
   4096, 8192, 16384, 32768, 65536, 262144, 1048576,
@@ -104,30 +78,6 @@ console.log(
 )
 console.log('output elements js native wasm auto wasmDirect(reuse only)')
 
-let sink = 0
-function batch(fn, count) {
-  let total = 0
-  const start = performance.now()
-  for (let i = 0; i < count; i++) total += fn()[0]
-  const elapsed = performance.now() - start
-  sink += total
-  return elapsed
-}
-function measure(fns, limit) {
-  const counts = fns.map((fn) => {
-    let n = 1
-    while (n < limit && batch(fn, n) < 1) n = Math.min(n * 2, limit)
-    return n
-  })
-  const times = fns.map(() => [])
-  for (let round = 0; round < 9; round++)
-    for (let j = 0; j < fns.length; j++) {
-      const i = (round + j) % fns.length
-      times[i].push((batch(fns[i], counts[i]) * 1e6) / counts[i])
-    }
-  return times.map((t) => Math.round(t.sort((a, b) => a - b)[4]))
-}
-
 for (const reuse of [true, false]) {
   for (const n of sizes) {
     const values = inputs(n)
@@ -175,4 +125,3 @@ for (const reuse of [true, false]) {
     console.log(reuse ? 'reuse' : 'new', n, ...measure(fns, limit))
   }
 }
-assert.ok(Number.isFinite(sink))
