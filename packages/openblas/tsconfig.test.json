@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": [
+    "test/*.ts",
+    "bindgen.config.ts"
+  ],
+  "contentMappers": [
+    {
+      "package": "@nperf/bindgen",
+      "extensions": [
+        ".h"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+export type Capability = 'blas' | 'lapack' | 'fft'
+
+// In automatic mode prefer the native macOS framework, then the portable libraries.
+export const providers = {
+  accelerate: ['blas', 'lapack', 'fft'],
+  openblas: ['blas', 'lapack'],
+  fftw: ['fft'],
+  mkl: ['blas', 'lapack', 'fft'],
+  blis: ['blas'],
+  netlib: ['blas', 'lapack'],
+} satisfies Record<string, Capability[]>
+export type Backend = keyof typeof providers
+
+export function candidates(kind: Capability): Backend[] {
+  return (Object.keys(providers) as Backend[]).filter((name) =>
+    (providers[name] as Capability[]).includes(kind),
+  )
+}
+
+export function backend(
+  kind: Capability,
+  resolve: (id: string) => string,
+): Backend {
+  const name =
+    process.env['NPERF_' + kind.toUpperCase()] ?? process.env.NPERF_BACKEND
+  const options = candidates(kind)
+  if (name !== undefined && !options.some((p) => p === name))
+    throw Error('Unknown backend for ' + kind + ': ' + name)
+  if (name === 'accelerate' && process.platform !== 'darwin')
+    throw Error('Accelerate requires macOS')
+  const available = options.filter(
+    (p) =>
+      (!name || name === p) &&
+      (p !== 'accelerate' || process.platform === 'darwin'),
+  )
+  for (const p of available) {
+    try {
+      resolve('@nperf/' + p)
+      return p
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ERR_MODULE_NOT_FOUND')
+        throw error
+    }
+  }
+  throw Error(
+    'Install ' +
+      available.map((p) => '@nperf/' + p).join(' or ') +
+      ' for ' +
+      kind,
+  )
+}

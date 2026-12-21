@@ -1,0 +1,99 @@
+import type { Size, Extent, FunctionRule } from '@nperf/bindgen'
+
+type Buffers = Record<string, Extent>
+const x = { count: 'n', stride: 'incx' },
+  y = { count: 'n', stride: 'incy' }
+const pair = { x, y }
+const one = { count: 1 }
+const dense = (count: Size, width: Size, stride: string): Extent => ({
+  count,
+  width,
+  stride,
+})
+const choose = (when: string, then: Size, otherwise: Size): Size => ({
+  when,
+  equals: 111,
+  then,
+  otherwise,
+})
+const transposed = (letter: string, m: string, n: string, flag = 'transA') =>
+  dense(choose(flag, m, n), choose(flag, n, m), 'ld' + letter)
+const dim: Size = { when: 'side', equals: 141, then: 'm', otherwise: 'n' }
+const square = dense('n', 'n', 'lda')
+const packed: Extent = {
+  count: { divide: [{ multiply: ['n', { add: ['n', 1] }] }, 2] },
+}
+const band = dense('n', { add: ['k', 1] }, 'lda')
+const mv = {
+  x: { count: choose('transA', 'n', 'm'), stride: 'incx' },
+  y: { count: choose('transA', 'm', 'n'), stride: 'incy' },
+}
+const triangular = { a: dense(dim, dim, 'lda'), b: dense('m', 'n', 'ldb') }
+const rankK = { a: transposed('a', 'n', 'k'), c: dense('n', 'n', 'ldc') }
+const gemm = {
+  a: transposed('a', 'm', 'k'),
+  b: transposed('b', 'k', 'n', 'transB'),
+  c: dense('m', 'n', 'ldc'),
+}
+function complex(buffers: Buffers): Buffers {
+  return Object.fromEntries(
+    Object.entries(buffers).map(([name, extent]) => [
+      name,
+      { ...extent, components: 2 },
+    ]),
+  )
+}
+
+export const buffers: Record<string, Buffers> = {
+  asum: { x },
+  nrm2: { x },
+  scal: { x },
+  iamax: { x },
+  copy: pair,
+  swap: pair,
+  dot: pair,
+  axpy: pair,
+  dsdot: pair,
+  sdsdot: pair,
+  rot: pair,
+  rotm: { ...pair, p: { count: 5 } },
+  rotg: { a: one, b: one, c: one, s: one },
+  rotmg: { d1: one, d2: one, b1: one, p: { count: 5 } },
+  gemv: { ...mv, a: dense('m', 'n', 'lda') },
+  gbmv: { ...mv, a: dense('m', { add: [{ add: ['kl', 'ku'] }, 1] }, 'lda') },
+  ger: { x: { count: 'm', stride: 'incx' }, y, a: dense('m', 'n', 'lda') },
+  symv: { a: square, ...pair },
+  syr: { a: square, x },
+  syr2: { a: square, ...pair },
+  sbmv: { a: band, ...pair },
+  spmv: { ap: packed, ...pair },
+  spr: { ap: packed, x },
+  spr2: { ap: packed, ...pair },
+  trmv: { a: square, x },
+  trsv: { a: square, x },
+  tbmv: { a: band, x },
+  tbsv: { a: band, x },
+  tpmv: { ap: packed, x },
+  tpsv: { ap: packed, x },
+  gemm,
+  symm: { ...triangular, c: gemm.c },
+  trmm: triangular,
+  trsm: triangular,
+  syrk: rankK,
+  syr2k: { ...rankK, b: transposed('b', 'n', 'k') },
+  complex_dotu_sub: complex({ ...pair, output: one }),
+  complex_dotc_sub: complex({ ...pair, output: one }),
+  complex_axpy: complex({ ...pair, alpha: one }),
+  complex_scal: complex({ x, alpha: one }),
+  complex_copy: complex(pair),
+  complex_swap: complex(pair),
+  complex_gemm: complex({ ...gemm, alpha: one, beta: one }),
+}
+export function comparisons(op: string): FunctionRule['comparisons'] {
+  if (op === 'gbmv')
+    return [
+      ['kl', '<', 'm'],
+      ['ku', '<', 'n'],
+    ]
+  if (['sbmv', 'tbmv', 'tbsv'].includes(op)) return [['k', '<', 'n']]
+}

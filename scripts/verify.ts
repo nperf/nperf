@@ -1,0 +1,101 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+import { candidates, providers, type Capability } from '../shared/backend.ts'
+import { selected } from '../shared/native.ts'
+
+const names = selected()
+const options = (kind: Capability) =>
+  candidates(kind).filter((n) => names.includes(n))
+const archives = [...['blas', 'lapack', 'fft'], ...names].flatMap((name) => {
+  const { version } = JSON.parse(
+    readFileSync('packages/' + name + '/package.json', 'utf8'),
+  )
+  const files = [name]
+  if (name in providers)
+    files.push(name + '-' + process.platform + '-' + process.arch)
+  return files.map((n) =>
+    resolve('release/nperf-' + n + '-' + version + '.tgz'),
+  )
+})
+for (const kind of ['blas', 'lapack', 'fft'] as const)
+  if (!options(kind).length)
+    throw Error('Package tests require a provider for ' + kind)
+const cwd = mkdtempSync(join(tmpdir(), 'nperf-consumer-'))
+try {
+  writeFileSync(join(cwd, 'package.json'), '{"type":"module","private":true}')
+  execFileSync(
+    'npm',
+    [
+      'install',
+      '--offline',
+      '--cache',
+      join(cwd, 'cache'),
+      '--ignore-scripts',
+      '--no-audit',
+      '--no-fund',
+      ...archives,
+    ],
+    { cwd, stdio: 'inherit' },
+  )
+  writeFileSync(
+    join(cwd, 'verify.ts'),
+    `
+    import assert from 'node:assert/strict'
+    import {ddot,backend as b} from '@nperf/blas'
+    import {dgesv,backend as l} from '@nperf/lapack'
+    import {rfft,irfft,backend as f} from '@nperf/fft'
+    ${names.map((n) => 'import * as ' + n + " from '@nperf/" + n + "'").join('\n')}
+    const installed = { ${names.join(', ')} }
+    const provider = (name: string) => installed[name as keyof typeof installed]
+    assert.equal(f,process.env.NPERF_FFT)
+    assert.equal(rfft,(provider(f) as typeof ${options('fft')[0]}).fft.rfft)
+    const signal=new Float64Array([2,4,8,1,3])
+    const out=irfft(rfft(signal),new Float64Array(signal.length))
+    assert.ok(out.every((v,i)=>Math.abs(v-signal[i])<1e-10))
+    assert.equal(b,process.env.NPERF_BLAS)
+    assert.equal(l,process.env.NPERF_LAPACK)
+    assert.equal(ddot,(provider(b) as typeof ${options('blas')[0]}).blas.ddot)
+    assert.equal(dgesv,(provider(l) as typeof ${options('lapack')[0]}).lapack.dgesv)
+    const x=new Float64Array([3,4])
+    assert.equal(ddot(2,x,1,x,1),25)
+    const a=new Float64Array([1,2,3,5]),rhs=new Float64Array([5,13])
+    assert.equal(dgesv(101,2,1,a,2,new Int32Array(2),rhs,1),0)
+    assert.ok(Math.abs(rhs[0]-1)<1e-10 && Math.abs(rhs[1]-2)<1e-10)
+    console.log(b,l,f,'passed')
+  `,
+  )
+  execFileSync(
+    'tsc',
+    [
+      '--module',
+      'nodenext',
+      '--strict',
+      '--noEmit',
+      '--typeRoots',
+      resolve('node_modules/@types'),
+      '--types',
+      'node',
+      'verify.ts',
+    ],
+    { cwd, stdio: 'inherit' },
+  )
+  for (const blas of options('blas'))
+    for (const lapack of options('lapack'))
+      for (const fft of options('fft')) {
+        execFileSync(process.execPath, ['verify.ts'], {
+          cwd,
+          stdio: 'inherit',
+          env: {
+            ...process.env,
+            NPERF_BLAS: blas,
+            NPERF_LAPACK: lapack,
+            NPERF_FFT: fft,
+          },
+        })
+      }
+} finally {
+  rmSync(cwd, { recursive: true, force: true })
+}

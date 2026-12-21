@@ -1,0 +1,92 @@
+name: Test and benchmark
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04"]' || '["ubuntu-24.04","macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    env:
+      MKL_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      BLIS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'macOS'
+        run: brew install openblas fftw blis
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libopenblas-dev liblapacke-dev libfftw3-dev libblis-dev libblas-dev liblapack-dev
+          for lib in blas lapack; do
+            sudo update-alternatives --set lib$lib.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/$lib/lib$lib.so.3
+          done
+          python3 -m venv "$RUNNER_TEMP/intel"
+          "$RUNNER_TEMP/intel/bin/pip" install mkl mkl-include
+          echo "MKLROOT=$RUNNER_TEMP/intel" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/intel/lib" >> "$GITHUB_ENV"
+          echo "NPERF_PROVIDERS=openblas,fftw,blis,netlib,mkl" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run sync && git diff --exit-code
+      - run: npm test
+      - if: github.event_name != 'workflow_dispatch'
+        run: node scripts/run.ts package && npm run test:packages
+      - name: Benchmark Linux x64
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          test "$(uname -m)" = x86_64
+          mkdir results
+          {
+            echo "Commit $GITHUB_SHA"
+            uname -a
+            lscpu
+            node --version
+            "$MKLROOT/bin/pip" freeze
+            dpkg-query -W 'libopenblas*' 'libblis*' 'liblapack*' 'libblas*' 'libfftw*'
+            for addon in packages/*/build/*/bindings.node; do
+              echo "$addon"
+              ldd "$addon"
+            done
+          } > results/host.txt
+          npm run bench | tee results/timings.txt
+          {
+            echo '## Linux x64 · single thread · median ns/call'
+            echo
+            grep -m1 'Model name:' results/host.txt
+            echo
+            echo '| Provider | Dot 65,536 | GEMM 256² | GESV 128² | RFFT 1,024 |'
+            echo '|---|---:|---:|---:|---:|'
+            awk '
+              $2 == "provider" { p = $3 }
+              $2 == "linux" && $3 == "x64" { p = $4 }
+              /^dot 65536 bindgen/ { dot[p] = $4 }
+              /^gemm 256 bindgen/ { gemm[p] = $4 }
+              /^gesv 128 preallocated bindgen/ { gesv[p] = $5 }
+              /^float64 1024 / { fft[p] = $5 }
+              END {
+                n = split(ENVIRON["NPERF_PROVIDERS"], names, ",")
+                for (i = 1; i <= n; i++) {
+                  p = names[i]
+                  if (!(p in dot || p in gesv || p in fft)) exit 1
+                  print "|", p, "|", dot[p], "|", gemm[p], "|", gesv[p], "|", fft[p], "|"
+                }
+              }
+            ' results/timings.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: linux-x64-benchmarks
+          path: results/
+          if-no-files-found: error

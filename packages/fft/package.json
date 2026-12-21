@@ -1,0 +1,45 @@
+{
+  "name": "@nperf/fft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./bindgen": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": "./test/conformance.js"
+  },
+  "files": [
+    "dist",
+    "index.js",
+    "index.d.ts",
+    "test/conformance.js",
+    "nperf_fft.h"
+  ],
+  "scripts": {
+    "build": "tsc && tsc --ignoreConfig ../../shared/backend.ts --module nodenext --outDir dist --types node --skipLibCheck",
+    "test": "node --test test/*.test.js && tsc -p tsconfig.test.json",
+    "bench": "node benchmarks/run.js"
+  },
+  "peerDependencies": {
+    "@nperf/accelerate": "^0.1.0",
+    "@nperf/fftw": "^0.1.0",
+    "@nperf/mkl": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@nperf/accelerate": {
+      "optional": true
+    },
+    "@nperf/fftw": {
+      "optional": true
+    },
+    "@nperf/mkl": {
+      "optional": true
+    }
+  }
+}

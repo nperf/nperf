@@ -1,0 +1,52 @@
+{
+  "name": "@nperf/lapack",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./api.d.ts",
+      "default": "./index.js"
+    },
+    "./bindgen": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": "./test/conformance.js"
+  },
+  "files": [
+    "dist",
+    "api.d.ts",
+    "index.js",
+    "test/conformance.js"
+  ],
+  "scripts": {
+    "build": "tsc && tsc --ignoreConfig ../../shared/backend.ts --module nodenext --outDir dist --types node --skipLibCheck",
+    "test": "node --test test/*.test.js && tsc -p tsconfig.test.json",
+    "bench": "node benchmarks/run.js"
+  },
+  "peerDependencies": {
+    "@nperf/accelerate": "^0.1.0",
+    "@nperf/openblas": "^0.1.0",
+    "@nperf/mkl": "^0.1.0",
+    "@nperf/netlib": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@nperf/accelerate": {
+      "optional": true
+    },
+    "@nperf/openblas": {
+      "optional": true
+    },
+    "@nperf/mkl": {
+      "optional": true
+    },
+    "@nperf/netlib": {
+      "optional": true
+    }
+  }
+}

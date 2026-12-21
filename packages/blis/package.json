@@ -1,0 +1,21 @@
+{
+  "name": "@nperf/blis",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./bindgen": "./bindgen.config.ts",
+    "./blas/abi": "./build/blas/abi.json"
+  },
+  "scripts": {
+    "build": "bindgen generate build/blas",
+    "test": "node --test ../../test/provider.js"
+  },
+  "devDependencies": {
+    "@nperf/blas": "^0.1.0"
+  }
+}

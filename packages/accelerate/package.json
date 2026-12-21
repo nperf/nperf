@@ -1,0 +1,24 @@
+{
+  "name": "@nperf/accelerate",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./bindgen": "./bindgen.config.ts",
+    "./blas/abi": "./build/blas/abi.json",
+    "./lapack/abi": "./build/lapack/abi.json"
+  },
+  "scripts": {
+    "build": "bindgen generate build",
+    "test": "node --test ../../test/provider.js && tsc -p tsconfig.test.json --runExternalCode && node --import @nperf/bindgen/register test/import.ts"
+  },
+  "devDependencies": {
+    "@nperf/blas": "^0.1.0",
+    "@nperf/lapack": "^0.1.0",
+    "@nperf/fft": "^0.1.0"
+  }
+}
