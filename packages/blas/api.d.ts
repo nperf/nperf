@@ -259,4 +259,4 @@ export declare function scale(alpha: number, x: Float64Array): Float64Array;
 export declare function matmul(a: Float32Array, b: Float32Array, k: number): Float32Array;
 export declare function matmul(a: Float64Array, b: Float64Array, k: number): Float64Array;
 
-export declare const backend: "accelerate" | "openblas" | "mkl" | "blis" | "netlib"
+export declare const backend: "accelerate" | "openblas" | "mkl" | "blis" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

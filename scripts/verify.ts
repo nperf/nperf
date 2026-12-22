@@ -14,12 +14,13 @@ rmSync(receipt, { force: true })
 const names = selected()
 const options = (kind: Capability) =>
   candidates(kind).filter((n) => names.includes(n))
+const identifier = (name: string) => name.replaceAll('-', '_')
 const archives = [...['blas', 'lapack', 'fft'], ...names].flatMap((name) => {
   const { version } = JSON.parse(
     readFileSync('packages/' + name + '/package.json', 'utf8'),
   )
   const files = [name]
-  if (name in providers)
+  if (name in providers && name !== 'openblas-wasm')
     files.push(name + '-' + process.platform + '-' + process.arch)
   return files.map((n) =>
     resolve('release/nperf-' + n + '-' + version + '.tgz'),
@@ -52,8 +53,8 @@ try {
     import {ddot,backend as b} from '@nperf/blas'
     import {dgesv,backend as l} from '@nperf/lapack'
     import {rfft,irfft,backend as f} from '@nperf/fft'
-    ${names.map((n) => 'import * as ' + n + " from '@nperf/" + n + "'").join('\n')}
-    const installed = { ${names.join(', ')} }
+    ${names.map((n) => 'import * as ' + identifier(n) + " from '@nperf/" + n + "'").join('\n')}
+    const installed = { ${names.map((n) => JSON.stringify(n) + ':' + identifier(n)).join(', ')} }
     const provider = (name: string) => installed[name as keyof typeof installed]
     assert.equal(f,process.env.NPERF_FFT)
     assert.equal(rfft,(provider(f) as typeof ${options('fft')[0]}).fft.rfft)
@@ -62,7 +63,7 @@ try {
     assert.ok(out.every((v,i)=>Math.abs(v-signal[i])<1e-10))
     assert.equal(b,process.env.NPERF_BLAS)
     assert.equal(l,process.env.NPERF_LAPACK)
-    assert.equal(ddot,(provider(b) as typeof ${options('blas')[0]}).blas.ddot)
+    assert.equal(ddot,(provider(b) as typeof ${identifier(options('blas')[0])}).blas.ddot)
     assert.equal(dgesv,(provider(l) as typeof ${options('lapack')[0]}).lapack.dgesv)
     const x=new Float64Array([3,4])
     assert.equal(ddot(2,x,1,x,1),25)

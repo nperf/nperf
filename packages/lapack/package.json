@@ -33,7 +33,9 @@
     "@nperf/accelerate": "^0.1.0",
     "@nperf/openblas": "^0.1.0",
     "@nperf/mkl": "^0.1.0",
-    "@nperf/netlib": "^0.1.0"
+    "@nperf/netlib": "^0.1.0",
+    "@nperf/aocl": "^0.1.0",
+    "@nperf/armpl": "^0.1.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {
@@ -46,6 +48,12 @@
       "optional": true
     },
     "@nperf/netlib": {
+      "optional": true
+    },
+    "@nperf/aocl": {
+      "optional": true
+    },
+    "@nperf/armpl": {
       "optional": true
     }
   }

@@ -8,7 +8,13 @@ import { targets } from './targets.ts'
 import type { Backend } from '../shared/backend.ts'
 
 const inputs = process.argv.slice(2)
-const selected = Object.keys(targets) as Backend[]
+const extra = (['aocl', 'armpl'] as const).find((n) => inputs[0] === '--' + n)
+if (extra) inputs.shift()
+const selected: Backend[] = extra
+  ? [extra]
+  : (Object.keys(targets) as Backend[]).filter(
+      (n) => !['aocl', 'armpl', 'openblas-wasm'].includes(n),
+    )
 const platforms = new Set(selected.flatMap((n) => targets[n]))
 const files = new Map<string, { path: string; hash: string }>()
 const byPlatform = new Map<string, string[]>()
@@ -70,9 +76,10 @@ for (const name of selected) {
   }
   equal(archive(name, v, targets[name]).optionalDependencies, deps)
 }
-for (const api of ['blas', 'lapack', 'fft'])
-  archive(api, version(api), [...platforms])
-const dir = 'release/cpu'
+if (!extra)
+  for (const api of ['blas', 'lapack', 'fft'])
+    archive(api, version(api), [...platforms])
+const dir = 'release/' + (extra ?? 'cpu')
 mkdirSync('release', { recursive: true })
 mkdirSync(dir)
 for (const [file, path] of output) copyFileSync(path, join(dir, file))

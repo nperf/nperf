@@ -56,6 +56,10 @@ for (const [name, kinds] of Object.entries(providers)) {
   pkg.devDependencies = Object.fromEntries(
     kinds.map((k) => ['@nperf/' + k, '^' + pkg.version]),
   )
+  if (name === 'openblas-wasm') {
+    writeFileSync(dir + 'package.json', JSON.stringify(pkg, null, 2) + '\n')
+    continue
+  }
   pkg.exports = { '.': pkg.exports['.'], './bindgen': './bindgen.config.ts' }
   for (const k of kinds)
     if (k !== 'fft')

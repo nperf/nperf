@@ -37,6 +37,9 @@ test('providers are only selectable for their supported APIs', () => {
   for (const [provider, kinds] of Object.entries({
     mkl: ['blas', 'lapack', 'fft'],
     blis: ['blas'],
+    aocl: ['blas', 'lapack'],
+    armpl: ['blas', 'lapack'],
+    'openblas-wasm': ['blas'],
     netlib: ['blas', 'lapack'],
   })) {
     process.env.NPERF_BACKEND = provider

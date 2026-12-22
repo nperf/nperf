@@ -8,6 +8,9 @@ export const providers = {
   mkl: ['blas', 'lapack', 'fft'],
   blis: ['blas'],
   netlib: ['blas', 'lapack'],
+  aocl: ['blas', 'lapack'],
+  armpl: ['blas', 'lapack'],
+  'openblas-wasm': ['blas'],
 } satisfies Record<string, Capability[]>
 export type Backend = keyof typeof providers
 

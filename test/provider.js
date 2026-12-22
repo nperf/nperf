@@ -13,6 +13,8 @@ const libraries = {
   openblas: /libopenblas/,
   fftw: /libfftw3\./,
   blis: /libblis/,
+  aocl: /lib(blis|flame)\.so/,
+  armpl: /libarmpl_lp64\.so/,
   netlib: /lib(c?blas|lapacke)\./,
   mkl: /libmkl_intel_lp64\./,
 }
@@ -35,6 +37,8 @@ for (const kind of providers[name]) {
         /libopenblas|libblis|Accelerate\.framework|libmkl/i,
       )
     }
+    if (name === 'aocl')
+      assert.match(deps, kind === 'blas' ? /libblis\.so/ : /libflame\.so/)
     if (name === 'mkl') {
       assert.match(deps, /libmkl_sequential/)
       assert.match(deps, /libmkl_core/)

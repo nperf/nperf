@@ -1,6 +1,6 @@
 # nperf
 
-Low-level BLAS, LAPACK and FFT for Node.js. Install an API and a provider.
+Low-level BLAS, LAPACK and FFT for Node.js, plus OpenBLAS SIMD128 for browsers. Install an API and a provider.
 
 ```sh
 npm install @nperf/blas @nperf/openblas
@@ -20,6 +20,12 @@ console.log(ddot(2, x, 1, x, 1)) // 25
 | [Intel oneMKL](packages/mkl) · Linux x64 | ✓ | ✓ | ✓ |
 | [BLIS](packages/blis) | ✓ | | |
 | [Netlib](packages/netlib) | ✓ | ✓ | |
+
+| [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
+| [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |
+| [OpenBLAS Wasm](packages/openblas-wasm) · browser and Node | ✓ | | |
+
+In the browser, import `{ blas }` directly from `@nperf/openblas-wasm`. The Wasm module is embedded in the package. Node users can select it with `NPERF_BLAS=openblas-wasm`.
 
 Each API selects the first installed compatible provider in table order. To choose explicitly, set `NPERF_BACKEND=mkl` or override individual APIs with `NPERF_BLAS=blis NPERF_LAPACK=netlib NPERF_FFT=fftw`. Explicit choices must support the requested operation. The API exports `backend` for inspection. You can also import from the provider directly.
 
@@ -59,7 +65,8 @@ Source workspaces stay private. Each provider wrapper lists the exact version of
 |---|---|---|---|
 | Accelerate | yes | | |
 | OpenBLAS, FFTW, BLIS, Netlib | yes | yes | yes |
-| MKL | | | yes |
+| MKL, AOCL | | | yes |
+| ArmPL | | yes | |
 
 The archives contain compiled addons. Vendor runtimes are external. Accelerate uses the system framework. For other macOS providers install the matching dylibs first. The native package's `postinstall` links the installed library filenames into its own `build/lib`. Set `OPENBLAS_PREFIX`, `BLIS_PREFIX`, `FFTW_PREFIX` or `NETLIB_PREFIX` for custom installations. For example, after moving OpenBLAS, run `OPENBLAS_PREFIX=/new/prefix npm rebuild @nperf/openblas-darwin-arm64`. If scripts are disabled, set the runtime loader path before starting Node or run the installed platform package's `link.mjs` manually. No build-machine paths are required. On Linux install compatible shared libraries on the loader path. Netlib needs the reference BLAS and LAPACK alternatives. See the individual provider READMEs for ABI requirements.
 
@@ -70,3 +77,7 @@ npm run release:assemble -- builds/darwin-arm64 builds/linux-arm64 builds/linux-
 ```
 
 Assembly verifies version, checksums, target coverage, platform selectors and matching wrappers. Use a fresh output directory for each assembly. Only `release/cpu/` contains the complete CPU set. Publish platform archives first, then wrappers and APIs. Do not glob the host staging directory.
+
+### Additional targets
+
+The manual [provider workflow](.github/workflows/providers.yml) tests the new targets and uploads verified npm archives. The optional vendor builds use `AOCL_ROOT` or `ARMPL_DIR`. To verify and assemble a vendor release on its matching Linux host, select `NPERF_PROVIDERS=aocl,fftw` or `NPERF_PROVIDERS=armpl,fftw`, run the package and consumer tests and use `npm run release:assemble -- --aocl release` or `--armpl release`. The default CPU release remains independent of vendor SDKs. The portable [OpenBLAS Wasm](packages/openblas-wasm) package is built separately.

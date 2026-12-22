@@ -32,6 +32,20 @@ export const mkl = prefix(
 
 export function enabled(name: Backend) {
   switch (name) {
+    case 'aocl':
+      return (
+        process.platform === 'linux' &&
+        process.arch === 'x64' &&
+        !!process.env.AOCL_ROOT
+      )
+    case 'armpl':
+      return (
+        process.platform === 'linux' &&
+        process.arch === 'arm64' &&
+        !!process.env.ARMPL_DIR
+      )
+    case 'openblas-wasm':
+      return false
     case 'accelerate':
       return process.platform === 'darwin'
     case 'mkl':

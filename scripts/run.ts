@@ -10,8 +10,11 @@ const run = (command: string, args: string[], cwd = '.', env = process.env) =>
 
 console.log(task, backends.join(', '))
 if (task === 'build') {
-  for (const name of [...apis, ...backends])
-    run('npm', ['run', 'build'], 'packages/' + name)
+  // The Wasm wrappers use the OpenBLAS ABI generated from its C headers.
+  const builds = new Set(apis)
+  if (backends.includes('openblas-wasm')) builds.add('openblas')
+  for (const name of backends) builds.add(name)
+  for (const name of builds) run('npm', ['run', 'build'], 'packages/' + name)
 } else if (task === 'package') {
   for (const name of [...apis, ...backends])
     run(process.execPath, ['../../scripts/pack.ts'], 'packages/' + name)

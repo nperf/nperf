@@ -1,0 +1,30 @@
+{
+  "name": "@nperf/openblas-wasm",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./blas/abi": "./build/abi.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "runtime.js",
+    "build/blas.js",
+    "build/blas.d.ts",
+    "build/abi.json",
+    "build/openblas.mjs",
+    "build/OpenBLAS-LICENSE"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js"
+  },
+  "devDependencies": {
+    "@nperf/blas": "^0.1.0"
+  }
+}

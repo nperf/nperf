@@ -1,0 +1,78 @@
+name: Optional numerical providers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provider:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: aocl, os: ubuntu-24.04 }
+          - { name: armpl, os: ubuntu-24.04-arm }
+          - { name: openblas-wasm, os: ubuntu-24.04 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PROVIDER: ${{ matrix.name }}
+      NPERF_PROVIDERS: openblas,fftw,${{ matrix.name }}
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      BLIS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libblas-dev liblapacke-dev libopenblas-dev libfftw3-dev
+          npm ci
+      - if: matrix.name == 'aocl'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://download.amd.com/developer/eula/aocl/aocl-5-3/aocl-linux-gcc-5.3.0_1_amd64.deb -o vendor.deb
+          echo '2923cc8e69b53996c48ccd87925a45d538c9b50824513ee7bc0110fa7590f1e3  vendor.deb' | sha256sum -c
+          dpkg-deb -x vendor.deb vendor
+          root="$RUNNER_TEMP/vendor/opt/AMD/aocl/aocl-linux-gcc-5.3.0/gcc/ST"
+          echo "AOCL_ROOT=$root" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$root/lib_LP64" >> "$GITHUB_ENV"
+      - if: matrix.name == 'armpl'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://developer.arm.com/packages/arm-toolchains/ubuntu/pool/arm-performance-libraries_26.07.0-1530_arm64.deb -o vendor.deb
+          echo 'faacd495d26d58ad444c02b08efcbdbd0c4663b678d77146fd757639945fbfb5  vendor.deb' | sha256sum -c
+          dpkg-deb -x vendor.deb vendor
+          root="$RUNNER_TEMP/vendor/opt/arm/arm-performance-libraries"
+          echo "ARMPL_DIR=$root" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$root/lib" >> "$GITHUB_ENV"
+      - run: npm test && node scripts/run.ts package && npm run test:packages
+      - if: matrix.name != 'openblas-wasm'
+        run: npm run release:assemble -- --"$PROVIDER" release
+      - name: Benchmark native CPU providers
+        if: matrix.name != 'openblas-wasm'
+        run: |
+          mkdir results
+          lscpu > results/host.txt
+          node benchmarks/gemm/native.js openblas "$PROVIDER" > results/gemm.json
+          NPERF_PROVIDERS=openblas,"$PROVIDER" npm run bench | tee results/native.txt
+          {
+            echo "## $PROVIDER vs OpenBLAS"
+            grep -m1 'Model name:' results/host.txt || uname -m
+            echo
+            echo '| Provider | Size | Median ms |'
+            echo '|---|---:|---:|'
+            node -e "for (const r of require('./results/gemm.json').runs) console.log('|',r.name,'|',r.n,'|',r.ms.toFixed(4),'|')"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: matrix.name != 'openblas-wasm'
+        with:
+          name: benchmarks-${{ matrix.name }}
+          path: results/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: release/nperf-${{ matrix.name }}-*.tgz
+          if-no-files-found: error

@@ -75,4 +75,4 @@ export declare function qr(a: Float64Array, n: number): { q: Float64Array, r: Fl
 export declare function eig(a: Float32Array): { real: Float32Array, imag: Float32Array, left: Float32Array, right: Float32Array };
 export declare function eig(a: Float64Array): { real: Float64Array, imag: Float64Array, left: Float64Array, right: Float64Array };
 
-export declare const backend: "accelerate" | "openblas" | "mkl" | "netlib"
+export declare const backend: "accelerate" | "openblas" | "mkl" | "netlib" | "aocl" | "armpl"

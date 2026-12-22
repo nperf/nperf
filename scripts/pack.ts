@@ -75,7 +75,9 @@ function pack(
   )
 }
 try {
-  if (pkg.files) {
+  if (name === '@nperf/openblas-wasm') {
+    pack({ name, exports: pkg.exports }, [...pkg.files, 'README.md'])
+  } else if (pkg.files) {
     pack(
       {
         name,
