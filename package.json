@@ -13,7 +13,8 @@
     "sync": "node scripts/sync.ts",
     "package": "npm run build && node scripts/run.ts package",
     "test:packages": "node scripts/verify.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "release:assemble": "node scripts/assemble.ts"
   },
   "devDependencies": {
     "@nperf/bindgen": "^0.1.0",

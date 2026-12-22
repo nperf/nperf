@@ -1,11 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 
+import { createHash } from 'node:crypto'
 import { candidates, providers, type Capability } from '../shared/backend.ts'
 import { selected } from '../shared/native.ts'
 
+const receipt = resolve(
+  'release/verified-' + process.platform + '-' + process.arch + '.json',
+)
+rmSync(receipt, { force: true })
 const names = selected()
 const options = (kind: Capability) =>
   candidates(kind).filter((n) => names.includes(n))
@@ -33,7 +38,7 @@ try {
       '--offline',
       '--cache',
       join(cwd, 'cache'),
-      '--ignore-scripts',
+      '--foreground-scripts',
       '--no-audit',
       '--no-fund',
       ...archives,
@@ -96,6 +101,13 @@ try {
           },
         })
       }
+  const verified = Object.fromEntries(
+    archives.map((file) => [
+      basename(file),
+      createHash('sha256').update(readFileSync(file)).digest('hex'),
+    ]),
+  )
+  writeFileSync(receipt, JSON.stringify(verified, null, 2))
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04"]' || '["ubuntu-24.04","macos-latest"]') }}
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04"]' || '["ubuntu-24.04","ubuntu-24.04-arm","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
       MKL_NUM_THREADS: 1
@@ -23,24 +23,46 @@ jobs:
         with:
           node-version: 24
       - if: runner.os == 'macOS'
-        run: brew install openblas fftw blis
+        run: |
+          brew install openblas fftw blis gcc cmake
+          export NETLIB_PREFIX="$RUNNER_TEMP/netlib"
+          echo "NETLIB_PREFIX=$NETLIB_PREFIX" >> "$GITHUB_ENV"
+          git clone -q --depth 1 --branch v3.12.0 https://github.com/Reference-LAPACK/lapack.git "$RUNNER_TEMP/lapack"
+          test "$(git -C "$RUNNER_TEMP/lapack" rev-parse HEAD)" = 04b044e020a3560ccfa9988c8a80a1fb7083fc2e
+          cmake -S "$RUNNER_TEMP/lapack" -B "$RUNNER_TEMP/build" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=ON -DCBLAS=ON -DLAPACKE=ON \
+            -DCMAKE_INSTALL_PREFIX="$NETLIB_PREFIX" -DCMAKE_INSTALL_NAME_DIR="$NETLIB_PREFIX/lib" -DCMAKE_INSTALL_RPATH="$NETLIB_PREFIX/lib"
+          cmake --build "$RUNNER_TEMP/build" --parallel 3
+          cmake --install "$RUNNER_TEMP/build"
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y clang libopenblas-dev liblapacke-dev libfftw3-dev libblis-dev libblas-dev liblapack-dev
+          triplet=$(gcc -dumpmachine)
           for lib in blas lapack; do
-            sudo update-alternatives --set lib$lib.so.3-x86_64-linux-gnu /usr/lib/x86_64-linux-gnu/$lib/lib$lib.so.3
+            sudo update-alternatives --set "lib$lib.so.3-$triplet" "/usr/lib/$triplet/$lib/lib$lib.so.3"
           done
+          echo "NPERF_PROVIDERS=openblas,fftw,blis,netlib" >> "$GITHUB_ENV"
+      - if: runner.os == 'Linux' && runner.arch == 'X64'
+        run: |
           python3 -m venv "$RUNNER_TEMP/intel"
           "$RUNNER_TEMP/intel/bin/pip" install mkl mkl-include
-          echo "MKLROOT=$RUNNER_TEMP/intel" >> "$GITHUB_ENV"
-          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/intel/lib" >> "$GITHUB_ENV"
-          echo "NPERF_PROVIDERS=openblas,fftw,blis,netlib,mkl" >> "$GITHUB_ENV"
+          {
+            echo "MKLROOT=$RUNNER_TEMP/intel"
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/intel/lib"
+            echo "NPERF_PROVIDERS=openblas,fftw,blis,netlib,mkl"
+          } >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run sync && git diff --exit-code
       - run: npm test
       - if: github.event_name != 'workflow_dispatch'
         run: node scripts/run.ts package && npm run test:packages
+      - if: github.event_name != 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.os }}
+          path: release/
+          if-no-files-found: error
       - name: Benchmark Linux x64
         if: github.event_name == 'workflow_dispatch'
         shell: bash
@@ -89,4 +111,24 @@ jobs:
         with:
           name: linux-x64-benchmarks
           path: results/
+          if-no-files-found: error
+
+  assemble:
+    needs: test
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: builds
+      - run: npm run release:assemble -- builds/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-cpu
+          path: release/cpu/
           if-no-files-found: error

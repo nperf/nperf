@@ -50,3 +50,23 @@ Declare its capabilities in [shared/backend.ts](shared/backend.ts), add its nati
 ## Packaging
 
 `npm run package` builds individual archives in `release/`, with separate native packages for the host. Run `npm run test:packages` with the same provider selection to install those archives offline, type-check a consumer and exercise every combination. Include at least one provider per API. Neither command publishes anything.
+
+### Release archives
+
+Source workspaces stay private. Each provider wrapper lists the exact version of every supported native package as an optional dependency. npm selects by OS, CPU and, on Linux, glibc. Install optional dependencies. The bindgen plugin subpaths require the optional peer `@nperf/bindgen`.
+
+| Provider | macOS arm64 | Linux arm64 | Linux x64 |
+|---|---|---|---|
+| Accelerate | yes | | |
+| OpenBLAS, FFTW, BLIS, Netlib | yes | yes | yes |
+| MKL | | | yes |
+
+The archives contain compiled addons. Vendor runtimes are external. Accelerate uses the system framework. For other macOS providers install the matching dylibs first. The native package's `postinstall` links the installed library filenames into its own `build/lib`. Set `OPENBLAS_PREFIX`, `BLIS_PREFIX`, `FFTW_PREFIX` or `NETLIB_PREFIX` for custom installations. For example, after moving OpenBLAS, run `OPENBLAS_PREFIX=/new/prefix npm rebuild @nperf/openblas-darwin-arm64`. If scripts are disabled, set the runtime loader path before starting Node or run the installed platform package's `link.mjs` manually. No build-machine paths are required. On Linux install compatible shared libraries on the loader path. Netlib needs the reference BLAS and LAPACK alternatives. See the individual provider READMEs for ABI requirements.
+
+Push and PR builds test the host archives in a separate consumer and save checksums beside them. CI combines the three builds into the `verified-cpu` artifact. For a local assembly, keep each host's verified `release/` contents in its own directory and run:
+
+```sh
+npm run release:assemble -- builds/darwin-arm64 builds/linux-arm64 builds/linux-x64
+```
+
+Assembly verifies version, checksums, target coverage, platform selectors and matching wrappers. Use a fresh output directory for each assembly. Only `release/cpu/` contains the complete CPU set. Publish platform archives first, then wrappers and APIs. Do not glob the host staging directory.

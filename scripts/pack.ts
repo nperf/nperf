@@ -12,9 +12,20 @@ import { resolve, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { rmSync } from 'node:fs'
 
+import { binaries } from './targets.ts'
+import { relocate } from './relocate.ts'
 import { providers, type Backend } from '../shared/backend.ts'
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 const { name, version, type } = pkg
+const bindgen = JSON.parse(readFileSync('../../package.json', 'utf8'))
+  .devDependencies['@nperf/bindgen']
+const native = pkg.files ? [] : binaries(name)
+const host = name + '-' + process.platform + '-' + process.arch
+if (!pkg.files && !native.includes(host))
+  throw Error('Unsupported release target: ' + host)
+const optionalDependencies = Object.fromEntries(
+  native.map((binary) => [binary, version]),
+)
 const output = resolve('../../release')
 mkdirSync(output, { recursive: true })
 const temp = mkdtempSync(join(tmpdir(), 'nperf-pack-'))
@@ -36,10 +47,26 @@ function pack(
       ),
     )
   }
+  const runtime = relocate(dir, files, name.split('/')[1])
+  if (runtime.scripts)
+    cpSync(resolve('../../scripts/link.mjs'), join(dir, 'link.mjs'))
   if (entry) writeFileSync(join(dir, 'index.js'), entry)
   writeFileSync(
     join(dir, 'package.json'),
-    JSON.stringify({ type, version, ...manifest }, null, 2),
+    JSON.stringify(
+      {
+        type,
+        version,
+        publishConfig: { access: 'public' },
+        ...manifest,
+        ...runtime,
+        ...(manifest.os && process.platform === 'linux'
+          ? { libc: ['glibc'] }
+          : {}),
+      },
+      null,
+      2,
+    ),
   )
   execFileSync(
     'npm',
@@ -53,8 +80,14 @@ try {
       {
         name,
         exports: pkg.exports,
-        peerDependencies: pkg.peerDependencies,
-        peerDependenciesMeta: pkg.peerDependenciesMeta,
+        peerDependencies: {
+          ...pkg.peerDependencies,
+          '@nperf/bindgen': bindgen,
+        },
+        peerDependenciesMeta: {
+          ...pkg.peerDependenciesMeta,
+          '@nperf/bindgen': { optional: true },
+        },
         dependencies: pkg.dependencies,
       },
       [...pkg.files, 'README.md'],
@@ -85,7 +118,7 @@ try {
       {
         name,
         exports: { '.': pkg.exports['.'], ...metadata },
-        optionalDependencies: { [platformPackage]: version },
+        optionalDependencies,
       },
       ['README.md', 'index.d.ts', ...files.map((dir) => dir + '/index.d.ts')],
       'export const { ' +
