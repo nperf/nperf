@@ -1,0 +1,61 @@
+
+> bench
+> node scripts/run.ts bench
+
+bench openblas, aocl
+openblas blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider openblas
+v24.22.3 linux x64 openblas  median of 7 batches
+dot 8 js                     6 ns/call
+dot 8 bindgen                143 ns/call
+dot 256 js                   212 ns/call
+dot 256 bindgen              166 ns/call
+dot 65536 js                 54260 ns/call
+dot 65536 bindgen            11377 ns/call
+gemm 8 bindgen               292 ns/call
+gemm 64 bindgen              9509 ns/call
+gemm 256 bindgen             649979 ns/call
+package import including startup 35 ms
+openblas lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider openblas
+gesv 2 preallocated bindgen  399 ns/call
+solve 2 with copies          1142 ns/call
+gesv 32 preallocated bindgen 6279 ns/call
+gesv 128 preallocated bindgen 119596 ns/call
+package import including startup 32 ms
+aocl blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider aocl
+v24.22.3 linux x64 aocl  median of 7 batches
+dot 8 js                     6 ns/call
+dot 8 bindgen                148 ns/call
+dot 256 js                   211 ns/call
+dot 256 bindgen              167 ns/call
+dot 65536 js                 54474 ns/call
+dot 65536 bindgen            11686 ns/call
+gemm 8 bindgen               340 ns/call
+gemm 64 bindgen              9651 ns/call
+gemm 256 bindgen             585417 ns/call
+package import including startup 33 ms
+aocl lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider aocl
+gesv 2 preallocated bindgen  352 ns/call
+solve 2 with copies          1059 ns/call
+gesv 32 preallocated bindgen 4025 ns/call
+gesv 128 preallocated bindgen 106586 ns/call
+package import including startup 32 ms

@@ -43,3 +43,5 @@ Accelerate uses its default threading. The full measurements are in [macOS](maco
 Run `gh workflow run test.yml` or select **Test and benchmark → Run workflow** in Actions. The manual run tests all five Linux providers, then benchmarks them sequentially in the same Ubuntu x64 VM. Push and pull request runs only test and package.
 
 The run summary shows the CPU model and selected Float64 medians. Download the `linux-x64-benchmarks` artifact for raw timings, CPU details, library versions and native linkage. Compare providers within one run since GitHub can assign different CPUs across runs.
+
+See [Float64 matrix multiplication](gemm/) for the four-way browser and Accelerate comparison and native vendor measurements.
