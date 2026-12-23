@@ -1,6 +1,6 @@
 # nperf
 
-Low-level BLAS, LAPACK and FFT for Node.js, plus OpenBLAS SIMD128 for browsers. Install an API and a provider.
+Low-level BLAS, LAPACK and FFT for Node.js and browsers. Install an API and a provider.
 
 ```sh
 npm install @nperf/blas @nperf/openblas
@@ -22,9 +22,29 @@ console.log(ddot(2, x, 1, x, 1)) // 25
 | [Netlib](packages/netlib) | ✓ | ✓ | |
 | [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
 | [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |
-| [OpenBLAS Wasm](packages/openblas-wasm) · browser and Node | ✓ | | |
+| [OpenBLAS Wasm](packages/openblas-wasm) · browser and Node | ✓ | ✓ | |
+| [PocketFFT Wasm](packages/pocketfft-wasm) · browser and Node | | | ✓ |
 
-In the browser, import `{ blas }` directly from `@nperf/openblas-wasm`. The Wasm module is embedded in the package. Node users can select it with `NPERF_BLAS=openblas-wasm`.
+### Browser
+
+Use the same imports as Node. Install the APIs you need with their providers. OpenBLAS supplies BLAS and LAPACK. PocketFFT supplies FFT.
+
+```sh
+npm install @nperf/blas @nperf/lapack @nperf/fft @nperf/openblas-wasm @nperf/pocketfft-wasm
+```
+
+```js
+import { solve } from '@nperf/lapack'
+import { rfft } from '@nperf/fft'
+
+const x = solve(new Float64Array([3, 1, 1, 2]), new Float64Array([9, 8]))
+console.log(x)       // [2, 3]
+console.log(rfft(x)) // [5, 0, -1, 0]
+```
+
+Bundlers that honor the `browser` export condition select the corresponding Wasm module automatically. Target ES modules with top-level await and SIMD128. Each module embeds its binary. Calls are synchronous after import and copy typed arrays across the Wasm boundary. Consider a worker for large jobs. Node keeps its native selection order. To force both Wasm providers in Node set `NPERF_BLAS=openblas-wasm`, `NPERF_LAPACK=openblas-wasm` and `NPERF_FFT=pocketfft-wasm`.
+
+See the [Chrome and Accelerate comparison](benchmarks/wasm/README.md).
 
 Each API selects the first installed compatible provider in table order. To choose explicitly, set `NPERF_BACKEND=mkl` or override individual APIs with `NPERF_BLAS=blis NPERF_LAPACK=netlib NPERF_FFT=fftw`. Explicit choices must support the requested operation. The API exports `backend` for inspection. You can also import from the provider directly.
 
@@ -79,4 +99,4 @@ Assembly verifies version, checksums, target coverage, platform selectors and ma
 
 ### Additional targets
 
-The manual [provider workflow](.github/workflows/providers.yml) tests the new targets and uploads verified npm archives. The optional vendor builds use `AOCL_ROOT` or `ARMPL_DIR`. To verify and assemble a vendor release on its matching Linux host, select `NPERF_PROVIDERS=aocl,fftw` or `NPERF_PROVIDERS=armpl,fftw`, run the package and consumer tests and use `npm run release:assemble -- --aocl release` or `--armpl release`. The default CPU release remains independent of vendor SDKs. The portable [OpenBLAS Wasm](packages/openblas-wasm) package is built separately.
+The manual [provider workflow](.github/workflows/providers.yml) tests the new targets and uploads verified npm archives. The optional vendor builds use `AOCL_ROOT` or `ARMPL_DIR`. To verify and assemble a vendor release on its matching Linux host, select `NPERF_PROVIDERS=aocl,fftw` or `NPERF_PROVIDERS=armpl,fftw`, run the package and consumer tests and use `npm run release:assemble -- --aocl release` or `--armpl release`. The default CPU release remains independent of vendor SDKs. The Wasm job builds both [OpenBLAS](packages/openblas-wasm) and [PocketFFT](packages/pocketfft-wasm).

@@ -4,6 +4,10 @@ type Buffers = Record<string, Extent>
 const x = { count: 'n', stride: 'incx' },
   y = { count: 'n', stride: 'incy' }
 const pair = { x, y }
+const copy = { x, y: { ...y, overwrite: true as const } }
+const betaZero = { overwrite: { zero: 'beta' } }
+const symmetricMV = { x, y: { ...y, ...betaZero } }
+const output = { count: 1, overwrite: true as const }
 const one = { count: 1 }
 const dense = (count: Size, width: Size, stride: string): Extent => ({
   count,
@@ -26,7 +30,7 @@ const packed: Extent = {
 const band = dense('n', { add: ['k', 1] }, 'lda')
 const mv = {
   x: { count: choose('transA', 'n', 'm'), stride: 'incx' },
-  y: { count: choose('transA', 'm', 'n'), stride: 'incy' },
+  y: { count: choose('transA', 'm', 'n'), stride: 'incy', ...betaZero },
 }
 const triangular = { a: dense(dim, dim, 'lda'), b: dense('m', 'n', 'ldb') }
 const rankK = { a: transposed('a', 'n', 'k'), c: dense('n', 'n', 'ldc') }
@@ -49,7 +53,7 @@ export const buffers: Record<string, Buffers> = {
   nrm2: { x },
   scal: { x },
   iamax: { x },
-  copy: pair,
+  copy,
   swap: pair,
   dot: pair,
   axpy: pair,
@@ -57,16 +61,16 @@ export const buffers: Record<string, Buffers> = {
   sdsdot: pair,
   rot: pair,
   rotm: { ...pair, p: { count: 5 } },
-  rotg: { a: one, b: one, c: one, s: one },
+  rotg: { a: one, b: one, c: output, s: output },
   rotmg: { d1: one, d2: one, b1: one, p: { count: 5 } },
   gemv: { ...mv, a: dense('m', 'n', 'lda') },
   gbmv: { ...mv, a: dense('m', { add: [{ add: ['kl', 'ku'] }, 1] }, 'lda') },
   ger: { x: { count: 'm', stride: 'incx' }, y, a: dense('m', 'n', 'lda') },
-  symv: { a: square, ...pair },
+  symv: { a: square, ...symmetricMV },
   syr: { a: square, x },
   syr2: { a: square, ...pair },
-  sbmv: { a: band, ...pair },
-  spmv: { ap: packed, ...pair },
+  sbmv: { a: band, ...symmetricMV },
+  spmv: { ap: packed, ...symmetricMV },
   spr: { ap: packed, x },
   spr2: { ap: packed, ...pair },
   trmv: { a: square, x },
@@ -75,17 +79,17 @@ export const buffers: Record<string, Buffers> = {
   tbsv: { a: band, x },
   tpmv: { ap: packed, x },
   tpsv: { ap: packed, x },
-  gemm,
-  symm: { ...triangular, c: gemm.c },
+  gemm: { ...gemm, c: { ...gemm.c, ...betaZero } },
+  symm: { ...triangular, c: { ...gemm.c, ...betaZero } },
   trmm: triangular,
   trsm: triangular,
   syrk: rankK,
   syr2k: { ...rankK, b: transposed('b', 'n', 'k') },
-  complex_dotu_sub: complex({ ...pair, output: one }),
-  complex_dotc_sub: complex({ ...pair, output: one }),
+  complex_dotu_sub: complex({ ...pair, output }),
+  complex_dotc_sub: complex({ ...pair, output }),
   complex_axpy: complex({ ...pair, alpha: one }),
   complex_scal: complex({ x, alpha: one }),
-  complex_copy: complex(pair),
+  complex_copy: complex(copy),
   complex_swap: complex(pair),
   complex_gemm: complex({ ...gemm, alpha: one, beta: one }),
 }

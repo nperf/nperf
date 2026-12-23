@@ -17,7 +17,12 @@ const plugin: Plugin = {
         },
       }
     if (fn.name === destroy) return {}
-    return { buffers: { input: { count: 'ni' }, output: { count: 'no' } } }
+    return {
+      buffers: {
+        input: { count: 'ni' },
+        output: { count: 'no', overwrite: 'onSuccess' as const },
+      },
+    }
   },
   emit(api) {
     if (api.length !== plugin.symbols.length)

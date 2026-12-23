@@ -39,7 +39,8 @@ test('providers are only selectable for their supported APIs', () => {
     blis: ['blas'],
     aocl: ['blas', 'lapack'],
     armpl: ['blas', 'lapack'],
-    'openblas-wasm': ['blas'],
+    'openblas-wasm': ['blas', 'lapack'],
+    'pocketfft-wasm': ['fft'],
     netlib: ['blas', 'lapack'],
   })) {
     process.env.NPERF_BACKEND = provider

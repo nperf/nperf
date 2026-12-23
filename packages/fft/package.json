@@ -1,11 +1,12 @@
 {
   "name": "@nperf/fft",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "exports": {
     ".": {
       "types": "./index.d.ts",
+      "browser": "./browser.js",
       "default": "./index.js"
     },
     "./bindgen": {
@@ -19,7 +20,8 @@
     "index.js",
     "index.d.ts",
     "test/conformance.js",
-    "nperf_fft.h"
+    "nperf_fft.h",
+    "browser.js"
   ],
   "scripts": {
     "build": "tsc && tsc --ignoreConfig ../../shared/backend.ts --module nodenext --outDir dist --types node --skipLibCheck",
@@ -29,7 +31,8 @@
   "peerDependencies": {
     "@nperf/accelerate": "^0.1.0",
     "@nperf/fftw": "^0.1.0",
-    "@nperf/mkl": "^0.1.0"
+    "@nperf/mkl": "^0.1.0",
+    "@nperf/pocketfft-wasm": "^0.1.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {
@@ -39,6 +42,9 @@
       "optional": true
     },
     "@nperf/mkl": {
+      "optional": true
+    },
+    "@nperf/pocketfft-wasm": {
       "optional": true
     }
   }

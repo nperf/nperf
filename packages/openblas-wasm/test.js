@@ -23,3 +23,23 @@ test('copy back only the selected spans, including disjoint subarrays', () => {
     TypeError,
   )
 })
+
+import { lapack } from './index.js'
+import { testLapack } from '@nperf/lapack/testing'
+import lapackAbi from './build/lapack/abi.json' with { type: 'json' }
+testLapack(lapack, lapackAbi)
+
+test('overwrite hints preserve unused tails, padding and accumulation', () => {
+  const x = Float64Array.of(1, 2, 3, 4)
+  const y = new Float64Array(256).fill(-7)
+  blas.dcopy(2, x, 1, y, 2)
+  assert.deepEqual([...y.slice(0, 4)], [1, -7, 2, -7])
+  const multiply = (beta, stride) =>
+    blas.dgemm(101, 111, 111, 2, 2, 2, 1, x, 2, x, 2, beta, y, stride)
+  multiply(0, 3)
+  assert.deepEqual([...y.slice(0, 6)], [7, 10, 2, 15, 22, -7])
+  multiply(0, 2)
+  multiply(2, 2)
+  assert.deepEqual([...y.slice(0, 5)], [21, 30, 45, 66, 22])
+  assert.ok(y.slice(5).every((v) => v === -7))
+})

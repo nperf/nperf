@@ -43,7 +43,10 @@ export const {
   )
   const pkg = JSON.parse(readFileSync(dir + 'package.json', 'utf8'))
   pkg.peerDependencies = Object.fromEntries(
-    options.map((n) => ['@nperf/' + n, '^' + pkg.version]),
+    options.map((n) => {
+      const provider = JSON.parse(readFileSync('packages/' + n + '/package.json', 'utf8'))
+      return ['@nperf/' + n, '^' + provider.version]
+    }),
   )
   pkg.peerDependenciesMeta = Object.fromEntries(
     options.map((n) => ['@nperf/' + n, { optional: true }]),
@@ -56,7 +59,7 @@ for (const [name, kinds] of Object.entries(providers)) {
   pkg.devDependencies = Object.fromEntries(
     kinds.map((k) => ['@nperf/' + k, '^' + pkg.version]),
   )
-  if (name === 'openblas-wasm') {
+  if (name.endsWith('-wasm')) {
     writeFileSync(dir + 'package.json', JSON.stringify(pkg, null, 2) + '\n')
     continue
   }

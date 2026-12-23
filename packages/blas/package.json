@@ -1,11 +1,12 @@
 {
   "name": "@nperf/blas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "private": true,
   "exports": {
     ".": {
       "types": "./api.d.ts",
+      "browser": "./browser.js",
       "default": "./index.js"
     },
     "./bindgen": {
@@ -22,6 +23,7 @@
     "dist",
     "api.d.ts",
     "index.js",
+    "browser.js",
     "test/conformance.js"
   ],
   "scripts": {

@@ -10,6 +10,16 @@ npm install @nperf/blas @nperf/openblas
 
 On macOS you can use `@nperf/accelerate` instead. npm selects the platform addon.
 
+## Browser
+
+Install `@nperf/blas` and `@nperf/openblas-wasm`. Bundlers that honor the `browser` export condition select Wasm automatically. Target ES modules with top-level await.
+
+```js
+import { matmul } from '@nperf/blas'
+const a = new Float64Array([1, 2, 3, 4])
+console.log(matmul(a, a, 2)) // [7, 10, 15, 22]
+```
+
 ## Development
 
 From the [workspace root](../../README.md), run `npm test` to build and test the workspace.

@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 30
     env:
       PROVIDER: ${{ matrix.name }}
-      NPERF_PROVIDERS: openblas,fftw,${{ matrix.name }}
+      NPERF_PROVIDERS: ${{ matrix.name == 'openblas-wasm' && 'openblas-wasm,pocketfft-wasm' || format('openblas,fftw,{0}', matrix.name) }}
       OPENBLAS_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
       BLIS_NUM_THREADS: 1
@@ -74,5 +74,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: release/nperf-${{ matrix.name }}-*.tgz
+          path: release/nperf-${{ matrix.name == 'openblas-wasm' && '*-wasm' || matrix.name }}-*.tgz
           if-no-files-found: error

@@ -13,7 +13,7 @@ if (extra) inputs.shift()
 const selected: Backend[] = extra
   ? [extra]
   : (Object.keys(targets) as Backend[]).filter(
-      (n) => !['aocl', 'armpl', 'openblas-wasm'].includes(n),
+      (n) => !n.endsWith('-wasm') && !['aocl', 'armpl'].includes(n),
     )
 const platforms = new Set(selected.flatMap((n) => targets[n]))
 const files = new Map<string, { path: string; hash: string }>()

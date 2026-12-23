@@ -45,6 +45,7 @@ export function enabled(name: Backend) {
         !!process.env.ARMPL_DIR
       )
     case 'openblas-wasm':
+    case 'pocketfft-wasm':
       return false
     case 'accelerate':
       return process.platform === 'darwin'

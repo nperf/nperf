@@ -1,0 +1,29 @@
+Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36
+openblas-wasm openblas-wasm pocketfft-wasm
+30 conformance tests passed
+dot 8 js                     6 ns/call
+dot 8 bindgen                305 ns/call
+dot 256 js                   230 ns/call
+dot 256 bindgen              382 ns/call
+dot 65536 js                 58089 ns/call
+dot 65536 bindgen            27845 ns/call
+gemm 8 bindgen               638 ns/call
+gemm 64 bindgen              27760 ns/call
+gemm 256 bindgen             1384333 ns/call
+gesv 2 preallocated bindgen  857 ns/call
+solve 2 with copies          1472 ns/call
+gesv 32 preallocated bindgen 6883 ns/call
+gesv 128 preallocated bindgen 125500 ns/call
+pocketfft-wasm median ns/call
+precision length fft ifft rfft irfft cached-rfft allocate-rfft create+dispose-rfft
+float32 64 933 870 560 547 595 867 1333
+float32 1000 5154 5462 3577 3423 3654 4462 3333
+float32 1024 4486 4605 3478 3123 3439 4190 2667
+float32 4096 23095 23095 15000 13254 15317 22540 5667
+float32 65536 580625 586875 302500 281250 307500 347500 55000
+float64 64 794 710 601 565 612 1017 667
+float64 1000 5865 6346 4000 3885 4019 5962 2667
+float64 1024 5040 5375 3696 3518 3696 5949 2000
+float64 4096 23095 24286 17381 17698 18730 24603 4333
+float64 65536 666875 663750 341250 329375 340625 421250 47500
+done

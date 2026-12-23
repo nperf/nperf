@@ -1,0 +1,32 @@
+{
+  "name": "@nperf/pocketfft-wasm",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./fft": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "build/runtime.js",
+    "build/index.js",
+    "build/index.d.ts",
+    "build/module.mjs",
+    "build/PocketFFT-LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/wasm.js fft",
+    "test": "node --test test.js && node --conditions=browser --test browser.test.js"
+  },
+  "devDependencies": {
+    "@nperf/fft": "^0.1.0"
+  }
+}

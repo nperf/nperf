@@ -1,0 +1,95 @@
+
+> bench
+> node scripts/run.ts bench
+
+bench accelerate, openblas-wasm, pocketfft-wasm
+accelerate blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider accelerate
+v24.22.1 darwin arm64 accelerate  median of 7 batches
+dot 8 js                     6 ns/call
+dot 8 bindgen                99 ns/call
+dot 256 js                   229 ns/call
+dot 256 bindgen              121 ns/call
+dot 65536 js                 58490 ns/call
+dot 65536 bindgen            2036 ns/call
+gemm 8 bindgen               238 ns/call
+gemm 64 bindgen              2350 ns/call
+gemm 256 bindgen             98143 ns/call
+package import including startup 36 ms
+accelerate lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider accelerate
+gesv 2 preallocated bindgen  441 ns/call
+solve 2 with copies          885 ns/call
+gesv 32 preallocated bindgen 6494 ns/call
+gesv 128 preallocated bindgen 63562 ns/call
+package import including startup 35 ms
+accelerate fft
+
+> @nperf/fft@0.1.0 bench
+> node benchmarks/run.js
+
+v24.22.1 darwin arm64 accelerate median ns/call
+precision length fft ifft rfft irfft cached-rfft allocate-rfft create+dispose-rfft
+float32 64 334 314 212 213 244 465 6564
+float32 1000 6268 6430 6016 6327 6052 7119 123450
+float32 1024 2874 2907 1096 1064 1115 2017 41575
+float32 4096 10436 10419 2964 3017 2924 5796 183458
+float32 65536 165203 165464 53516 52588 53573 69552 5777880
+float64 64 385 378 296 288 337 560 2167
+float64 1000 10837 10982 10860 11038 10659 11840 42292
+float64 1024 3466 3551 1562 1585 1597 2699 15075
+float64 4096 14597 15360 6538 6347 6219 10196 59558
+float64 65536 492865 492250 214037 215089 212854 256302 891776
+openblas-wasm blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider openblas-wasm
+v24.22.1 darwin arm64 openblas-wasm  median of 7 batches
+dot 8 js                     5 ns/call
+dot 8 bindgen                257 ns/call
+dot 256 js                   236 ns/call
+dot 256 bindgen              337 ns/call
+dot 65536 js                 58362 ns/call
+dot 65536 bindgen            26593 ns/call
+gemm 8 bindgen               607 ns/call
+gemm 64 bindgen              27839 ns/call
+gemm 256 bindgen             1369540 ns/call
+package import including startup 49 ms
+openblas-wasm lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider openblas-wasm
+gesv 2 preallocated bindgen  761 ns/call
+solve 2 with copies          1058 ns/call
+gesv 32 preallocated bindgen 6863 ns/call
+gesv 128 preallocated bindgen 126470 ns/call
+package import including startup 49 ms
+pocketfft-wasm fft
+
+> @nperf/fft@0.1.0 bench
+> node benchmarks/run.js
+
+v24.22.1 darwin arm64 pocketfft-wasm median ns/call
+precision length fft ifft rfft irfft cached-rfft allocate-rfft create+dispose-rfft
+float32 64 930 880 774 480 554 884 1897
+float32 1000 5301 5431 3606 3416 3648 4181 3447
+float32 1024 4608 4622 3480 3159 3520 4112 2683
+float32 4096 22393 22945 15663 14259 15519 21583 5711
+float32 65536 603094 601427 310057 288672 308859 318917 55312
+float64 64 917 707 867 589 639 783 1317
+float64 1000 5969 6661 4141 4046 4179 5611 3147
+float64 1024 5541 6053 3762 3631 3794 5424 2300
+float64 4096 23605 24872 17931 17481 18140 22719 4731
+float64 65536 667333 675323 336432 341797 360307 405625 49578

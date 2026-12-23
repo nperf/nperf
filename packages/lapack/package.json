@@ -1,11 +1,12 @@
 {
   "name": "@nperf/lapack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "private": true,
   "exports": {
     ".": {
       "types": "./api.d.ts",
+      "browser": "./browser.js",
       "default": "./index.js"
     },
     "./bindgen": {
@@ -22,7 +23,8 @@
     "dist",
     "api.d.ts",
     "index.js",
-    "test/conformance.js"
+    "test/conformance.js",
+    "browser.js"
   ],
   "scripts": {
     "build": "tsc && tsc --ignoreConfig ../../shared/backend.ts --module nodenext --outDir dist --types node --skipLibCheck",
@@ -35,7 +37,8 @@
     "@nperf/mkl": "^0.1.0",
     "@nperf/netlib": "^0.1.0",
     "@nperf/aocl": "^0.1.0",
-    "@nperf/armpl": "^0.1.0"
+    "@nperf/armpl": "^0.1.0",
+    "@nperf/openblas-wasm": "^0.1.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {
@@ -54,6 +57,9 @@
       "optional": true
     },
     "@nperf/armpl": {
+      "optional": true
+    },
+    "@nperf/openblas-wasm": {
       "optional": true
     }
   }

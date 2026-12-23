@@ -1,0 +1,140 @@
+
+> bench
+> node scripts/run.ts bench
+
+bench openblas, fftw, mkl, blis, netlib
+openblas blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider openblas
+v24.22.3 linux x64 openblas  median of 7 batches
+dot 8 js                     7 ns/call
+dot 8 bindgen                187 ns/call
+dot 256 js                   273 ns/call
+dot 256 bindgen              207 ns/call
+dot 65536 js                 69575 ns/call
+dot 65536 bindgen            15171 ns/call
+gemm 8 bindgen               452 ns/call
+gemm 64 bindgen              16121 ns/call
+gemm 256 bindgen             853584 ns/call
+package import including startup 42 ms
+openblas lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider openblas
+gesv 2 preallocated bindgen  532 ns/call
+solve 2 with copies          1469 ns/call
+gesv 32 preallocated bindgen 10291 ns/call
+gesv 128 preallocated bindgen 146081 ns/call
+package import including startup 40 ms
+fftw fft
+
+> @nperf/fft@0.1.0 bench
+> node benchmarks/run.js
+
+v24.22.3 linux x64 fftw median ns/call
+precision length fft ifft rfft irfft cached-rfft allocate-rfft create+dispose-rfft
+float32 64 481 455 533 443 560 1270 10142
+float32 1000 2866 2962 2371 2225 3764 6215 20257
+float32 1024 1782 1834 2012 1942 1958 5216 14155
+float32 4096 8867 8825 7452 7899 7267 8692 15142
+float32 65536 328377 333226 211652 187939 213346 367486 38514
+float64 64 597 550 554 544 614 1178 11187
+float64 1000 5116 4818 2525 2880 2622 3816 27085
+float64 1024 3340 3326 2120 2390 2148 7993 21099
+float64 4096 20446 21674 8339 8472 8318 10526 20683
+float64 65536 682616 694778 275808 246826 274154 570825 18273
+mkl blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider mkl
+v24.22.3 linux x64 mkl  median of 7 batches
+dot 8 js                     7 ns/call
+dot 8 bindgen                185 ns/call
+dot 256 js                   274 ns/call
+dot 256 bindgen              222 ns/call
+dot 65536 js                 69469 ns/call
+dot 65536 bindgen            14929 ns/call
+gemm 8 bindgen               532 ns/call
+gemm 64 bindgen              19083 ns/call
+gemm 256 bindgen             889864 ns/call
+package import including startup 43 ms
+mkl lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider mkl
+gesv 2 preallocated bindgen  598 ns/call
+solve 2 with copies          1536 ns/call
+gesv 32 preallocated bindgen 11125 ns/call
+gesv 128 preallocated bindgen 153484 ns/call
+package import including startup 40 ms
+mkl fft
+
+> @nperf/fft@0.1.0 bench
+> node benchmarks/run.js
+
+v24.22.3 linux x64 mkl median ns/call
+precision length fft ifft rfft irfft cached-rfft allocate-rfft create+dispose-rfft
+float32 64 546 516 407 393 594 1208 2855
+float32 1000 2623 2780 1646 1693 1953 5366 6615
+float32 1024 2052 2179 1338 1462 1372 2298 4080
+float32 4096 9044 9590 4871 5354 4996 6377 20353
+float32 65536 198137 220705 163249 174288 156887 299510 1387772
+float64 64 578 605 528 529 583 1112 2601
+float64 1000 4611 4991 2905 3136 2943 8815 14661
+float64 1024 3843 4163 2421 2648 2446 3757 4578
+float64 4096 17537 18784 9790 11057 9887 12001 22734
+float64 65536 398723 432761 249253 354638 246307 510769 1767481
+blis blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider blis
+v24.22.3 linux x64 blis  median of 7 batches
+dot 8 js                     8 ns/call
+dot 8 bindgen                217 ns/call
+dot 256 js                   287 ns/call
+dot 256 bindgen              248 ns/call
+dot 65536 js                 69753 ns/call
+dot 65536 bindgen            15470 ns/call
+gemm 8 bindgen               2024 ns/call
+gemm 64 bindgen              15824 ns/call
+gemm 256 bindgen             842337 ns/call
+package import including startup 36 ms
+netlib blas
+
+> @nperf/blas@0.1.0 bench
+> node benchmarks/run.js
+
+blas provider netlib
+v24.22.3 linux x64 netlib  median of 7 batches
+dot 8 js                     7 ns/call
+dot 8 bindgen                189 ns/call
+dot 256 js                   273 ns/call
+dot 256 bindgen              436 ns/call
+dot 65536 js                 69753 ns/call
+dot 65536 bindgen            69913 ns/call
+gemm 8 bindgen               725 ns/call
+gemm 64 bindgen              190289 ns/call
+gemm 256 bindgen             11914966 ns/call
+package import including startup 39 ms
+netlib lapack
+
+> @nperf/lapack@0.1.0 bench
+> node benchmarks/run.js
+
+lapack provider netlib
+gesv 2 preallocated bindgen  571 ns/call
+solve 2 with copies          1486 ns/call
+gesv 32 preallocated bindgen 13456 ns/call
+gesv 128 preallocated bindgen 586485 ns/call
+package import including startup 41 ms

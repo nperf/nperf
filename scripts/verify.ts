@@ -20,7 +20,7 @@ const archives = [...['blas', 'lapack', 'fft'], ...names].flatMap((name) => {
     readFileSync('packages/' + name + '/package.json', 'utf8'),
   )
   const files = [name]
-  if (name in providers && name !== 'openblas-wasm')
+  if (name in providers && !name.endsWith('-wasm'))
     files.push(name + '-' + process.platform + '-' + process.arch)
   return files.map((n) =>
     resolve('release/nperf-' + n + '-' + version + '.tgz'),
@@ -46,6 +46,42 @@ try {
     ],
     { cwd, stdio: 'inherit' },
   )
+  if (names.includes('pocketfft-wasm'))
+    execFileSync(
+      process.execPath,
+      [
+        '--conditions=browser',
+        '--input-type=module',
+        '-e',
+        `
+        import assert from 'node:assert/strict'
+        import { backend, rfft } from '@nperf/fft'
+        assert.equal(backend, 'pocketfft-wasm')
+        assert.equal(rfft(new Float32Array([1, 2, 3]))[0], 6)
+      `,
+      ],
+      { cwd, stdio: 'inherit' },
+    )
+  if (names.includes('openblas-wasm'))
+    execFileSync(
+      process.execPath,
+      [
+        '--conditions=browser',
+        '--input-type=module',
+        '-e',
+        `
+        import assert from 'node:assert/strict'
+        import { backend, dot } from '@nperf/blas'
+        import { backend as lapack, solve } from '@nperf/lapack'
+        assert.equal(lapack, 'openblas-wasm')
+        assert.deepEqual([...solve(new Float64Array([2]), new Float64Array([6]))], [3])
+        const x = new Float64Array([3, 4])
+        assert.equal(backend, 'openblas-wasm')
+        assert.equal(dot(x, x), 25)
+      `,
+      ],
+      { cwd, stdio: 'inherit' },
+    )
   writeFileSync(
     join(cwd, 'verify.ts'),
     `
@@ -57,14 +93,14 @@ try {
     const installed = { ${names.map((n) => JSON.stringify(n) + ':' + identifier(n)).join(', ')} }
     const provider = (name: string) => installed[name as keyof typeof installed]
     assert.equal(f,process.env.NPERF_FFT)
-    assert.equal(rfft,(provider(f) as typeof ${options('fft')[0]}).fft.rfft)
+    assert.equal(rfft,(provider(f) as typeof ${identifier(options('fft')[0])}).fft.rfft)
     const signal=new Float64Array([2,4,8,1,3])
     const out=irfft(rfft(signal),new Float64Array(signal.length))
     assert.ok(out.every((v,i)=>Math.abs(v-signal[i])<1e-10))
     assert.equal(b,process.env.NPERF_BLAS)
     assert.equal(l,process.env.NPERF_LAPACK)
     assert.equal(ddot,(provider(b) as typeof ${identifier(options('blas')[0])}).blas.ddot)
-    assert.equal(dgesv,(provider(l) as typeof ${options('lapack')[0]}).lapack.dgesv)
+    assert.equal(dgesv,(provider(l) as typeof ${identifier(options('lapack')[0])}).lapack.dgesv)
     const x=new Float64Array([3,4])
     assert.equal(ddot(2,x,1,x,1),25)
     const a=new Float64Array([1,2,3,5]),rhs=new Float64Array([5,13])

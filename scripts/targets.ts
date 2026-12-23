@@ -13,6 +13,7 @@ export const targets: Record<Backend, string[]> = {
   aocl: ['linux-x64'],
   armpl: ['linux-arm64'],
   'openblas-wasm': [],
+  'pocketfft-wasm': [],
 }
 
 export function binaries(name: string) {
