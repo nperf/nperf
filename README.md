@@ -20,7 +20,6 @@ console.log(ddot(2, x, 1, x, 1)) // 25
 | [Intel oneMKL](packages/mkl) · Linux x64 | ✓ | ✓ | ✓ |
 | [BLIS](packages/blis) | ✓ | | |
 | [Netlib](packages/netlib) | ✓ | ✓ | |
-
 | [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
 | [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |
 | [OpenBLAS Wasm](packages/openblas-wasm) · browser and Node | ✓ | | |
