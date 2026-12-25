@@ -1,6 +1,6 @@
 {
   "name": "@nperf/accelerate",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -17,8 +17,8 @@
     "test": "node --test ../../test/provider.js && tsc -p tsconfig.test.json --runExternalCode && node --import @nperf/bindgen/register test/import.ts"
   },
   "devDependencies": {
-    "@nperf/blas": "^0.1.0",
-    "@nperf/lapack": "^0.1.0",
-    "@nperf/fft": "^0.1.0"
+    "@nperf/blas": "^0.2.0",
+    "@nperf/lapack": "^0.2.0",
+    "@nperf/fft": "^0.2.0"
   }
 }

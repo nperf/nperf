@@ -1,20 +1,16 @@
 import {
+  cblas_sdot,
   cblas_ddot,
-  dot,
-  matmul,
-  rawGemv,
-  rawComplexDotcSub,
+  cblas_sgemv,
+  cblas_cdotc_sub,
 } from '@nperf/blas'
 const x = new Float32Array(4),
   y = new Float64Array(4)
-const z: number = dot(x, x)
+const z: number = cblas_sdot(4, x, 1, x, 1)
 // @ts-expect-error mixed precision
-dot(x, y)
+cblas_sdot(4, x, 1, y, 1)
 // @ts-expect-error wrong precision
 cblas_ddot(4, x, 1, x, 1)
-const result: Float32Array = matmul(x, x, 2)
-rawComplexDotcSub(2, x, 1, x, 1, new Float32Array(2))
-// @ts-expect-error incompatible matrix types
-matmul(x, y, 2)
+cblas_cdotc_sub(2, x, 1, x, 1, new Float32Array(2))
 // @ts-expect-error column-major layout is unsupported
-rawGemv(102, 111, 2, 2, 1, x, 2, x, 1, 0, x, 1)
+cblas_sgemv(102, 111, 2, 2, 1, x, 2, x, 1, 0, x, 1)

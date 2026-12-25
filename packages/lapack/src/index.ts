@@ -1,5 +1,4 @@
 import type { Plugin, ParameterRule, Extent, Size } from '@nperf/bindgen'
-import { helpers } from './helpers.js'
 
 const square = { count: 'n', width: 'n', stride: 'lda' }
 const a = { count: 'm', width: 'n', stride: 'lda' }
@@ -35,7 +34,6 @@ export const lapacke: Plugin = {
     'LAPACKE_s' + op,
     'LAPACKE_d' + op,
   ]),
-  emit: helpers,
   describe(fn) {
     const family = fn.name.slice('LAPACKE_d'.length)
     const parameters: Record<string, ParameterRule> = {}

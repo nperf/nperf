@@ -25,12 +25,12 @@ export function testBlas(api, abi) {
       const x = new T([99, 1, 2, 3]).subarray(1)
       const base = new T([88, 4, 5, 6, 77])
       const y = base.subarray(1, 4)
-      assert.equal(api.dot(x, y), 32)
+      assert.equal(blas('dot')(3, x, 1, y, 1), 32)
       assert.equal(blas('dot')(2, x, 2, y, 2), 22)
-      assert.equal(api.axpy(2, x, y), y)
+      blas('axpy')(3, 2, x, 1, y, 1)
       assert.deepEqual([...base], [88, 6, 9, 12, 77])
       assert.throws(() => blas('dot')(3, x, 2, y, 1), TypeError)
-      assert.throws(() => api.axpy(1, y, y), TypeError)
+      assert.throws(() => blas('axpy')(3, 1, y, 1, y, 1), TypeError)
     })
     test(prefix + 'gemm with transpose, padding and accumulation', () => {
       const a = new T([1, 2, 3, 4, 5, 6]),
@@ -48,64 +48,28 @@ export function testBlas(api, abi) {
     const x = new Float64Array(2)
     for (const n of [0, -1, 1.5, NaN, Infinity, 2 ** 31])
       assert.throws(() => api.cblas_ddot(n, x, 1, x, 1), TypeError)
-    assert.throws(() => api.dot(x, new Float32Array(2)), TypeError)
-    assert.throws(() => api.cblas_ddot(2, x, 1, x, 1, 0), TypeError)
-    assert.throws(() => api.cblas_ddot(2, x, 1, x), TypeError)
     assert.throws(
-      () => api.dot(x, new Float64Array(new SharedArrayBuffer(16))),
+      () => api.cblas_ddot(2, x, 1, new Float32Array(2), 1),
       TypeError,
     )
+    assert.throws(() => api.cblas_ddot(2, x, 1, x, 1, 0), TypeError)
+    assert.throws(() => api.cblas_ddot(2, x, 1, x), TypeError)
+    if (typeof SharedArrayBuffer === 'function')
+      assert.throws(
+        () =>
+          api.cblas_ddot(
+            2,
+            x,
+            1,
+            new Float64Array(new SharedArrayBuffer(16)),
+            1,
+          ),
+        TypeError,
+      )
     structuredClone(x.buffer, { transfer: [x.buffer] })
     assert.throws(() => api.cblas_ddot(1, x, 1, x, 1), TypeError)
   })
 
-  function close(x, y) {
-    assert.equal(x.length, y.length)
-    x.forEach((v, i) => assert.ok(Math.abs(v - y[i]) < 1e-4, `${v} != ${y[i]}`))
-  }
-  for (const T of [Float32Array, Float64Array]) {
-    test(
-      T.name + ' dense, packed, banded, triangular and complex storage',
-      () => {
-        const a = new T([1, 2, 3, 4, 5, 6]),
-          x = new T([1, 2, 3]),
-          y = new T(2)
-        api.rawGemv(101, 111, 2, 3, 1, a, 3, x, 1, 0, y, 1)
-        close(y, [14, 32])
-        assert.throws(() => api.rawGemv(101, 112, 2, 3, 1, a, 3, x, 1, 0, y, 1))
-        api.rawSpmv(101, 121, 2, 1, new T([1, 2, 3]), x, 1, 0, y, 1)
-        close(y, [5, 8])
-        assert.throws(() =>
-          api.rawSpmv(101, 121, 2, 1, new T(2), x, 1, 0, y, 1),
-        )
-        api.rawGbmv(101, 111, 2, 2, 0, 0, 1, new T([3, 4]), 1, x, 1, 0, y, 1)
-        close(y, [3, 8])
-        api.rawTrsm(
-          101,
-          141,
-          121,
-          111,
-          131,
-          2,
-          1,
-          1,
-          new T([1, 1, 0, 2]),
-          2,
-          y,
-          1,
-        )
-        close(y, [-1, 4])
-        assert.throws(() =>
-          api.rawTrsm(101, 144, 121, 111, 131, 2, 1, 1, new T(4), 2, y, 1),
-        )
-        const z = new T([1, 2, 3, 4])
-        api.rawComplexDotcSub(2, z, 1, z, 1, y)
-        close(y, [30, 0])
-        assert.throws(() => api.rawComplexDotcSub(2, x, 1, z, 1, y))
-        assert.equal(api.rawIamax(3, x, 1), 2)
-      },
-    )
-  }
 
   test('every generated preset accepts a minimal problem and checks each buffer', async () => {
     assert.equal(abi.length, 84)
@@ -135,4 +99,58 @@ export function testBlas(api, abi) {
       if (fn.result !== 'void') assert.ok(Number.isFinite(result), fn.name)
     }
   })
+
+  function close(x, y) {
+    assert.equal(x.length, y.length)
+    x.forEach((v, i) => assert.ok(Math.abs(v - y[i]) < 1e-4, `${v} != ${y[i]}`))
+  }
+  for (const T of [Float32Array, Float64Array]) {
+    const prefix = T === Float32Array ? 's' : 'd'
+    const blas = (name) => api['cblas_' + prefix + name]
+    const dotc = T === Float32Array ? api.cblas_cdotc_sub : api.cblas_zdotc_sub
+    const iamax = T === Float32Array ? api.cblas_isamax : api.cblas_idamax
+    test(
+      T.name + ' dense, packed, banded, triangular and complex storage',
+      () => {
+        const a = new T([1, 2, 3, 4, 5, 6]),
+          x = new T([1, 2, 3]),
+          y = new T(2)
+        blas('gemv')(101, 111, 2, 3, 1, a, 3, x, 1, 0, y, 1)
+        close(y, [14, 32])
+        assert.throws(() =>
+          blas('gemv')(101, 112, 2, 3, 1, a, 3, x, 1, 0, y, 1),
+        )
+        blas('spmv')(101, 121, 2, 1, new T([1, 2, 3]), x, 1, 0, y, 1)
+        close(y, [5, 8])
+        assert.throws(() =>
+          blas('spmv')(101, 121, 2, 1, new T(2), x, 1, 0, y, 1),
+        )
+        blas('gbmv')(101, 111, 2, 2, 0, 0, 1, new T([3, 4]), 1, x, 1, 0, y, 1)
+        close(y, [3, 8])
+        blas('trsm')(
+          101,
+          141,
+          121,
+          111,
+          131,
+          2,
+          1,
+          1,
+          new T([1, 1, 0, 2]),
+          2,
+          y,
+          1,
+        )
+        close(y, [-1, 4])
+        assert.throws(() =>
+          blas('trsm')(101, 144, 121, 111, 131, 2, 1, 1, new T(4), 2, y, 1),
+        )
+        const z = new T([1, 2, 3, 4])
+        dotc(2, z, 1, z, 1, y)
+        close(y, [30, 0])
+        assert.throws(() => dotc(2, x, 1, z, 1, y))
+        assert.equal(iamax(3, x, 1), 2)
+      },
+    )
+  }
 }

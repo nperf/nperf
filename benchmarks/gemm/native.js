@@ -1,5 +1,5 @@
 import { cpus } from 'node:os'
-import { measure } from './measure.js'
+import { measure, product } from './measure.js'
 
 const names = process.argv.slice(2)
 if (!names.length)
@@ -9,7 +9,7 @@ if (!names.length)
 const engines = {}
 for (const name of names) {
   const { blas } = await import('@nperf/' + name)
-  engines[name] = (a, b, n) => blas.matmul(a, b, n)
+  engines[name] = (a, b, n) => product(blas, a, b, n)
 }
 const runs = await measure(engines)
 console.log(

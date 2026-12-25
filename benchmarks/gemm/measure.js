@@ -62,3 +62,11 @@ export async function measure(engines, report = () => {}) {
   }
   return results
 }
+
+// Allocate the output inside the timed loop for every provider.
+export function product(blas, a, b, n) {
+  const c = new a.constructor(n * n)
+  const gemm = a instanceof Float32Array ? blas.cblas_sgemm : blas.cblas_dgemm
+  gemm(101, 111, 111, n, n, n, 1, a, n, b, n, 0, c, n)
+  return c
+}

@@ -9,7 +9,7 @@ import { backend } from '@nperf/blas'
 console.log('blas provider', backend)
 const mac = process.platform === 'darwin',
   cc = process.env.CLANG ?? 'clang'
-import { dot, rawGemm } from '@nperf/blas'
+import { cblas_ddot, cblas_dgemm } from '@nperf/blas'
 const blas = backend
 import adapter from '../examples/vectorious.js'
 
@@ -101,7 +101,7 @@ for (const n of [8, 256, 65536]) {
       return sum
     },
     ...(baseline && { handwritten: () => baseline.dot(x, y) }),
-    bindgen: () => dot(x, y),
+    bindgen: () => cblas_ddot(n,x,1,y,1),
   }
   if (nblas) cases.nblas = () => nblas.dot(x, y)
   if (Vector) {
@@ -129,7 +129,7 @@ for (const n of [8, 64, 256]) {
     c = new Float64Array(n * n)
   const count = n === 8 ? 20000 : n === 64 ? 500 : 30
   const cases = {
-    bindgen: () => rawGemm(101, 111, 111, n, n, n, 1, a, n, b, n, 0, c, n),
+    bindgen: () => cblas_dgemm(101, 111, 111, n, n, n, 1, a, n, b, n, 0, c, n),
   }
   if (nblas)
     cases.nblas = () => nblas.dgemm(111, 111, n, n, n, 1, a, n, b, n, 0, c, n)

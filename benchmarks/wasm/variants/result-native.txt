@@ -1,0 +1,24 @@
+blas provider accelerate
+v24.22.1 darwin arm64 accelerate  median of 7 batches
+dot 8 js                     5 ns/call
+dot 8 bindgen                78 ns/call
+dot 256 js                   220 ns/call
+dot 256 bindgen              110 ns/call
+dot 65536 js                 56374 ns/call
+dot 65536 bindgen            1984 ns/call
+gemm 8 bindgen               229 ns/call
+gemm 64 bindgen              2334 ns/call
+gemm 256 bindgen             94561 ns/call
+package import including startup 33 ms
+lapack provider accelerate
+gesv 2 preallocated bindgen  412 ns/call
+gesv 32 preallocated bindgen 7097 ns/call
+gesv 128 preallocated bindgen 62545 ns/call
+package import including startup 31 ms
+accelerate Float64, median ns/call over seven batches
+dot 256 of 256 113
+copy 256 of 256 119
+dot 256 of 65536 161
+copy 256 of 65536 184
+dot 65536 of 65536 1985
+copy 65536 of 65536 3959

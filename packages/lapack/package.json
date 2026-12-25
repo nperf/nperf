@@ -1,6 +1,6 @@
 {
   "name": "@nperf/lapack",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -32,13 +32,13 @@
     "bench": "node benchmarks/run.js"
   },
   "peerDependencies": {
-    "@nperf/accelerate": "^0.1.0",
-    "@nperf/openblas": "^0.1.0",
-    "@nperf/mkl": "^0.1.0",
-    "@nperf/netlib": "^0.1.0",
-    "@nperf/aocl": "^0.1.0",
-    "@nperf/armpl": "^0.1.0",
-    "@nperf/openblas-wasm": "^0.1.0"
+    "@nperf/accelerate": "^0.2.0",
+    "@nperf/openblas": "^0.2.0",
+    "@nperf/mkl": "^0.2.0",
+    "@nperf/netlib": "^0.2.0",
+    "@nperf/aocl": "^0.2.0",
+    "@nperf/armpl": "^0.2.0",
+    "@nperf/openblas-wasm": "^0.2.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {

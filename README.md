@@ -7,9 +7,9 @@ npm install @nperf/blas @nperf/openblas
 ```
 
 ```js
-import { ddot } from '@nperf/blas'
+import { cblas_ddot } from '@nperf/blas'
 const x = new Float64Array([3, 4])
-console.log(ddot(2, x, 1, x, 1)) // 25
+console.log(cblas_ddot(2, x, 1, x, 1)) // 25
 ```
 
 | Provider | [BLAS](packages/blas) | [LAPACK](packages/lapack) | [FFT](packages/fft) |
@@ -25,6 +25,10 @@ console.log(ddot(2, x, 1, x, 1)) // 25
 | [OpenBLAS Wasm](packages/openblas-wasm) · browser and Node | ✓ | ✓ | |
 | [PocketFFT Wasm](packages/pocketfft-wasm) · browser and Node | | | ✓ |
 
+### BLAS and LAPACK interface
+
+Use the full CBLAS and LAPACKE symbols with their C argument order. This is a breaking change. Replace short aliases such as `ddot` with `cblas_ddot`. Replace `rawGemm` and `matmul` with `cblas_sgemm` or `cblas_dgemm` and supply the output buffer. Replace `solve` with `LAPACKE_sgesv` or `LAPACKE_dgesv`, check the returned status and read the solution from the right-hand side. Copy inputs first if you need to preserve them.
+
 ### Browser
 
 Use the same imports as Node. Install the APIs you need with their providers. OpenBLAS supplies BLAS and LAPACK. PocketFFT supplies FFT.
@@ -34,15 +38,18 @@ npm install @nperf/blas @nperf/lapack @nperf/fft @nperf/openblas-wasm @nperf/poc
 ```
 
 ```js
-import { solve } from '@nperf/lapack'
+import { LAPACKE_dgesv } from '@nperf/lapack'
 import { rfft } from '@nperf/fft'
 
-const x = solve(new Float64Array([3, 1, 1, 2]), new Float64Array([9, 8]))
+const a = new Float64Array([3, 1, 1, 2])
+const x = new Float64Array([9, 8])
+const info = LAPACKE_dgesv(101, 2, 1, a, 2, new Int32Array(2), x, 1)
+if (info !== 0) throw Error('LAPACKE_dgesv failed with status ' + info)
 console.log(x)       // [2, 3]
 console.log(rfft(x)) // [5, 0, -1, 0]
 ```
 
-Bundlers that honor the `browser` export condition select the corresponding Wasm module automatically. Target ES modules with top-level await and SIMD128. Each module embeds its binary. Calls are synchronous after import and copy typed arrays across the Wasm boundary. Consider a worker for large jobs. Node keeps its native selection order. To force both Wasm providers in Node set `NPERF_BLAS=openblas-wasm`, `NPERF_LAPACK=openblas-wasm` and `NPERF_FFT=pocketfft-wasm`.
+Bundlers that honor the `browser` export condition select the corresponding Wasm module automatically. Target ES modules with top-level await and SIMD128. OpenBLAS detects relaxed SIMD and uses four threads on eligible isolated pages. [Browser requirements](packages/openblas-wasm/README.md#automatic-selection). Calls are synchronous after import and copy typed arrays across the Wasm boundary. Consider a worker for large jobs. Node keeps its native selection order. To force both Wasm providers in Node set `NPERF_BLAS=openblas-wasm`, `NPERF_LAPACK=openblas-wasm` and `NPERF_FFT=pocketfft-wasm`.
 
 See the [Chrome and Accelerate comparison](benchmarks/wasm/README.md).
 

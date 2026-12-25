@@ -1,6 +1,5 @@
 import type { Plugin, ParameterRule } from '@nperf/bindgen'
 import { buffers, comparisons } from './rules.js'
-import { helpers } from './helpers.js'
 
 const flags: Record<string, number[]> = {
   layout: [101],
@@ -34,7 +33,6 @@ for (const op of Object.keys(buffers)) {
 export const cblas: Plugin = {
   name: 'blas',
   symbols: [...families.keys()],
-  emit: helpers,
   describe(fn) {
     const family = families.get(fn.name)!
     const parameters: Record<string, ParameterRule> = {}

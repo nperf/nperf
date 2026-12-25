@@ -1,6 +1,6 @@
 {
   "name": "@nperf/openblas-wasm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -33,14 +33,22 @@
     "build/lapack/index.d.ts",
     "build/lapack/abi.json",
     "build/lapack/module.mjs",
-    "build/lapack/LAPACK-LICENSE"
+    "build/lapack/LAPACK-LICENSE",
+    "build/variant-1-0.mjs",
+    "build/variant-1-1.mjs",
+    "build/variant-4-0.mjs",
+    "build/variant-4-1.mjs",
+    "build/lapack/variant-1-0.mjs",
+    "build/lapack/variant-1-1.mjs",
+    "build/lapack/variant-4-0.mjs",
+    "build/lapack/variant-4-1.mjs"
   ],
   "scripts": {
-    "build": "node ../../scripts/wasm.js blas lapack",
+    "build": "node ../../scripts/wasm.js blas lapack && node variants.mjs",
     "test": "node --test test.js && node --conditions=browser --test browser.test.js"
   },
   "devDependencies": {
-    "@nperf/blas": "^0.1.0",
-    "@nperf/lapack": "^0.1.0"
+    "@nperf/blas": "^0.2.0",
+    "@nperf/lapack": "^0.2.0"
   }
 }

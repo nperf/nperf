@@ -71,13 +71,15 @@ try {
         '-e',
         `
         import assert from 'node:assert/strict'
-        import { backend, dot } from '@nperf/blas'
-        import { backend as lapack, solve } from '@nperf/lapack'
+        import { backend, cblas_ddot } from '@nperf/blas'
+        import { backend as lapack, LAPACKE_dgesv } from '@nperf/lapack'
         assert.equal(lapack, 'openblas-wasm')
-        assert.deepEqual([...solve(new Float64Array([2]), new Float64Array([6]))], [3])
+        const rhs = new Float64Array([6])
+        assert.equal(LAPACKE_dgesv(101,1,1,new Float64Array([2]),1,new Int32Array(1),rhs,1),0)
+        assert.equal(rhs[0],3)
         const x = new Float64Array([3, 4])
         assert.equal(backend, 'openblas-wasm')
-        assert.equal(dot(x, x), 25)
+        assert.equal(cblas_ddot(2,x,1,x,1), 25)
       `,
       ],
       { cwd, stdio: 'inherit' },
@@ -86,8 +88,8 @@ try {
     join(cwd, 'verify.ts'),
     `
     import assert from 'node:assert/strict'
-    import {ddot,backend as b} from '@nperf/blas'
-    import {dgesv,backend as l} from '@nperf/lapack'
+    import {cblas_ddot,backend as b} from '@nperf/blas'
+    import {LAPACKE_dgesv,backend as l} from '@nperf/lapack'
     import {rfft,irfft,backend as f} from '@nperf/fft'
     ${names.map((n) => 'import * as ' + identifier(n) + " from '@nperf/" + n + "'").join('\n')}
     const installed = { ${names.map((n) => JSON.stringify(n) + ':' + identifier(n)).join(', ')} }
@@ -99,12 +101,12 @@ try {
     assert.ok(out.every((v,i)=>Math.abs(v-signal[i])<1e-10))
     assert.equal(b,process.env.NPERF_BLAS)
     assert.equal(l,process.env.NPERF_LAPACK)
-    assert.equal(ddot,(provider(b) as typeof ${identifier(options('blas')[0])}).blas.ddot)
-    assert.equal(dgesv,(provider(l) as typeof ${identifier(options('lapack')[0])}).lapack.dgesv)
+    assert.equal(cblas_ddot,(provider(b) as typeof ${identifier(options('blas')[0])}).blas.cblas_ddot)
+    assert.equal(LAPACKE_dgesv,(provider(l) as typeof ${identifier(options('lapack')[0])}).lapack.LAPACKE_dgesv)
     const x=new Float64Array([3,4])
-    assert.equal(ddot(2,x,1,x,1),25)
+    assert.equal(cblas_ddot(2,x,1,x,1),25)
     const a=new Float64Array([1,2,3,5]),rhs=new Float64Array([5,13])
-    assert.equal(dgesv(101,2,1,a,2,new Int32Array(2),rhs,1),0)
+    assert.equal(LAPACKE_dgesv(101,2,1,a,2,new Int32Array(2),rhs,1),0)
     assert.ok(Math.abs(rhs[0]-1)<1e-10 && Math.abs(rhs[1]-2)<1e-10)
     console.log(b,l,f,'passed')
   `,

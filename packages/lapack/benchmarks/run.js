@@ -9,7 +9,7 @@ import { backend } from '@nperf/lapack'
 console.log('lapack provider', backend)
 const mac = process.platform === 'darwin',
   cc = process.env.CLANG ?? 'clang'
-import { solve, rawGesv, dgesv } from '@nperf/lapack'
+import { LAPACKE_dgesv } from '@nperf/lapack'
 const require = createRequire(import.meta.url)
 const dir = mkdtempSync(join(tmpdir(), 'bindgen-bench-'))
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }))
@@ -88,7 +88,7 @@ function driver(call) {
   return call(2, 1, work, 2, p, rhs, 1)
 }
 for (const [name, fn] of [
-  ['bindgen', rawGesv.bind(null, 101)],
+  ['bindgen', LAPACKE_dgesv.bind(null, 101)],
   ['nlapack', gesv],
 ])
   if (fn) {
@@ -96,7 +96,6 @@ for (const [name, fn] of [
     assert.deepEqual([...rhs], [2, 3])
     measure('gesv 2 preallocated ' + name, () => driver(fn), 5000)
   }
-measure('solve 2 with copies', () => solve(m, b)[0], 5000)
 for (const n of [32, 128]) {
   const a = new Float64Array(n * n),
     b = new Float64Array(n),
@@ -113,7 +112,7 @@ for (const n of [32, 128]) {
   const run = () => {
     matrix.set(a)
     rhs.set(b)
-    return dgesv(101, n, 1, matrix, n, pivots, rhs, 1)
+    return LAPACKE_dgesv(101, n, 1, matrix, n, pivots, rhs, 1)
   }
   assert.equal(run(), 0)
   assert.ok(rhs.every((x) => Math.abs(x - 1) < 1e-10))

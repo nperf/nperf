@@ -1,5 +1,7 @@
 # Browser Wasm vs native Accelerate
 
+See the [threading and relaxed SIMD comparison](variants/README.md) for OpenBLAS results against the current Wasm package and native Accelerate.
+
 See the [follow-up transfer benchmarks](transfers/README.md) for before-and-after results with scratch reuse and reduced copying.
 
 Apple M2 Pro, Node 24.22.1 arm64, headless Chrome 159. Median microseconds per call across seven batches after warmup. Lower is faster. Float64, one right-hand side for GESV, reusable plans and preallocated outputs for FFT. Wasm timings include typed-array copies. No network round trips or module startup are included.

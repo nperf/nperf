@@ -1,3 +1,5 @@
 *
 !generate.mjs
 !lapack.mjs
+!link.sh
+!worker.js

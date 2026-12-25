@@ -1,5 +1,5 @@
 // Bundle for the browser or select a provider with NPERF_BLAS in Node.
-import { backend, ddot, dcopy } from '@nperf/blas'
+import { backend, cblas_ddot, cblas_dcopy } from '@nperf/blas'
 
 console.log(backend, 'Float64, median ns/call over seven batches')
 for (const [n, capacity] of [
@@ -11,11 +11,11 @@ for (const [n, capacity] of [
   const y = new Float64Array(capacity).fill(3)
   const count = capacity === n && n === 256 ? 50000 : 400
   for (const [name, run] of [
-    ['dot', () => ddot(n, x, 1, y, 1)],
+    ['dot', () => cblas_ddot(n, x, 1, y, 1)],
     [
       'copy',
       () => {
-        dcopy(n, x, 1, y, 1)
+        cblas_dcopy(n, x, 1, y, 1)
         return y[n - 1]
       },
     ],

@@ -7,7 +7,9 @@ test('browser condition exposes the complete Wasm provider', () => {
   assert.equal(api.backend, 'openblas-wasm')
   for (const [name, fn] of Object.entries(blas)) assert.equal(api[name], fn)
   const a = new Float64Array([1, 2, 3, 4])
-  assert.deepEqual([...api.matmul(a, a, 2)], [7, 10, 15, 22])
+  const out = new Float64Array(4)
+  api.cblas_dgemm(101, 111, 111, 2, 2, 2, 1, a, 2, a, 2, 0, out, 2)
+  assert.deepEqual([...out], [7, 10, 15, 22])
 })
 
 import * as lapackApi from '@nperf/lapack'

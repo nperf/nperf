@@ -8,14 +8,22 @@ export function testLapack(api, abi) {
     const lapack = (name) => api['LAPACKE_' + prefix + name]
     test(
       prefix +
-        'gesv preserves inputs through solve and reports singular systems',
+        'gesv overwrites the right-hand side and reports singular systems',
       () => {
         const a = new T([3, 1, 1, 2]),
           b = new T([9, 8])
-        assert.deepEqual([...api.solve(a, b)], [2, 3])
-        assert.deepEqual([...a], [3, 1, 1, 2])
-        assert.deepEqual([...b], [9, 8])
-        assert.throws(() => api.solve(new T([1, 1, 1, 1]), b), /singular/)
+        assert.ok(
+          lapack('gesv')(
+            101,
+            2,
+            1,
+            new T([1, 1, 1, 1]),
+            2,
+            new Int32Array(2),
+            b.slice(),
+            1,
+          ) > 0,
+        )
         assert.equal(
           lapack('gesv')(101, 2, 1, a, 2, new Int32Array(2), b, 1),
           0,
@@ -44,6 +52,8 @@ export function testLapack(api, abi) {
   }
 
   for (const T of [Float32Array, Float64Array]) {
+    const prefix = T === Float32Array ? 's' : 'd'
+    const lapack = (name) => api['LAPACKE_' + prefix + name]
     test(
       T.name +
         ' nonsymmetric solve with padding, pivoting and two right-hand sides',
@@ -51,7 +61,7 @@ export function testLapack(api, abi) {
         const a = new T([1, 2, 99, 3, 5, 99])
         const b = new T([7, 10, 99, 18, 26, 99])
         const pivots = new Int32Array(2)
-        assert.equal(api.rawGesv(101, 2, 2, a, 3, pivots, b, 3), 0)
+        assert.equal(lapack('gesv')(101, 2, 2, a, 3, pivots, b, 3), 0)
         close(b, [1, 2, 99, 3, 4, 99])
         assert.deepEqual([...pivots], [2, 2])
         assert.equal(a[2], 99)
@@ -62,12 +72,12 @@ export function testLapack(api, abi) {
       for (const uplo of ['U', 'L']) {
         const a = new T([3, 1, 1, 2]),
           b = new T([9, 8])
-        assert.equal(api.rawPotrf(101, uplo, 2, a, 2), 0)
-        assert.equal(api.rawPotrs(101, uplo, 2, 1, a, 2, b, 1), 0)
+        assert.equal(lapack('potrf')(101, uplo, 2, a, 2), 0)
+        assert.equal(lapack('potrs')(101, uplo, 2, 1, a, 2, b, 1), 0)
         close(b, [2, 3])
         const w = new T(2)
         assert.equal(
-          api.rawSyev(101, 'V', uplo, 2, new T([3, 1, 1, 2]), 2, w),
+          lapack('syev')(101, 'V', uplo, 2, new T([3, 1, 1, 2]), 2, w),
           0,
         )
         close(w, [(5 - Math.sqrt(5)) / 2, (5 + Math.sqrt(5)) / 2])
@@ -88,12 +98,36 @@ export function testLapack(api, abi) {
     x.forEach((v, i) => assert.ok(Math.abs(v - y[i]) < 1e-4, `${v} != ${y[i]}`))
   }
   for (const T of [Float32Array, Float64Array]) {
+    const prefix = T === Float32Array ? 's' : 'd'
+    const lapack = (name) => api['LAPACKE_' + prefix + name]
     test(T.name + ' matrix operations and decompositions', () => {
       const a = new T([3, 1, 1, 2]),
         identity = [1, 0, 0, 1]
-      close(matmul(a, api.inv(a), 2), identity)
-      assert.throws(() => api.inv(new T([1, 1, 1, 1])), /singular/)
-      const { real, imag, right } = api.eig(a)
+      const inverse = a.slice(),
+        pivots = new Int32Array(2)
+      assert.equal(lapack('getrf')(101, 2, 2, inverse, 2, pivots), 0)
+      assert.equal(lapack('getri')(101, 2, inverse, 2, pivots), 0)
+      close(matmul(a, inverse, 2), identity)
+      const real = new T(2),
+        imag = new T(2),
+        right = new T(4)
+      assert.equal(
+        lapack('geev')(
+          101,
+          'V',
+          'V',
+          2,
+          a.slice(),
+          2,
+          real,
+          imag,
+          new T(4),
+          2,
+          right,
+          2,
+        ),
+        0,
+      )
       close(imag, [0, 0])
       close(
         matmul(a, right, 2),
@@ -102,20 +136,21 @@ export function testLapack(api, abi) {
       close(a, [3, 1, 1, 2])
       for (const n of [2, 3]) {
         const x = new T([1, 2, 3, 4, 5, 6])
-        const { q, r } = api.qr(x, n)
+        const m = x.length / n,
+          tau = new T(2),
+          work = x.slice()
+        assert.equal(lapack('geqrf')(101, m, n, work, n, tau), 0)
+        const r = new T(2 * n),
+          q = new T(m * 2)
+        for (let i = 0; i < 2; i++)
+          r.set(work.subarray(i * n + i, (i + 1) * n), i * n + i)
+        for (let i = 0; i < m; i++)
+          q.set(work.subarray(i * n, i * n + 2), i * 2)
+        assert.equal(lapack('orgqr')(101, m, 2, 2, q, 2, tau), 0)
         close(matmul(q, r, 2), x)
-        const { u, s, vt } = api.svd(x, n)
-        close(
-          matmul(
-            u.map((v, i) => v * s[i % 2]),
-            vt,
-            2,
-          ),
-          x,
-        )
       }
       const p = new Int32Array([1, 3])
-      assert.throws(() => api.rawGetri(101, 2, a, 2, p))
+      assert.throws(() => lapack('getri')(101, 2, a, 2, p))
     })
   }
   test('every generated preset accepts a minimal problem and checks each buffer', async () => {

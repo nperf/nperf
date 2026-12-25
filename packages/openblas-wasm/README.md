@@ -1,16 +1,33 @@
 # @nperf/openblas-wasm
 
-Single-threaded OpenBLAS SIMD128 for browsers, workers and Node. Install `@nperf/blas` or `@nperf/lapack` alongside `@nperf/openblas-wasm`. Browser bundlers that honor the `browser` export condition select Wasm automatically. Use ES modules with top-level await.
+OpenBLAS SIMD128 for browsers, workers and Node. Install `@nperf/blas` or `@nperf/lapack` alongside `@nperf/openblas-wasm`. Browser bundlers that honor the `browser` export condition select Wasm automatically. Use ES modules with top-level await.
 
 ```js
-import { matmul } from '@nperf/blas'
+import { cblas_dgemm } from '@nperf/blas'
 const a = new Float64Array([1, 2, 3, 4])
-console.log(matmul(a, a, 2)) // [7, 10, 15, 22]
+const c = new Float64Array(4)
+cblas_dgemm(101, 111, 111, 2, 2, 2, 1, a, 2, a, 2, 0, c, 2)
+console.log(c) // [7, 10, 15, 22]
 ```
 
 For direct access, `import { blas } from '@nperf/openblas-wasm'` also works.
 
-All 84 CBLAS operations, 22 LAPACKE operations, their aliases and the typed helpers use the same contract as native OpenBLAS. Inputs are copied into Wasm memory, and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. The embedded module requires SIMD128 and uses no native addon, network backend or shared memory. BLAS and LAPACK have separate browser entry points so importing only BLAS skips LAPACK initialization.
+The 84 CBLAS and 22 LAPACKE routines use the same names and arguments as the native provider. Inputs are copied into Wasm memory and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. Importing only `@nperf/blas` avoids initializing LAPACK.
+
+## Automatic selection
+
+SIMD128 is required. Each module checks for relaxed SIMD at import time. Relaxed multiply-add can change floating-point rounding. Node and ordinary browser pages use one thread.
+
+For four threads, serve the page in a secure context with cross-origin isolation, shared memory, at least four reported logical processors and permission to start module workers from blob URLs. Each loaded library creates three helpers. A typical server sends these headers
+
+```http
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+If workers are unavailable the loader tries single-threaded relaxed SIMD where supported, then standard SIMD128. Each variant embeds its own binary. Enable dynamic import splitting in your bundler to avoid downloading unused variants.
+
+## Development
 
 Build from the monorepo with Node 24, Docker and a Wasm-capable `@nperf/bindgen`. Emscripten compiles pinned OpenBLAS and bindgen reads the same checkout’s C headers using the standard BLAS and LAPACK plugins. The build is independent of native OpenBLAS. To test an unreleased generator, set `BINDGEN_DIST` to the absolute path of its compiled `dist` directory before running the commands below.
 

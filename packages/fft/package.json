@@ -1,6 +1,6 @@
 {
   "name": "@nperf/fft",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -29,10 +29,10 @@
     "bench": "node benchmarks/run.js"
   },
   "peerDependencies": {
-    "@nperf/accelerate": "^0.1.0",
-    "@nperf/fftw": "^0.1.0",
-    "@nperf/mkl": "^0.1.0",
-    "@nperf/pocketfft-wasm": "^0.1.0"
+    "@nperf/accelerate": "^0.2.0",
+    "@nperf/fftw": "^0.2.0",
+    "@nperf/mkl": "^0.2.0",
+    "@nperf/pocketfft-wasm": "^0.2.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {

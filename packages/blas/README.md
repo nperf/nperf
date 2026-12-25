@@ -1,6 +1,6 @@
 # @nperf/blas
 
-Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. The short operation names and full C symbols are references to the same functions. Matrices use row-major layout (101), LP64 integer arguments and explicit leading dimensions. Native operations may overwrite inputs.
+Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. Use full C symbols and pass all arguments explicitly. Matrices use row-major layout (101), LP64 integer arguments and explicit leading dimensions. Native operations may overwrite inputs.
 
 ## Installation
 
@@ -15,9 +15,11 @@ On macOS you can use `@nperf/accelerate` instead. npm selects the platform addon
 Install `@nperf/blas` and `@nperf/openblas-wasm`. Bundlers that honor the `browser` export condition select Wasm automatically. Target ES modules with top-level await.
 
 ```js
-import { matmul } from '@nperf/blas'
+import { cblas_dgemm } from '@nperf/blas'
 const a = new Float64Array([1, 2, 3, 4])
-console.log(matmul(a, a, 2)) // [7, 10, 15, 22]
+const c = new Float64Array(4)
+cblas_dgemm(101, 111, 111, 2, 2, 2, 1, a, 2, a, 2, 0, c, 2)
+console.log(c) // [7, 10, 15, 22]
 ```
 
 ## Development

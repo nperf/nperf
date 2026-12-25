@@ -26,8 +26,8 @@ Node 24.22.1, macOS arm64, OpenBLAS 0.3.34 and nblas 2.1.13. The local nblas add
 | GEMM 64×64 | 24,301 | 2,616 | 2,424 | 2,528 |
 | GEMM 256×256 | 706,769 | 104,764 | 97,911 | 96,111 |
 
-Times are ns per call. Dot uses each library's convenience method. GEMM compares preallocated row-major matrices using bindgen's precision-dispatched rawGemm and nblas's dgemm. Both pass alpha 1 and beta 0. Inputs are reused, so these numbers represent repeated calls with warm data.
+Times are ns per call. These historical results used convenience wrappers. The current benchmark calls cblas_ddot and cblas_dgemm directly. Both pass alpha 1 and beta 0. Inputs are reused, so these numbers represent repeated calls with warm data.
 
 The handwritten Accelerate dot baseline measured 74, 115 and 2,042 ns respectively. At 65,536 elements, switching providers closed the previous large gap. The roughly 2% difference at GEMM 256 is too small to call a consistent winner from these runs.
 
-In the Accelerate run, the 2×2 preallocated gesv took 282 ns through bindgen and 245 ns through nlapack. Both still use OpenBLAS LAPACKE. The copying solve helper took 770 ns. The three example imports took 1,764 ms cold and 207 ms warm. These local measurements do not predict performance on other systems.
+In the Accelerate run, the 2×2 preallocated gesv took 282 ns through bindgen and 245 ns through nlapack. Both still use OpenBLAS LAPACKE. The former copying solve helper took 770 ns. The three example imports took 1,764 ms cold and 207 ms warm. These local measurements do not predict performance on other systems.

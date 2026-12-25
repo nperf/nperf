@@ -1,5 +1,5 @@
 import { blas } from '../../packages/openblas-wasm/index.js'
-import { measure } from './measure.js'
+import { measure, product } from './measure.js'
 const {
   instance: { exports: wasm },
 } = await WebAssembly.instantiateStreaming(fetch('./kernel.wasm'))
@@ -49,7 +49,7 @@ export const runs = await measure(
   {
     javascript: (_a, _b, n, data) => multiply(data, n),
     simd: (_a, _b, n, data) => simd(data, n),
-    openblasWasm: (a, b, n) => blas.matmul(a, b, n),
+    openblasWasm: (a, b, n) => product(blas, a, b, n),
   },
   (rows) => {
     document.querySelector('pre').textContent +=

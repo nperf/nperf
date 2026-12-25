@@ -1,0 +1,23 @@
+FROM emscripten/emsdk:4.0.23 AS upstream
+WORKDIR /ob
+RUN git init -q && git fetch --depth=1 https://github.com/OpenMathLib/OpenBLAS.git 4309a0b4440b84ffaa347f812c4eb998d85609a7 && git checkout --detach FETCH_HEAD
+ARG T=1
+ARG RELAX=0
+# OpenBLAS's thread server needs two additional headers on Wasm.
+RUN set -e; \
+    cc=emcc; thread=0; \
+    if [ "$T" -gt 1 ]; then \
+      sed -i '1i#include <sys/resource.h>\n#include <signal.h>' driver/others/blas_server.c; \
+      printf '#!/bin/sh\nexec emcc -pthread "$@"\n' >/usr/local/bin/threadcc; \
+      chmod +x /usr/local/bin/threadcc; \
+      cc=threadcc; thread=1; \
+    fi; \
+    make -j8 TARGET=WASM128_GENERIC HOSTCC=gcc CC=$cc AR=emar RANLIB=emranlib \
+      USE_THREAD=$thread NUM_THREADS=$T NO_AFFINITY=1 NOFORTRAN=1 NO_SHARED=1 \
+      WASM_RELAXED_SIMD=$RELAX libs netlib
+COPY --from=bindings /bindings.c /bindings/
+COPY --from=bindings /lapack/bindings.c /bindings/lapack/
+COPY link.sh worker.js /
+RUN bash /link.sh
+FROM scratch
+COPY --from=upstream /out/ /
