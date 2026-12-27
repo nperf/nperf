@@ -27,7 +27,11 @@ console.log(cblas_ddot(2, x, 1, x, 1)) // 25
 
 ### BLAS and LAPACK interface
 
-Use the full CBLAS and LAPACKE symbols with their C argument order. This is a breaking change. Replace short aliases such as `ddot` with `cblas_ddot`. Replace `rawGemm` and `matmul` with `cblas_sgemm` or `cblas_dgemm` and supply the output buffer. Replace `solve` with `LAPACKE_sgesv` or `LAPACKE_dgesv`, check the returned status and read the solution from the right-hand side. Copy inputs first if you need to preserve them.
+Use the full CBLAS and LAPACKE symbols with their C argument order. Choose the routine that matches your array precision, for example `cblas_sgemm` for Float32 or `cblas_dgemm` for Float64. Supply output buffers explicitly. LAPACK solvers overwrite their inputs, so copy any arrays you need to keep and check the returned status.
+
+[API reference](https://nperf.github.io/nperf/#api) · [Interactive benchmarks](https://nperf.github.io/nperf/)
+
+Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs/index.html`.
 
 ### Browser
 

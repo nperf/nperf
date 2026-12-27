@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nperf · Benchmarks</title>
+<style>* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  --ink: #172e32;
+  --teal: #007968;
+  --muted: #556d6b;
+  --rule: #d8e0de;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+body {
+  margin: 0;
+  background: #f7f8f4;
+  color: var(--ink);
+  font:
+    15px/1.53 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+.wrap {
+  width: min(1152px, 91vw);
+  margin: auto;
+}
+header {
+  border-bottom: 1px solid var(--rule);
+}
+.top,
+nav,
+.brand,
+.between,
+footer,
+.check,
+#tabs,
+.barline {
+  display: flex;
+  align-items: center;
+}
+.top {
+  height: 74px;
+  gap: 64px;
+}
+.brand {
+  font-size: 26px;
+  letter-spacing: -1.3px;
+  gap: 8px;
+  font-weight: 720;
+  color: var(--ink);
+}
+.brand svg {
+  color: var(--teal);
+}
+a {
+  color: var(--teal);
+  font-weight: 550;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.brand:hover,
+nav a:hover {
+  text-decoration: none;
+}
+nav {
+  height: 100%;
+  gap: 30px;
+}
+nav a,
+.github {
+  color: var(--muted);
+  font-size: 14px;
+}
+nav a {
+  display: grid;
+  align-items: center;
+  height: 100%;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+nav a.active {
+  color: var(--teal);
+  border-color: currentColor;
+}
+.github {
+  margin-left: auto;
+}
+.hero {
+  position: relative;
+  padding: 46px 0 38px;
+  isolation: isolate;
+}
+canvas {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48%;
+  height: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 22%,
+    #000 85%,
+    transparent
+  );
+}
+.eyebrow,
+.unit,
+th,
+.filters label,
+.tag {
+  font: 600 11px/1.4 var(--mono);
+  letter-spacing: 1.15px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow {
+  color: var(--teal);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(42px, 5.25vw, 68px);
+  line-height: 1.06;
+  font-weight: 640;
+  letter-spacing: -0.06em;
+  margin: 12px 0;
+}
+#subtitle {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 60%;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 1.28fr 1.15fr 0.72fr;
+  gap: 18px;
+  margin: 0 0 22px;
+}
+select,
+input[type='search'],
+button {
+  font-weight: 500;
+  line-height: 1.4;
+  font-family: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: white;
+  border: 1px solid #cdd9d5;
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+select,
+input[type='search'] {
+  height: 46px;
+  width: 100%;
+  color: var(--ink);
+  font:
+    500 15px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+select {
+  appearance: none;
+  padding-right: 34px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23556d6b' stroke-width='1.8'/%3E%3C/svg%3E")
+    no-repeat right 14px center/15px;
+  margin-top: 8px;
+  text-overflow: ellipsis;
+}
+select:hover,
+button:hover {
+  border-color: var(--teal);
+}
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+.filters label,
+.charts > *,
+#reference > * {
+  min-width: 0;
+}
+.charts {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+article,
+aside {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 25px 27px;
+  box-shadow: 0 2px 3px #15362604;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+  font-weight: 630;
+  line-height: 1.3;
+}
+.between {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hint,
+#method,
+.check,
+footer {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hint {
+  margin-top: 4px;
+}
+.unit,
+.tag {
+  background: #e8f4ef;
+  border-radius: 5px;
+  color: var(--teal);
+  padding: 4px 8px;
+  letter-spacing: 0.3px;
+  text-transform: none;
+  font-weight: 500;
+  font-size: 12px;
+}
+#bars {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.barline {
+  font-size: 14px;
+  font-weight: 550;
+  gap: 8px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--color);
+  flex: none;
+}
+.barline b {
+  font: 600 14px var(--mono);
+  margin-left: auto;
+}
+.track {
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #eff2ef;
+  margin-top: 6px;
+}
+.track div {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color);
+  min-width: 2px;
+}
+.check {
+  cursor: pointer;
+  gap: 4px;
+}
+input[type='checkbox'] {
+  accent-color: var(--teal);
+}
+#plot {
+  margin-top: 14px;
+}
+#plot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#plot text {
+  fill: var(--muted);
+  font: 12px var(--mono);
+}
+#plot g {
+  cursor: pointer;
+}
+#plot g:hover rect,
+#plot g:focus rect {
+  fill: #0079680c;
+}
+.table {
+  margin-top: 18px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  font: 13px var(--mono);
+  margin: 14px 0;
+}
+td,
+th {
+  white-space: nowrap;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e6ebe8;
+}
+th {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tr.selected {
+  background: #e9f5ef;
+  color: #006550;
+}
+tbody tr:hover {
+  background: #f0f6f3;
+}
+tbody button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--teal);
+}
+#method {
+  margin: 6px 0 14px;
+}
+.table a,
+footer a,
+#detail a {
+  font-size: 13px;
+}
+footer {
+  padding: 28px 0 42px;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+footer span {
+  margin-right: auto;
+}
+#reference {
+  display: grid;
+  grid-template-columns: 305px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+aside {
+  padding: 16px;
+  position: sticky;
+  top: 15px;
+}
+#tabs {
+  gap: 4px;
+  margin: 12px 0;
+}
+#tabs button {
+  border: 0;
+  flex: 1;
+  padding: 7px 4px;
+  font-size: 13px;
+}
+#tabs .active,
+#list a.active,
+#list a:hover {
+  color: var(--teal);
+  background: #e5f4ed;
+}
+#list {
+  max-height: min(65vh, 690px);
+  overflow: auto;
+  font: 14px var(--mono);
+}
+#list a {
+  display: block;
+  color: var(--ink);
+  padding: 9px;
+  border-radius: 6px;
+}
+#list strong {
+  display: block;
+  padding: 13px 10px 5px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#detail {
+  padding: 32px;
+}
+#detail h2 {
+  font: 600 clamp(21px, 3vw, 32px) var(--mono);
+  letter-spacing: -1.1px;
+  margin: 18px 0 12px;
+  overflow-wrap: anywhere;
+}
+#detail h3 {
+  margin: 24px 0 6px;
+  font-size: 17px;
+}
+pre {
+  background: #142f33;
+  color: #d9f9e9;
+  padding: 18px;
+  border-radius: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.75 var(--mono);
+}
+#detail dl {
+  margin: 0;
+}
+#detail dl div {
+  display: grid;
+  grid-template-columns: 24% 1fr;
+  align-items: start;
+  border-bottom: 1px solid #e3ebe5;
+  gap: 10px;
+  padding: 12px 0;
+}
+dt {
+  color: var(--teal);
+  font: 600 14px var(--mono);
+}
+dt small {
+  display: block;
+  font: 12px var(--mono);
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+dd {
+  margin: 0;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  #reference {
+    grid-template-columns: 242px 1fr;
+  }
+  #plot {
+    max-width: 560px;
+    margin: 16px auto 0;
+  }
+  canvas {
+    width: 40%;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters label:first-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 680px) {
+  .top {
+    height: 62px;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  nav {
+    gap: 15px;
+  }
+  nav a {
+    font-size: 13px;
+  }
+  .github {
+    display: none;
+  }
+  .hero {
+    padding: 32px 0 24px;
+  }
+  canvas {
+    opacity: 0.22;
+    width: 65%;
+  }
+  #subtitle {
+    max-width: 100%;
+    font-size: 15px;
+  }
+  .filters {
+    gap: 12px;
+    grid-template-columns: 1.38fr 1fr;
+  }
+  article,
+  #detail {
+    padding: 19px 16px;
+  }
+  #reference {
+    display: block;
+  }
+  aside {
+    position: static;
+    margin-bottom: 12px;
+  }
+  #list {
+    max-height: 150px;
+  }
+  #detail dl div {
+    grid-template-columns: 32% 1fr;
+  }
+  select {
+    font-size: 14px;
+    background-position: right 9px center;
+    padding: 8px 26px 8px 10px;
+  }
+  footer {
+    gap: 12px;
+  }
+  footer span {
+    width: 100%;
+  }
+}
+
+@media (max-width: 500px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .filters label:first-child {
+    grid-column: auto;
+  }
+  .hero canvas {
+    opacity: 0.13;
+  }
+}
+</style>
+<header><div class="wrap top">
+<a class="brand" href="#benchmarks"><svg viewBox="0 0 42 32" width="38" aria-hidden="true"><path d="M2 22C11 22 8 4 16 4S21 28 28 28 34 10 40 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>nperf</a>
+<nav><a id="benchNav" href="#benchmarks">Benchmarks</a><a id="apiNav" href="#api">API reference</a></nav>
+<a class="github" href="https://github.com/nperf/nperf">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<div class="hero"><canvas aria-hidden="true"></canvas><div class="eyebrow" id="version"></div><h1></h1><p id="subtitle"></p></div>
+<section id="bench">
+<div class="filters"><label>Environment<select id="suite"></select></label><label>Operation<select id="op"></select></label><label id="sizeField"><span>Matrix size</span><select id="size"></select></label></div>
+<div class="charts">
+<article><div class="between"><h2>Execution time</h2><span class="unit" id="unit"></span></div><div class="hint">Median per call · Lower is faster</div><div id="bars"></div></article>
+<article><div class="between"><h2>Scaling</h2><label class="check"><input type="checkbox" id="log" checked> Log scale</label></div><div class="hint" id="scaleLabel"></div><div id="plot"></div></article>
+</div>
+<article class="table"><div class="between"><h2>Measurements</h2><a id="download" download="nperf.csv">Download CSV ↓</a></div><div class="scroll"><table></table></div><p id="method"></p><div class="between"><a id="source">View source data ↗</a><a id="routine"></a></div></article>
+</section>
+<section id="reference" hidden>
+<aside><input type="search" aria-label="Search routines" id="search" placeholder="Search routines…"><div id="tabs"></div><div id="list"></div></aside>
+<article id="detail"></article></section>
+<footer><span>nperf · Numerical computing for JavaScript</span><a href="https://netlib.org/lapack/explore-html/">Netlib reference ↗</a><a href="https://github.com/nperf/nperf">GitHub ↗</a></footer>
+</main>
+<script>const data={"api":[{"name":"cblas_caxpy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"Float32Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Add a scaled vector to y in place. y ← αx + y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d5/d4b/group__axpy_ga0b7bac1f4d42514074a48f14f5f9caa0.html","pkg":"blas","type":"void"},{"name":"cblas_ccopy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Copy the selected elements of x into y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d5/d2b/group__copy_gab395a30db1137d3deabe520b8e73097d.html","pkg":"blas","type":"void"},{"name":"cblas_cdotc_sub","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"output","type":"Float32Array","text":"Destination for the real and imaginary parts, in that order."}],"summary":"Write the complex dot product of conjugated x and y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga5c189335a4e6130a2206c190579b1571.html","pkg":"blas","type":"void"},{"name":"cblas_cdotu_sub","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"output","type":"Float32Array","text":"Destination for the real and imaginary parts, in that order."}],"summary":"Write the complex dot product of x and y without conjugation. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga2cce681b6aed3728b893a555b3bee55c.html","pkg":"blas","type":"void"},{"name":"cblas_cscal","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"Float32Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Scale x in place by α. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d2/de8/group__scal_gacce468103c83fa18bae078d5f49fefe2.html","pkg":"blas","type":"void"},{"name":"cblas_cswap","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Exchange the selected elements of x and y in place. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d7/d51/group__swap_ga1e8d1bbcbd0307e7a3839d0bd10e4118.html","pkg":"blas","type":"void"},{"name":"cblas_dasum","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Sum the absolute values of the selected elements of x.","returns":"The sum of magnitudes.","url":"https://netlib.org/lapack/explore-html/d5/d72/group__asum_ga829029987b14b622f355aacf54a8e4b9.html","pkg":"blas","type":"number"},{"name":"cblas_daxpy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Add a scaled vector to y in place. y ← αx + y.","url":"https://netlib.org/lapack/explore-html/d5/d4b/group__axpy_gadb136e14634fe4b772a0b034f52f3939.html","pkg":"blas","type":"void"},{"name":"cblas_dcopy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Copy the selected elements of x into y.","url":"https://netlib.org/lapack/explore-html/d5/d2b/group__copy_gafc29c83942509cba5f3764115f0471d5.html","pkg":"blas","type":"void"},{"name":"cblas_ddot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Compute the dot product of x and y.","returns":"The scalar dot product.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga2a42ecc597403b22ad786715c739196b.html","pkg":"blas","type":"number"},{"name":"cblas_dnrm2","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Compute the Euclidean length of x.","returns":"The Euclidean norm.","url":"https://netlib.org/lapack/explore-html/d1/d2a/group__nrm2_gab5393665c8f0e7d5de9bd1dd2ff0d9d0.html","pkg":"blas","type":"number"},{"name":"cblas_drot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"c","type":"number","text":"Cosine of the rotation angle."},{"arg":"s","type":"number","text":"Sine of the rotation angle."}],"summary":"Apply a plane rotation to x and y in place. Each pair becomes (cx + sy, cy − sx).","url":"https://netlib.org/lapack/explore-html/d1/d45/group__rot_gae48ef017306866ac2d5a8c5a52617858.html","pkg":"blas","type":"void"},{"name":"cblas_drotg","group":"BLAS 1","args":[{"arg":"a","type":"Float64Array","text":"Scalar input overwritten with the radius."},{"arg":"b","type":"Float64Array","text":"Scalar input overwritten with the auxiliary value z."},{"arg":"c","type":"Float64Array","text":"One-element output for the cosine."},{"arg":"s","type":"Float64Array","text":"One-element output for the sine."}],"summary":"Construct a Givens rotation that eliminates the second component of (a, b).","url":"https://netlib.org/lapack/explore-html/d7/dc5/group__rotg_gaafa91c51f75df6c3f2182032a221c2db.html","pkg":"blas","type":"void"},{"name":"cblas_drotm","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"p","type":"Float64Array","text":"Five entries from ROTMG in flag, h11, h21, h12, h22 order."}],"summary":"Apply a modified Givens rotation to x and y in place using the parameters in p.","url":"https://netlib.org/lapack/explore-html/dc/d23/group__rotm_ga4ffe410ec9e3ba6d5632fd16500c45c2.html","pkg":"blas","type":"void"},{"name":"cblas_drotmg","group":"BLAS 1","args":[{"arg":"d1","type":"Float64Array","text":"First scale factor, updated in place."},{"arg":"d2","type":"Float64Array","text":"Second scale factor, updated in place."},{"arg":"b1","type":"Float64Array","text":"First component, updated in place."},{"arg":"b2","type":"number","text":"Second component."},{"arg":"p","type":"Float64Array","text":"Five output entries for the flag and rotation coefficients."}],"summary":"Construct a modified Givens rotation for use with ROTM. Updates d1, d2, b1 and p.","url":"https://netlib.org/lapack/explore-html/d3/dd5/group__rotmg_gaebf62f1c90f0829a0a762a7f8918213f.html","pkg":"blas","type":"void"},{"name":"cblas_dscal","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Scale x in place by α.","url":"https://netlib.org/lapack/explore-html/d2/de8/group__scal_ga0590f8db475e11dc2c9137bb13887acf.html","pkg":"blas","type":"void"},{"name":"cblas_dsdot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply two single-precision vectors and accumulate their dot product in double precision.","returns":"The double-precision dot product.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga17a1bc70455f422325f92943b48c7240.html","pkg":"blas","type":"number"},{"name":"cblas_dswap","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Exchange the selected elements of x and y in place.","url":"https://netlib.org/lapack/explore-html/d7/d51/group__swap_ga780475990528dce288cf4f7bba36c90f.html","pkg":"blas","type":"void"},{"name":"cblas_idamax","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Find the first element of x with the largest absolute value.","returns":"Zero-based logical index, before multiplying by incx.","url":"https://netlib.org/lapack/explore-html/dd/d52/group__iamax_gacec03c5109f531c06b4fb301cf1a2d7a.html","pkg":"blas","type":"number"},{"name":"cblas_isamax","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Find the first element of x with the largest absolute value.","returns":"Zero-based logical index, before multiplying by incx.","url":"https://netlib.org/lapack/explore-html/dd/d52/group__iamax_ga68e936c3ea980ed3916cc159f969b440.html","pkg":"blas","type":"number"},{"name":"cblas_sasum","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Sum the absolute values of the selected elements of x.","returns":"The sum of magnitudes.","url":"https://netlib.org/lapack/explore-html/d5/d72/group__asum_ga5fb1932fad7d47868a711867e4f2c804.html","pkg":"blas","type":"number"},{"name":"cblas_saxpy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Add a scaled vector to y in place. y ← αx + y.","url":"https://netlib.org/lapack/explore-html/d5/d4b/group__axpy_gabe0745849954ad2106e633fd2ebfc920.html","pkg":"blas","type":"void"},{"name":"cblas_scopy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Copy the selected elements of x into y.","url":"https://netlib.org/lapack/explore-html/d5/d2b/group__copy_ga7082b747d31963a7c4bcc9a6e488f6cc.html","pkg":"blas","type":"void"},{"name":"cblas_sdot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Compute the dot product of x and y.","returns":"The scalar dot product.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_gaa145c21fd5f5b672ac0b4560154682dd.html","pkg":"blas","type":"number"},{"name":"cblas_sdsdot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"number","text":"Scalar added to the dot product."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Add α to the dot product of x and y using double-precision accumulation.","returns":"The sum rounded to single precision.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga5e09e98ca27006a197d7c5fa49a9da4b.html","pkg":"blas","type":"number"},{"name":"cblas_snrm2","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Compute the Euclidean length of x.","returns":"The Euclidean norm.","url":"https://netlib.org/lapack/explore-html/d1/d2a/group__nrm2_gad179c1611098b5881f147d39afb009b8.html","pkg":"blas","type":"number"},{"name":"cblas_srot","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"c","type":"number","text":"Cosine of the rotation angle."},{"arg":"s","type":"number","text":"Sine of the rotation angle."}],"summary":"Apply a plane rotation to x and y in place. Each pair becomes (cx + sy, cy − sx).","url":"https://netlib.org/lapack/explore-html/d1/d45/group__rot_ga432ce08bbcda714c82c7a31552f96937.html","pkg":"blas","type":"void"},{"name":"cblas_srotg","group":"BLAS 1","args":[{"arg":"a","type":"Float32Array","text":"Scalar input overwritten with the radius."},{"arg":"b","type":"Float32Array","text":"Scalar input overwritten with the auxiliary value z."},{"arg":"c","type":"Float32Array","text":"One-element output for the cosine."},{"arg":"s","type":"Float32Array","text":"One-element output for the sine."}],"summary":"Construct a Givens rotation that eliminates the second component of (a, b).","url":"https://netlib.org/lapack/explore-html/d7/dc5/group__rotg_ga55d839ab27a662d848390a2bbe3ee9d3.html","pkg":"blas","type":"void"},{"name":"cblas_srotm","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"p","type":"Float32Array","text":"Five entries from ROTMG in flag, h11, h21, h12, h22 order."}],"summary":"Apply a modified Givens rotation to x and y in place using the parameters in p.","url":"https://netlib.org/lapack/explore-html/dc/d23/group__rotm_ga9b95e7fbcee2aab54d571e3986484808.html","pkg":"blas","type":"void"},{"name":"cblas_srotmg","group":"BLAS 1","args":[{"arg":"d1","type":"Float32Array","text":"First scale factor, updated in place."},{"arg":"d2","type":"Float32Array","text":"Second scale factor, updated in place."},{"arg":"b1","type":"Float32Array","text":"First component, updated in place."},{"arg":"b2","type":"number","text":"Second component."},{"arg":"p","type":"Float32Array","text":"Five output entries for the flag and rotation coefficients."}],"summary":"Construct a modified Givens rotation for use with ROTM. Updates d1, d2, b1 and p.","url":"https://netlib.org/lapack/explore-html/d3/dd5/group__rotmg_ga4e2582ebf7f445a7628954183c4cce30.html","pkg":"blas","type":"void"},{"name":"cblas_sscal","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Scale x in place by α.","url":"https://netlib.org/lapack/explore-html/d2/de8/group__scal_ga3b80044a9dbfcbdcb06e48352ee8d64e.html","pkg":"blas","type":"void"},{"name":"cblas_sswap","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Exchange the selected elements of x and y in place.","url":"https://netlib.org/lapack/explore-html/d7/d51/group__swap_ga9aa6d829e36b30c1f4c0e8f5346defa5.html","pkg":"blas","type":"void"},{"name":"cblas_zaxpy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"Float64Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Add a scaled vector to y in place. y ← αx + y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d5/d4b/group__axpy_gaf603daa00d5c723d0e409d9b2d011bf4.html","pkg":"blas","type":"void"},{"name":"cblas_zcopy","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Copy the selected elements of x into y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d5/d2b/group__copy_gaca1a115319081adeb0a9b80ec37ce626.html","pkg":"blas","type":"void"},{"name":"cblas_zdotc_sub","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"output","type":"Float64Array","text":"Destination for the real and imaginary parts, in that order."}],"summary":"Write the complex dot product of conjugated x and y. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga2d59b29ec40fb1bedeb3f10205155ee6.html","pkg":"blas","type":"void"},{"name":"cblas_zdotu_sub","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"output","type":"Float64Array","text":"Destination for the real and imaginary parts, in that order."}],"summary":"Write the complex dot product of x and y without conjugation. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d1/dcc/group__dot_ga6b0b69474b384d45fc4c7b1f7ec5959f.html","pkg":"blas","type":"void"},{"name":"cblas_zscal","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"alpha","type":"Float64Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Scale x in place by α. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d2/de8/group__scal_gafac698034497c3148620e35c316d9ffb.html","pkg":"blas","type":"void"},{"name":"cblas_zswap","group":"BLAS 1","args":[{"arg":"n","type":"number","text":"Number of vector elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Exchange the selected elements of x and y in place. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/d7/d51/group__swap_ga8e324819e4cd92b6fde3ae40c83a5cb3.html","pkg":"blas","type":"void"},{"name":"cblas_dgbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"kl","type":"number","text":"Number of subdiagonals."},{"arg":"ku","type":"number","text":"Number of superdiagonals."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Input of length n, or m when transposed."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float64Array","text":"Output of length m, or n when transposed."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a band matrix by a vector. y ← α op(A)x + βy.","url":"https://netlib.org/lapack/explore-html/dd/df4/group__gbmv_ga7001c2a185bcc8a3b6731f5d1ea7093e.html","pkg":"blas","type":"void"},{"name":"cblas_dgemv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Input of length n, or m when transposed."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float64Array","text":"Output of length m, or n when transposed."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a dense matrix by a vector. y ← α op(A)x + βy.","url":"https://netlib.org/lapack/explore-html/d7/dda/group__gemv_ga4ac1b675072d18f902db8a310784d802.html","pkg":"blas","type":"void"},{"name":"cblas_dger","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Apply a rank-one update to a dense matrix. A ← A + αxyᵀ.","url":"https://netlib.org/lapack/explore-html/d8/d75/group__ger_gaef5d248da0fdfb62bccb259725935cb8.html","pkg":"blas","type":"void"},{"name":"cblas_dsbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a symmetric band matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/da/dd4/group__hbmv_ga3ddb7bcc544c5881a9365cb78d642228.html","pkg":"blas","type":"void"},{"name":"cblas_dspmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"ap","type":"Float64Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a packed symmetric matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/d0/d4b/group__hpmv_ga739f8dc2316523832bde2b237fcad8a6.html","pkg":"blas","type":"void"},{"name":"cblas_dspr","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"ap","type":"Float64Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."}],"summary":"Apply a packed symmetric rank-one update. A ← A + αxxᵀ.","url":"https://netlib.org/lapack/explore-html/d5/df9/group__hpr_gaa5d4297738fb1391709c645a7c2bee5e.html","pkg":"blas","type":"void"},{"name":"cblas_dspr2","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"ap","type":"Float64Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."}],"summary":"Apply a packed symmetric rank-two update. A ← A + α(xyᵀ + yxᵀ).","url":"https://netlib.org/lapack/explore-html/de/ddd/group__hpr2_ga7f23d7e347020947c3dd57f7d6a27e11.html","pkg":"blas","type":"void"},{"name":"cblas_dsymv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a symmetric matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/db/d17/group__hemv_ga0b20bcf6e94079dce2f3d035798e9738.html","pkg":"blas","type":"void"},{"name":"cblas_dsyr","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Update one triangle of a symmetric matrix. A ← A + αxxᵀ.","url":"https://netlib.org/lapack/explore-html/dc/d82/group__her_ga07f0e3f8592107877f12a554a41c7413.html","pkg":"blas","type":"void"},{"name":"cblas_dsyr2","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float64Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Apply a symmetric rank-two update. A ← A + α(xyᵀ + yxᵀ).","url":"https://netlib.org/lapack/explore-html/dd/de5/group__her2_ga8e576e9319c25b883b11dc1f39366bcc.html","pkg":"blas","type":"void"},{"name":"cblas_dtbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"a","type":"Float64Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a triangular band matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/d6/d9f/group__tbmv_ga0d7fd7b684cb64944eee8b29e8809272.html","pkg":"blas","type":"void"},{"name":"cblas_dtbsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"a","type":"Float64Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a triangular band system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/d4/dcd/group__tbsv_gaf2fd78c89c68cdbc9f697ea37c075ece.html","pkg":"blas","type":"void"},{"name":"cblas_dtpmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"ap","type":"Float64Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a packed triangular matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/db/d62/group__tpmv_gaf61fb853f06adfe9c44a0b71a5d505f7.html","pkg":"blas","type":"void"},{"name":"cblas_dtpsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"ap","type":"Float64Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a packed triangular system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/d7/d3b/group__tpsv_gaa7aa06a5635bdd236463a56a889d3aa4.html","pkg":"blas","type":"void"},{"name":"cblas_dtrmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a triangular matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/d6/d1c/group__trmv_ga73370bd6dca01abe05d54ecd1d91ce9a.html","pkg":"blas","type":"void"},{"name":"cblas_dtrsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float64Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a triangular system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/dd/dc3/group__trsv_ga7a7dcbb8745b4776ce13063ab031141f.html","pkg":"blas","type":"void"},{"name":"cblas_sgbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"kl","type":"number","text":"Number of subdiagonals."},{"arg":"ku","type":"number","text":"Number of superdiagonals."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Input of length n, or m when transposed."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float32Array","text":"Output of length m, or n when transposed."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a band matrix by a vector. y ← α op(A)x + βy.","url":"https://netlib.org/lapack/explore-html/dd/df4/group__gbmv_ga1ebbea4b808df065391784a1ac125b51.html","pkg":"blas","type":"void"},{"name":"cblas_sgemv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Input of length n, or m when transposed."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float32Array","text":"Output of length m, or n when transposed."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a dense matrix by a vector. y ← α op(A)x + βy.","url":"https://netlib.org/lapack/explore-html/d7/dda/group__gemv_ga0d35d880b663ad18204bb23bd186e380.html","pkg":"blas","type":"void"},{"name":"cblas_sger","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Apply a rank-one update to a dense matrix. A ← A + αxyᵀ.","url":"https://netlib.org/lapack/explore-html/d8/d75/group__ger_ga95baec6bb0a84393d7bc67212b566ab0.html","pkg":"blas","type":"void"},{"name":"cblas_ssbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a symmetric band matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/da/dd4/group__hbmv_ga88a3a066357e907495d20d2b75a6f2ea.html","pkg":"blas","type":"void"},{"name":"cblas_sspmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"ap","type":"Float32Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a packed symmetric matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/d0/d4b/group__hpmv_gacdad62873d30076fb56e99100e8a8a6c.html","pkg":"blas","type":"void"},{"name":"cblas_sspr","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"ap","type":"Float32Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."}],"summary":"Apply a packed symmetric rank-one update. A ← A + αxxᵀ.","url":"https://netlib.org/lapack/explore-html/d5/df9/group__hpr_ga7cacbe603f23f8b0aca186fba51ad490.html","pkg":"blas","type":"void"},{"name":"cblas_sspr2","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"ap","type":"Float32Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."}],"summary":"Apply a packed symmetric rank-two update. A ← A + α(xyᵀ + yxᵀ).","url":"https://netlib.org/lapack/explore-html/de/ddd/group__hpr2_ga3fdac40ba1b26a1a0c1b8a89ae00c1fe.html","pkg":"blas","type":"void"},{"name":"cblas_ssymv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."}],"summary":"Multiply a symmetric matrix by a vector. y ← αAx + βy.","url":"https://netlib.org/lapack/explore-html/db/d17/group__hemv_ga8990fe737209f3401522103c85016d27.html","pkg":"blas","type":"void"},{"name":"cblas_ssyr","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Update one triangle of a symmetric matrix. A ← A + αxxᵀ.","url":"https://netlib.org/lapack/explore-html/dc/d82/group__her_gad7585662770cdd3001ed08c7a864cd21.html","pkg":"blas","type":"void"},{"name":"cblas_ssyr2","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."},{"arg":"y","type":"Float32Array","text":"Vector y."},{"arg":"incy","type":"number","text":"Positive stride between elements of y."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Apply a symmetric rank-two update. A ← A + α(xyᵀ + yxᵀ).","url":"https://netlib.org/lapack/explore-html/dd/de5/group__her2_ga6741f2ac8fe025042fd994ccc6625b45.html","pkg":"blas","type":"void"},{"name":"cblas_stbmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"a","type":"Float32Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a triangular band matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/d6/d9f/group__tbmv_ga3cad79d81ae947e90925db093c964205.html","pkg":"blas","type":"void"},{"name":"cblas_stbsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"k","type":"number","text":"Number of off-diagonals in the stored triangle."},{"arg":"a","type":"Float32Array","text":"Band storage with one compact row per matrix row."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a triangular band system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/d4/dcd/group__tbsv_ga6df72d74446f35a227ee40d41e9f8240.html","pkg":"blas","type":"void"},{"name":"cblas_stpmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"ap","type":"Float32Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a packed triangular matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/db/d62/group__tpmv_ga6258755ec99e51d23b78bd721af38e8f.html","pkg":"blas","type":"void"},{"name":"cblas_stpsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"ap","type":"Float32Array","text":"Selected triangle packed row by row in n(n + 1)/2 elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a packed triangular system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/d7/d3b/group__tpsv_gadb3b41066652c8fab89290d2a375e053.html","pkg":"blas","type":"void"},{"name":"cblas_strmv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Multiply x by a triangular matrix in place. x ← op(A)x.","url":"https://netlib.org/lapack/explore-html/d6/d1c/group__trmv_ga7b90369d2b2b19f78f168e10dd9eb8ad.html","pkg":"blas","type":"void"},{"name":"cblas_strsv","group":"BLAS 2","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"x","type":"Float32Array","text":"Vector x."},{"arg":"incx","type":"number","text":"Positive stride between elements of x."}],"summary":"Solve a triangular system op(A)z = x. Overwrites x with z.","url":"https://netlib.org/lapack/explore-html/dd/dc3/group__trsv_ga9a68aa7057b7b8b6e1eb404144a7b6a1.html","pkg":"blas","type":"void"},{"name":"cblas_cgemm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"transB","type":"111 | 112","text":"Use 111 for B or 112 for Bᵀ."},{"arg":"m","type":"number","text":"Rows of op(A) and C."},{"arg":"n","type":"number","text":"Columns of op(B) and C."},{"arg":"k","type":"number","text":"Columns of op(A) and rows of op(B)."},{"arg":"alpha","type":"Float32Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"a","type":"Float32Array","text":"Left operand. op(A) has shape m × k."},{"arg":"lda","type":"number","text":"Row stride of A. At least k for 111 or m for 112. Count complex pairs as one element."},{"arg":"b","type":"Float32Array","text":"Right operand. op(B) has shape k × n."},{"arg":"ldb","type":"number","text":"Row stride of B. At least n for 111 or k for 112. Count complex pairs as one element."},{"arg":"beta","type":"Float32Array","text":"Complex multiplier β for the previous output, as a real and imaginary pair."},{"arg":"c","type":"Float32Array","text":"Destination matrix with m rows and n columns."},{"arg":"ldc","type":"number","text":"Row stride of C, at least n. Count complex pairs as one element."}],"summary":"Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/dd/d09/group__gemm_gaf19371a55b05930b3e88fe52833cb4b3.html","pkg":"blas","type":"void"},{"name":"cblas_dgemm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"transB","type":"111 | 112","text":"Use 111 for B or 112 for Bᵀ."},{"arg":"m","type":"number","text":"Rows of op(A) and C."},{"arg":"n","type":"number","text":"Columns of op(B) and C."},{"arg":"k","type":"number","text":"Columns of op(A) and rows of op(B)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Left operand. op(A) has shape m × k."},{"arg":"lda","type":"number","text":"Row stride of A. At least k for 111 or m for 112."},{"arg":"b","type":"Float64Array","text":"Right operand. op(B) has shape k × n."},{"arg":"ldb","type":"number","text":"Row stride of B. At least n for 111 or k for 112."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float64Array","text":"Destination matrix with m rows and n columns."},{"arg":"ldc","type":"number","text":"Row stride of C, at least n."}],"summary":"Multiply two dense matrices and update C. C ← α op(A) op(B) + βC.","url":"https://netlib.org/lapack/explore-html/dd/d09/group__gemm_ga1e899f8453bcbfde78e91a86a2dab984.html","pkg":"blas","type":"void"},{"name":"cblas_dsymm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float64Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC.","url":"https://netlib.org/lapack/explore-html/d0/d16/group__hemm_ga83617b92d007d90eda87d135bf08175b.html","pkg":"blas","type":"void"},{"name":"cblas_dsyr2k","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for untransposed operands or 112 to transpose them."},{"arg":"n","type":"number","text":"Order of C and rows of op(A)."},{"arg":"k","type":"number","text":"Columns of op(A)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float64Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC.","url":"https://netlib.org/lapack/explore-html/d8/d94/group__her2k_gacc2bc34b0f9307e3d61382c50a1b9f5a.html","pkg":"blas","type":"void"},{"name":"cblas_dsyrk","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for untransposed operands or 112 to transpose them."},{"arg":"n","type":"number","text":"Order of C and rows of op(A)."},{"arg":"k","type":"number","text":"Columns of op(A)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float64Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Update one triangle of C. C ← α op(A) op(A)ᵀ + βC.","url":"https://netlib.org/lapack/explore-html/d4/d6e/group__herk_ga09ec411a6b845c47efb0bc8bd3283b03.html","pkg":"blas","type":"void"},{"name":"cblas_dtrmm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A).","url":"https://netlib.org/lapack/explore-html/dd/dab/group__trmm_ga4d2f76d6726f53c69031a2fe7f999add.html","pkg":"blas","type":"void"},{"name":"cblas_dtrsm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float64Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X.","url":"https://netlib.org/lapack/explore-html/d9/de5/group__trsm_ga7120d931d7b1a15e12d50d328799df8a.html","pkg":"blas","type":"void"},{"name":"cblas_sgemm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"transB","type":"111 | 112","text":"Use 111 for B or 112 for Bᵀ."},{"arg":"m","type":"number","text":"Rows of op(A) and C."},{"arg":"n","type":"number","text":"Columns of op(B) and C."},{"arg":"k","type":"number","text":"Columns of op(A) and rows of op(B)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Left operand. op(A) has shape m × k."},{"arg":"lda","type":"number","text":"Row stride of A. At least k for 111 or m for 112."},{"arg":"b","type":"Float32Array","text":"Right operand. op(B) has shape k × n."},{"arg":"ldb","type":"number","text":"Row stride of B. At least n for 111 or k for 112."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float32Array","text":"Destination matrix with m rows and n columns."},{"arg":"ldc","type":"number","text":"Row stride of C, at least n."}],"summary":"Multiply two dense matrices and update C. C ← α op(A) op(B) + βC.","url":"https://netlib.org/lapack/explore-html/dd/d09/group__gemm_ga8cad871c590600454d22564eff4fed6b.html","pkg":"blas","type":"void"},{"name":"cblas_ssymm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float32Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC.","url":"https://netlib.org/lapack/explore-html/d0/d16/group__hemm_ga16b557cd1950240105d7f60d4af2f7ad.html","pkg":"blas","type":"void"},{"name":"cblas_ssyr2k","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for untransposed operands or 112 to transpose them."},{"arg":"n","type":"number","text":"Order of C and rows of op(A)."},{"arg":"k","type":"number","text":"Columns of op(A)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float32Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC.","url":"https://netlib.org/lapack/explore-html/d8/d94/group__her2k_gab7d1214282a056f8476a581cb0c46e91.html","pkg":"blas","type":"void"},{"name":"cblas_ssyrk","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for untransposed operands or 112 to transpose them."},{"arg":"n","type":"number","text":"Order of C and rows of op(A)."},{"arg":"k","type":"number","text":"Columns of op(A)."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"beta","type":"number","text":"Multiplier β for the previous output. Use zero to replace it."},{"arg":"c","type":"Float32Array","text":"Matrix C, updated in place."},{"arg":"ldc","type":"number","text":"Row stride of C in elements."}],"summary":"Update one triangle of C. C ← α op(A) op(A)ᵀ + βC.","url":"https://netlib.org/lapack/explore-html/d4/d6e/group__herk_ga0876e3e659a473758ccf65e925d41fd2.html","pkg":"blas","type":"void"},{"name":"cblas_strmm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A).","url":"https://netlib.org/lapack/explore-html/dd/dab/group__trmm_gae6343b11d5dff934bf1e461ba6b9e5dc.html","pkg":"blas","type":"void"},{"name":"cblas_strsm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"side","type":"141 | 142","text":"Place A on the left (141) or right (142)."},{"arg":"uplo","type":"121 | 122","text":"Use the upper (121) or lower (122) triangle."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"diag","type":"131 | 132","text":"Read the diagonal (131) or assume unit diagonal (132)."},{"arg":"m","type":"number","text":"Number of rows of B."},{"arg":"n","type":"number","text":"Number of columns of B."},{"arg":"alpha","type":"number","text":"Multiplier α for the new term."},{"arg":"a","type":"Float32Array","text":"Square matrix of order m for left multiplication or n for right multiplication."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Matrix B."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X.","url":"https://netlib.org/lapack/explore-html/d9/de5/group__trsm_ga38fe63e89a70c896b98dc829d689902e.html","pkg":"blas","type":"void"},{"name":"cblas_zgemm","group":"BLAS 3","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"transA","type":"111 | 112","text":"Use 111 for A or 112 for Aᵀ."},{"arg":"transB","type":"111 | 112","text":"Use 111 for B or 112 for Bᵀ."},{"arg":"m","type":"number","text":"Rows of op(A) and C."},{"arg":"n","type":"number","text":"Columns of op(B) and C."},{"arg":"k","type":"number","text":"Columns of op(A) and rows of op(B)."},{"arg":"alpha","type":"Float64Array","text":"Complex multiplier α as a real and imaginary pair."},{"arg":"a","type":"Float64Array","text":"Left operand. op(A) has shape m × k."},{"arg":"lda","type":"number","text":"Row stride of A. At least k for 111 or m for 112. Count complex pairs as one element."},{"arg":"b","type":"Float64Array","text":"Right operand. op(B) has shape k × n."},{"arg":"ldb","type":"number","text":"Row stride of B. At least n for 111 or k for 112. Count complex pairs as one element."},{"arg":"beta","type":"Float64Array","text":"Complex multiplier β for the previous output, as a real and imaginary pair."},{"arg":"c","type":"Float64Array","text":"Destination matrix with m rows and n columns."},{"arg":"ldc","type":"number","text":"Row stride of C, at least n. Count complex pairs as one element."}],"summary":"Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.","url":"https://netlib.org/lapack/explore-html/dd/d09/group__gemm_ga6c04c90bf399ae5d66a5f7a237bb43e4.html","pkg":"blas","type":"void"},{"name":"clearCache","group":"FFT","pkg":"fft","summary":"Free the cached plans used by the four transform functions. Explicit plans remain valid.","args":[],"type":"void"},{"name":"fft","group":"FFT","pkg":"fft","summary":"Compute the forward complex discrete Fourier transform.","args":[{"arg":"input","type":"Float32Array | Float64Array","text":"n complex samples as 2n interleaved real and imaginary values.","optional":false},{"arg":"output","type":"Same array type as input","text":"Optional destination of matching precision for 2n values in frequency order, starting at DC.","optional":true}],"returns":"The destination array, allocated if omitted.","type":"Float32Array | Float64Array"},{"name":"ifft","group":"FFT","pkg":"fft","summary":"Compute the inverse complex Fourier transform with 1/n normalization.","args":[{"arg":"input","type":"Float32Array | Float64Array","text":"n interleaved complex frequency bins.","optional":false},{"arg":"output","type":"Same array type as input","text":"Optional destination of matching precision for 2n interleaved values in sample order.","optional":true}],"returns":"The destination array, allocated if omitted.","type":"Float32Array | Float64Array"},{"name":"irfft","group":"FFT","pkg":"fft","summary":"Recover real samples from a half-spectrum with 1/n normalization.","args":[{"arg":"input","type":"Float32Array | Float64Array","text":"Interleaved bins returned by rfft.","optional":false},{"arg":"output","type":"Same array type as input","text":"Optional destination of matching precision for n real samples. Supply an output of length n to recover an odd-length signal.","optional":true}],"returns":"The destination array, allocated if omitted.","type":"Float32Array | Float64Array"},{"name":"plan","group":"FFT","pkg":"fft","summary":"Create a reusable transform plan. Call execute for each input and dispose when finished.","args":[{"arg":"kind","type":"Transform","text":"fft or ifft for complex data, rfft or irfft for real data.","optional":false},{"arg":"n","type":"number","text":"Signal length in samples, from 1 to 2²⁶. Count complex pairs as one sample.","optional":false},{"arg":"precision","type":"'float32' | 'float64'","text":"Array precision. Defaults to float64.","optional":true}],"returns":"A plan with execute and dispose methods.","type":"Plan"},{"name":"rfft","group":"FFT","pkg":"fft","summary":"Transform a real signal into its nonredundant complex spectrum.","args":[{"arg":"input","type":"Float32Array | Float64Array","text":"n real samples.","optional":false},{"arg":"output","type":"Same array type as input","text":"Optional destination of matching precision for 2 × (⌊n/2⌋ + 1) interleaved values starting at DC.","optional":true}],"returns":"The destination array, allocated if omitted.","type":"Float32Array | Float64Array"},{"name":"LAPACKE_dgeev","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"jobvl","type":"\"V\"","text":"Pass V for left eigenvectors."},{"arg":"jobvr","type":"\"V\"","text":"Pass V for right eigenvectors."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"Input matrix, overwritten during the computation."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"wr","type":"Float64Array","text":"Real parts of the n eigenvalues."},{"arg":"wi","type":"Float64Array","text":"Imaginary parts. Conjugate pairs are adjacent, positive part first."},{"arg":"vl","type":"Float64Array","text":"Left eigenvectors in columns. A conjugate pair uses adjacent real and imaginary columns."},{"arg":"ldvl","type":"number","text":"Row stride of VL in elements."},{"arg":"vr","type":"Float64Array","text":"Right eigenvectors in columns, encoded as for vl."},{"arg":"ldvr","type":"number","text":"Row stride of VR in elements."}],"summary":"Compute eigenvalues and left and right eigenvectors of a real square matrix.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the QR iteration failed to converge.","url":"https://netlib.org/lapack/explore-html/d4/d68/group__geev_ga7d8afe93d23c5862e238626905ee145e.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dgeqrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"tau","type":"Float64Array","text":"Output reflector coefficients, length min(m, n)."}],"summary":"Factor A = QR. Returns R in the upper trapezoid of A and stores the reflectors for Q below it.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d0/da1/group__geqrf_gade26961283814bb4e62183d9133d8bf5.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dgesdd","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"job","type":"\"S\"","text":"Pass S to compute the thin decomposition."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float64Array","text":"Input matrix, destroyed during factorization."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"s","type":"Float64Array","text":"Singular values in descending order, length r = min(m, n)."},{"arg":"u","type":"Float64Array","text":"Left singular vectors as columns of an m × r matrix."},{"arg":"ldu","type":"number","text":"Row stride of U in elements."},{"arg":"vt","type":"Float64Array","text":"Right singular vectors as rows of an r × n matrix."},{"arg":"ldvt","type":"number","text":"Row stride of VT in elements."}],"summary":"Compute the thin singular value decomposition A = U diag(s) Vᵀ by divide and conquer.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the SVD failed to converge.","url":"https://netlib.org/lapack/explore-html/df/d22/group__gesdd_ga8941e5ff50de36580dae8940015e9cb0.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dgesv","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float64Array","text":"Square coefficient matrix overwritten with the LU factors."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"Output pivot indices, one-based. Supply min(rows, columns) Int32 entries."},{"arg":"b","type":"Float64Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B by LU factorization with partial pivoting. Overwrites A with factors and B with X.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/d8/da6/group__gesv_ga831ce6a40e7fd16295752d18aed2d541.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dgetrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float64Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"Output pivot indices, one-based. Supply min(rows, columns) Int32 entries."}],"summary":"Factor A = PLU with partial pivoting. Stores L and U together in A, omitting the unit diagonal of L.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/db/d04/group__getrf_gaea332d65e208d833716b405ea2a1ab69.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dgetri","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"LU factors overwritten with the inverse."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"One-based pivot indices from GETRF."}],"summary":"Invert a square matrix in place from the LU factors and pivots produced by GETRF.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/da/d28/group__getri_ga8b6904853957cfb37eba1e72a3f372d2.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dorgqr","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"k","type":"number","text":"Number of reflectors, with k ≤ n ≤ m."},{"arg":"a","type":"Float64Array","text":"Reflectors from GEQRF overwritten with the m × n matrix Q."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"tau","type":"Float64Array","text":"First k reflector coefficients from GEQRF."}],"summary":"Form the first n columns of the orthogonal matrix Q from k reflectors produced by GEQRF.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d4/dfc/group__ungqr_ga9f4abcfe1543a5d6d90fcd4dd21f12f0.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dposv","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float64Array","text":"Coefficient matrix overwritten with its Cholesky factor in the selected triangle."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B for symmetric positive definite A. Overwrites A with its Cholesky factor and B with X.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies the first leading minor that is not positive definite.","url":"https://netlib.org/lapack/explore-html/de/d6c/group__posv_ga4844053bd30fe88a17a7e08d93bbae4b.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dpotrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"Selected triangle overwritten with the Cholesky factor."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Compute a Cholesky factor of a symmetric positive definite matrix. A = LLᵀ or UᵀU.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies the first leading minor that is not positive definite.","url":"https://netlib.org/lapack/explore-html/d2/d09/group__potrf_ga84e90859b02139934b166e579dd211d4.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dpotrs","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float64Array","text":"Triangular Cholesky factor from POTRF."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float64Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B using a Cholesky factor produced by POTRF. Overwrites B with X.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d3/dc8/group__potrs_ga70a04d13ff2123745a26b1e236212cf7.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_dsyev","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"job","type":"\"V\"","text":"Pass V to compute eigenvectors."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float64Array","text":"Selected triangle on input. Columns contain the eigenvectors on success."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"w","type":"Float64Array","text":"Output eigenvalues in ascending order, length n."}],"summary":"Compute the eigenvalues and orthonormal eigenvectors of a real symmetric matrix.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the eigenvalue iteration failed to converge.","url":"https://netlib.org/lapack/explore-html/d8/d1c/group__heev_ga8995c47a7578fef733189df3490258ff.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgeev","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"jobvl","type":"\"V\"","text":"Pass V for left eigenvectors."},{"arg":"jobvr","type":"\"V\"","text":"Pass V for right eigenvectors."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"Input matrix, overwritten during the computation."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"wr","type":"Float32Array","text":"Real parts of the n eigenvalues."},{"arg":"wi","type":"Float32Array","text":"Imaginary parts. Conjugate pairs are adjacent, positive part first."},{"arg":"vl","type":"Float32Array","text":"Left eigenvectors in columns. A conjugate pair uses adjacent real and imaginary columns."},{"arg":"ldvl","type":"number","text":"Row stride of VL in elements."},{"arg":"vr","type":"Float32Array","text":"Right eigenvectors in columns, encoded as for vl."},{"arg":"ldvr","type":"number","text":"Row stride of VR in elements."}],"summary":"Compute eigenvalues and left and right eigenvectors of a real square matrix.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the QR iteration failed to converge.","url":"https://netlib.org/lapack/explore-html/d4/d68/group__geev_ga1d9c6b2eb8759321385d5d8e1420b89a.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgeqrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"tau","type":"Float32Array","text":"Output reflector coefficients, length min(m, n)."}],"summary":"Factor A = QR. Returns R in the upper trapezoid of A and stores the reflectors for Q below it.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d0/da1/group__geqrf_ga01418ec8a343078109cde4febb6cda7d.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgesdd","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"job","type":"\"S\"","text":"Pass S to compute the thin decomposition."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float32Array","text":"Input matrix, destroyed during factorization."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"s","type":"Float32Array","text":"Singular values in descending order, length r = min(m, n)."},{"arg":"u","type":"Float32Array","text":"Left singular vectors as columns of an m × r matrix."},{"arg":"ldu","type":"number","text":"Row stride of U in elements."},{"arg":"vt","type":"Float32Array","text":"Right singular vectors as rows of an r × n matrix."},{"arg":"ldvt","type":"number","text":"Row stride of VT in elements."}],"summary":"Compute the thin singular value decomposition A = U diag(s) Vᵀ by divide and conquer.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the SVD failed to converge.","url":"https://netlib.org/lapack/explore-html/df/d22/group__gesdd_gab9ffdde22b38f0cc442e44cbea23818f.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgesv","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float32Array","text":"Square coefficient matrix overwritten with the LU factors."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"Output pivot indices, one-based. Supply min(rows, columns) Int32 entries."},{"arg":"b","type":"Float32Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B by LU factorization with partial pivoting. Overwrites A with factors and B with X.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/d8/da6/group__gesv_ga5ac9906b2a7bca68858dfe016552afde.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgetrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"a","type":"Float32Array","text":"Matrix A."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"Output pivot indices, one-based. Supply min(rows, columns) Int32 entries."}],"summary":"Factor A = PLU with partial pivoting. Stores L and U together in A, omitting the unit diagonal of L.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/db/d04/group__getrf_ga003389c854f0674c7955debd7610694c.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sgetri","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"LU factors overwritten with the inverse."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"ipiv","type":"Int32Array","text":"One-based pivot indices from GETRF."}],"summary":"Invert a square matrix in place from the LU factors and pivots produced by GETRF.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies a zero pivot in U.","url":"https://netlib.org/lapack/explore-html/da/d28/group__getri_gaa3bf1bb1432917f0e5fdf4c48bd6998c.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sorgqr","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"m","type":"number","text":"Number of rows of A."},{"arg":"n","type":"number","text":"Number of columns of A."},{"arg":"k","type":"number","text":"Number of reflectors, with k ≤ n ≤ m."},{"arg":"a","type":"Float32Array","text":"Reflectors from GEQRF overwritten with the m × n matrix Q."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"tau","type":"Float32Array","text":"First k reflector coefficients from GEQRF."}],"summary":"Form the first n columns of the orthogonal matrix Q from k reflectors produced by GEQRF.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d4/dfc/group__ungqr_gacb2375e4540a08ea3c59dcfea6701ca2.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_sposv","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float32Array","text":"Coefficient matrix overwritten with its Cholesky factor in the selected triangle."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B for symmetric positive definite A. Overwrites A with its Cholesky factor and B with X.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies the first leading minor that is not positive definite.","url":"https://netlib.org/lapack/explore-html/de/d6c/group__posv_ga8144cc88f110c2ff237ad1d45b72fd17.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_spotrf","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"Selected triangle overwritten with the Cholesky factor."},{"arg":"lda","type":"number","text":"Row stride of A in elements."}],"summary":"Compute a Cholesky factor of a symmetric positive definite matrix. A = LLᵀ or UᵀU.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive index identifies the first leading minor that is not positive definite.","url":"https://netlib.org/lapack/explore-html/d2/d09/group__potrf_gafc806a229db445c723f8e1abc2ef4370.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_spotrs","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"nrhs","type":"number","text":"Number of right-hand sides, one per column of B."},{"arg":"a","type":"Float32Array","text":"Triangular Cholesky factor from POTRF."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"b","type":"Float32Array","text":"Right-hand sides, n × nrhs. Replaced with the solution on success."},{"arg":"ldb","type":"number","text":"Row stride of B in elements."}],"summary":"Solve AX = B using a Cholesky factor produced by POTRF. Overwrites B with X.","returns":"Zero on success. A negative status indicates an argument or interface error.","url":"https://netlib.org/lapack/explore-html/d3/dc8/group__potrs_gaa14667c816c78f9d1dcae9017e473746.html","pkg":"lapack","type":"number"},{"name":"LAPACKE_ssyev","group":"LAPACK","args":[{"arg":"layout","type":"101","text":"Pass 101 for row-major storage."},{"arg":"job","type":"\"V\"","text":"Pass V to compute eigenvectors."},{"arg":"uplo","type":"\"U\" | \"L\"","text":"Use U for the upper triangle or L for the lower triangle."},{"arg":"n","type":"number","text":"Order of the square matrix."},{"arg":"a","type":"Float32Array","text":"Selected triangle on input. Columns contain the eigenvectors on success."},{"arg":"lda","type":"number","text":"Row stride of A in elements."},{"arg":"w","type":"Float32Array","text":"Output eigenvalues in ascending order, length n."}],"summary":"Compute the eigenvalues and orthonormal eigenvectors of a real symmetric matrix.","returns":"Zero on success. A negative status indicates an argument or interface error. A positive value means the eigenvalue iteration failed to converge.","url":"https://netlib.org/lapack/explore-html/d8/d1c/group__heev_gab3474da7a9f45653c4b7bc7d523ebc61.html","pkg":"lapack","type":"number"}],"suites":[{"title":"Apple M2 Pro · Wasm vs native","source":"wasm/variants","notes":"Chrome 159 worker vs Node 24.22.1 on macOS. Wasm includes copies. Auto selected relaxed SIMD with four threads. DGEMM uses five batches, SGEMM and DGESV use seven. Startup is excluded.","data":{"dgemm":{"64":{"Standard SIMD":0.02954436449124087,"Relaxed SIMD":0.0265,"SIMD · 4 threads":0.042240000009536746,"OpenBLAS Auto":0.030420000076293946,"Accelerate":0.0055657894736840475},"128":{"Standard SIMD":0.18933035699384554,"Relaxed SIMD":0.17069767450177392,"SIMD · 4 threads":0.133750000009031,"OpenBLAS Auto":0.11510135132718731,"Accelerate":0.02043666599999999},"256":{"Standard SIMD":1.3936111115747027,"Relaxed SIMD":1.2902631587103794,"SIMD · 4 threads":0.6144444445768992,"OpenBLAS Auto":0.49379310320163594,"Accelerate":0.10093880468749994},"512":{"Standard SIMD":11.014999995628992,"Relaxed SIMD":10.37333333492279,"SIMD · 4 threads":3.2131250016391277,"OpenBLAS Auto":2.9305555555555554,"Accelerate":0.4465332999999987},"1024":{"Standard SIMD":88.64500001072884,"Relaxed SIMD":84.56000000238419,"SIMD · 4 threads":23.7049999833107,"OpenBLAS Auto":22.00499999523163,"Accelerate":3.4289792499999976},"2048":{"Standard SIMD":696.3249999880791,"Relaxed SIMD":627.2599999904633,"SIMD · 4 threads":181.27500000596046,"OpenBLAS Auto":168.4350000023842,"Accelerate":31.85612500000002}},"sgemm":{"256":{"Standard SIMD":0.8425000011920929,"Relaxed SIMD":0.6608333339293798,"SIMD · 4 threads":0.2891666665673256,"OpenBLAS Auto":0.2175000011920929,"Accelerate":0.03298958333332772},"512":{"Standard SIMD":6.603333334128062,"Relaxed SIMD":5.153333336114883,"SIMD · 4 threads":2.5566666622956595,"OpenBLAS Auto":1.5333333313465118,"Accelerate":0.13606933333335292},"1024":{"Standard SIMD":52.605000019073486,"Relaxed SIMD":39.860000014305115,"SIMD · 4 threads":19.905000001192093,"OpenBLAS Auto":11.530000001192093,"Accelerate":1.091334000000188}},"dgesv":{"256":{"Standard SIMD":0.7620833317438761,"Relaxed SIMD":0.7166666661699613,"SIMD · 4 threads":0.7449999998013178,"OpenBLAS Auto":1.0045833339293797,"Accelerate":0.39639241666666675},"512":{"Standard SIMD":4.788333336512248,"Relaxed SIMD":4.719999998807907,"SIMD · 4 threads":3.361666669448217,"OpenBLAS Auto":4.051666667064031,"Accelerate":1.900666666666666},"1024":{"Standard SIMD":33.935000002384186,"Relaxed SIMD":30.765000015497208,"SIMD · 4 threads":19.25499999523163,"OpenBLAS Auto":20.955000013113022,"Accelerate":8.878749999999854}}}},{"title":"Apple M2 Pro · Native","source":"macos-arm64.txt","notes":"Native Node calls with preallocated buffers and reusable FFT plans. Seven batches after warmup. macOS arm64, Node 24.22.1.","data":{"ddot":{"8":{"Accelerate":0.000101,"OpenBLAS":0.000118,"BLIS":0.000132,"Netlib":0.000083},"256":{"Accelerate":0.000125,"OpenBLAS":0.000144,"BLIS":0.000264,"Netlib":0.000383},"65536":{"Accelerate":0.00211,"OpenBLAS":0.013696,"BLIS":0.041292,"Netlib":0.078762}},"dgemm":{"8":{"Accelerate":0.000241,"OpenBLAS":0.000263,"BLIS":0.000762,"Netlib":0.000481},"64":{"Accelerate":0.002408,"OpenBLAS":0.023025,"BLIS":0.014602,"Netlib":0.083777},"256":{"Accelerate":0.098103,"OpenBLAS":0.767893,"BLIS":0.714065,"Netlib":5.678033}},"dgesv":{"2":{"Accelerate":0.000442,"OpenBLAS":0.000273,"Netlib":0.000289},"32":{"Accelerate":0.006507,"OpenBLAS":0.009168,"Netlib":0.009061},"128":{"Accelerate":0.065109,"OpenBLAS":0.12116,"Netlib":0.29549}},"fft":{"64":{"Accelerate":0.000392,"FFTW":0.000353},"1000":{"Accelerate":0.011168,"FFTW":0.004436},"1024":{"Accelerate":0.003648,"FFTW":0.003512},"4096":{"Accelerate":0.015028,"FFTW":0.017003},"65536":{"Accelerate":0.507255,"FFTW":0.771636}},"ifft":{"64":{"Accelerate":0.000387,"FFTW":0.000345},"1000":{"Accelerate":0.011725,"FFTW":0.004435},"1024":{"Accelerate":0.00354,"FFTW":0.003446},"4096":{"Accelerate":0.014622,"FFTW":0.016989},"65536":{"Accelerate":0.50125,"FFTW":0.774417}},"rfft":{"64":{"Accelerate":0.0003,"FFTW":0.000278},"1000":{"Accelerate":0.010824,"FFTW":0.002086},"1024":{"Accelerate":0.001578,"FFTW":0.00175},"4096":{"Accelerate":0.006778,"FFTW":0.007786},"65536":{"Accelerate":0.216453,"FFTW":0.325156}},"irfft":{"64":{"Accelerate":0.000295,"FFTW":0.00028},"1000":{"Accelerate":0.011339,"FFTW":0.002121},"1024":{"Accelerate":0.001602,"FFTW":0.001694},"4096":{"Accelerate":0.006302,"FFTW":0.008245},"65536":{"Accelerate":0.216943,"FFTW":0.48625}}}},{"title":"Intel Xeon 6973P-C · Native","source":"linux-x64-xeon-6973p-c.txt","notes":"Native Node calls with preallocated buffers and reusable FFT plans. Seven batches after warmup. Ubuntu 24.04 on GitHub Actions, one library thread.","data":{"ddot":{"8":{"OpenBLAS":0.000132,"MKL":0.000142,"BLIS":0.000151,"Netlib":0.000132},"256":{"OpenBLAS":0.000156,"MKL":0.000162,"BLIS":0.000163,"Netlib":0.000259},"65536":{"OpenBLAS":0.011645,"MKL":0.010248,"BLIS":0.013078,"Netlib":0.037132}},"dgemm":{"8":{"OpenBLAS":0.000276,"MKL":0.000349,"BLIS":0.000965,"Netlib":0.000563},"64":{"OpenBLAS":0.006861,"MKL":0.007317,"BLIS":0.0116,"Netlib":0.142177},"256":{"OpenBLAS":0.535444,"MKL":0.421233,"BLIS":0.692332,"Netlib":6.499275}},"dgesv":{"2":{"OpenBLAS":0.0004,"MKL":0.000516,"Netlib":0.000437},"32":{"OpenBLAS":0.006487,"MKL":0.007447,"Netlib":0.011395},"128":{"OpenBLAS":0.130866,"MKL":0.095138,"Netlib":0.454127}},"fft":{"64":{"FFTW":0.000373,"MKL":0.000356},"1000":{"FFTW":0.004176,"MKL":0.002258},"1024":{"FFTW":0.002807,"MKL":0.002401},"4096":{"FFTW":0.014848,"MKL":0.008841},"65536":{"FFTW":0.437639,"MKL":0.343132}},"ifft":{"64":{"FFTW":0.000384,"MKL":0.000362},"1000":{"FFTW":0.004306,"MKL":0.002348},"1024":{"FFTW":0.002909,"MKL":0.002568},"4096":{"FFTW":0.01478,"MKL":0.009377},"65536":{"FFTW":0.446285,"MKL":0.303927}},"rfft":{"64":{"FFTW":0.000387,"MKL":0.000351},"1000":{"FFTW":0.001867,"MKL":0.001506},"1024":{"FFTW":0.001528,"MKL":0.001947},"4096":{"FFTW":0.006649,"MKL":0.005776},"65536":{"FFTW":0.185748,"MKL":0.171011}},"irfft":{"64":{"FFTW":0.000383,"MKL":0.000355},"1000":{"FFTW":0.002012,"MKL":0.001675},"1024":{"FFTW":0.001692,"MKL":0.001824},"4096":{"FFTW":0.006626,"MKL":0.006538},"65536":{"FFTW":0.253208,"MKL":0.169824}}}},{"title":"AMD EPYC 9V74 · Native","source":"linux-x64-epyc-9v74.txt","notes":"Native Node calls with preallocated buffers and reusable FFT plans. Seven batches after warmup. Ubuntu 24.04 on GitHub Actions, one library thread.","data":{"ddot":{"8":{"OpenBLAS":0.000187,"MKL":0.000185,"BLIS":0.000217,"Netlib":0.000189},"256":{"OpenBLAS":0.000207,"MKL":0.000222,"BLIS":0.000248,"Netlib":0.000436},"65536":{"OpenBLAS":0.015171,"MKL":0.014929,"BLIS":0.01547,"Netlib":0.069913}},"dgemm":{"8":{"OpenBLAS":0.000452,"MKL":0.000532,"BLIS":0.002024,"Netlib":0.000725},"64":{"OpenBLAS":0.016121,"MKL":0.019083,"BLIS":0.015824,"Netlib":0.190289},"256":{"OpenBLAS":0.853584,"MKL":0.889864,"BLIS":0.842337,"Netlib":11.914966}},"dgesv":{"2":{"OpenBLAS":0.000532,"MKL":0.000598,"Netlib":0.000571},"32":{"OpenBLAS":0.010291,"MKL":0.011125,"Netlib":0.013456},"128":{"OpenBLAS":0.146081,"MKL":0.153484,"Netlib":0.586485}},"fft":{"64":{"FFTW":0.000597,"MKL":0.000578},"1000":{"FFTW":0.005116,"MKL":0.004611},"1024":{"FFTW":0.00334,"MKL":0.003843},"4096":{"FFTW":0.020446,"MKL":0.017537},"65536":{"FFTW":0.682616,"MKL":0.398723}},"ifft":{"64":{"FFTW":0.00055,"MKL":0.000605},"1000":{"FFTW":0.004818,"MKL":0.004991},"1024":{"FFTW":0.003326,"MKL":0.004163},"4096":{"FFTW":0.021674,"MKL":0.018784},"65536":{"FFTW":0.694778,"MKL":0.432761}},"rfft":{"64":{"FFTW":0.000554,"MKL":0.000528},"1000":{"FFTW":0.002525,"MKL":0.002905},"1024":{"FFTW":0.00212,"MKL":0.002421},"4096":{"FFTW":0.008339,"MKL":0.00979},"65536":{"FFTW":0.275808,"MKL":0.249253}},"irfft":{"64":{"FFTW":0.000544,"MKL":0.000529},"1000":{"FFTW":0.00288,"MKL":0.003136},"1024":{"FFTW":0.00239,"MKL":0.002648},"4096":{"FFTW":0.008472,"MKL":0.011057},"65536":{"FFTW":0.246826,"MKL":0.354638}}}},{"title":"Apple M2 Pro · Browser vs Node","source":"wasm","notes":"Float64 on Chrome 159 and Node 24.22.1. Seven batches with preallocated outputs and reusable FFT plans. Includes Wasm copies. Single-thread OpenBLAS and PocketFFT.","data":{"ddot":{"8":{"Accelerate":0.000099,"Wasm · Node":0.000257,"Wasm · Chrome":0.000305},"256":{"Accelerate":0.000121,"Wasm · Node":0.000337,"Wasm · Chrome":0.000382},"65536":{"Accelerate":0.002036,"Wasm · Node":0.026593,"Wasm · Chrome":0.027845}},"dgemm":{"8":{"Accelerate":0.000238,"Wasm · Node":0.000607,"Wasm · Chrome":0.000638},"64":{"Accelerate":0.00235,"Wasm · Node":0.027839,"Wasm · Chrome":0.02776},"256":{"Accelerate":0.098143,"Wasm · Node":1.36954,"Wasm · Chrome":1.384333}},"dgesv":{"2":{"Accelerate":0.000441,"Wasm · Node":0.000761,"Wasm · Chrome":0.000857},"32":{"Accelerate":0.006494,"Wasm · Node":0.006863,"Wasm · Chrome":0.006883},"128":{"Accelerate":0.063562,"Wasm · Node":0.12647,"Wasm · Chrome":0.1255}},"fft":{"64":{"Accelerate":0.000385,"Wasm · Node":0.000917,"Wasm · Chrome":0.000794},"1000":{"Accelerate":0.010837,"Wasm · Node":0.005969,"Wasm · Chrome":0.005865},"1024":{"Accelerate":0.003466,"Wasm · Node":0.005541,"Wasm · Chrome":0.00504},"4096":{"Accelerate":0.014597,"Wasm · Node":0.023605,"Wasm · Chrome":0.023095},"65536":{"Accelerate":0.492865,"Wasm · Node":0.667333,"Wasm · Chrome":0.666875}},"ifft":{"64":{"Accelerate":0.000378,"Wasm · Node":0.000707,"Wasm · Chrome":0.00071},"1000":{"Accelerate":0.010982,"Wasm · Node":0.006661,"Wasm · Chrome":0.006346},"1024":{"Accelerate":0.003551,"Wasm · Node":0.006053,"Wasm · Chrome":0.005375},"4096":{"Accelerate":0.01536,"Wasm · Node":0.024872,"Wasm · Chrome":0.024286},"65536":{"Accelerate":0.49225,"Wasm · Node":0.675323,"Wasm · Chrome":0.66375}},"rfft":{"64":{"Accelerate":0.000296,"Wasm · Node":0.000867,"Wasm · Chrome":0.000601},"1000":{"Accelerate":0.01086,"Wasm · Node":0.004141,"Wasm · Chrome":0.004},"1024":{"Accelerate":0.001562,"Wasm · Node":0.003762,"Wasm · Chrome":0.003696},"4096":{"Accelerate":0.006538,"Wasm · Node":0.017931,"Wasm · Chrome":0.017381},"65536":{"Accelerate":0.214037,"Wasm · Node":0.336432,"Wasm · Chrome":0.34125}},"irfft":{"64":{"Accelerate":0.000288,"Wasm · Node":0.000589,"Wasm · Chrome":0.000565},"1000":{"Accelerate":0.011038,"Wasm · Node":0.004046,"Wasm · Chrome":0.003885},"1024":{"Accelerate":0.001585,"Wasm · Node":0.003631,"Wasm · Chrome":0.003518},"4096":{"Accelerate":0.006347,"Wasm · Node":0.017481,"Wasm · Chrome":0.017698},"65536":{"Accelerate":0.215089,"Wasm · Node":0.341797,"Wasm · Chrome":0.329375}}}},{"title":"Apple M2 Pro · JS vs Wasm vs native","source":"gemm","notes":"Five batches with fresh output allocation. Chrome 159 and Node 24.22.1. Earlier single-thread Wasm implementation.","data":{"dgemm":{"64":{"JavaScript":0.14900000095367433,"Handwritten SIMD":0.036666667019879376,"OpenBLAS Wasm":0.046000000834465024,"Accelerate":0.006557448275861994},"128":{"JavaScript":1.1147826087215673,"Handwritten SIMD":0.21926666676998138,"OpenBLAS Wasm":0.1967204301267542,"Accelerate":0.01927000000000001},"256":{"JavaScript":8.54500000178814,"Handwritten SIMD":1.6832142855439867,"OpenBLAS Wasm":1.4318749997764826,"Accelerate":0.10743127962085297},"512":{"JavaScript":67.5549999922514,"Handwritten SIMD":13.39750000089407,"OpenBLAS Wasm":11.364999994635582,"Accelerate":0.818527275862069},"1024":{"JavaScript":536.9800000041723,"Handwritten SIMD":109.78499999642372,"OpenBLAS Wasm":89.31000000238419,"Accelerate":6.7715102499999915},"2048":{"JavaScript":4286.934999987483,"Handwritten SIMD":866.3850000053644,"OpenBLAS Wasm":689.1049999892712,"Accelerate":56.64220800000021}}}},{"title":"AMD EPYC 9V74 · AOCL vs OpenBLAS","source":"gemm","notes":"Five batches with fresh output allocation. GitHub Actions on Ubuntu 24.04. One library thread.","data":{"dgemm":{"64":{"OpenBLAS":0.013542166666666676,"AOCL":0.012342225806451683},"128":{"OpenBLAS":0.09422769465648856,"AOCL":0.11836029535864978},"256":{"OpenBLAS":0.6664840434782614,"AOCL":0.60028425},"512":{"OpenBLAS":5.35336279999999,"AOCL":5.1659926000000045},"1024":{"OpenBLAS":43.66937800000005,"AOCL":43.92757900000004},"2048":{"OpenBLAS":330.38385900000003,"AOCL":351.46030900000005}}}},{"title":"Neoverse N2 · ArmPL vs OpenBLAS","source":"gemm","notes":"Five batches with fresh output allocation. GitHub Actions on Ubuntu 24.04. One library thread.","data":{"dgemm":{"64":{"OpenBLAS":0.04346291919191915,"ArmPL":0.027826850746268637},"128":{"OpenBLAS":0.23411135416666676,"ArmPL":0.191026125},"256":{"OpenBLAS":1.6277089375000031,"ArmPL":1.4846180000000022},"512":{"OpenBLAS":11.061128666666642,"ArmPL":11.165774333333351},"1024":{"OpenBLAS":87.66717999999992,"ArmPL":88.16371300000014},"2048":{"OpenBLAS":683.4226019999996,"ArmPL":695.3461829999997}}}}],"version":"0.2.0"};
+const $ = (id) => document.getElementById(id)
+const { api, suites } = data
+const operations = {
+  dgemm: 'Matrix multiply · Float64',
+  sgemm: 'Matrix multiply · Float32',
+  dgesv: 'Linear solve · Float64',
+  ddot: 'Dot product · Float64',
+  fft: 'Complex FFT',
+  ifft: 'Inverse complex FFT',
+  rfft: 'Real FFT',
+  irfft: 'Inverse real FFT',
+}
+const colors = [
+  '#007968',
+  '#d4623d',
+  '#43669c',
+  '#a97419',
+  '#8162a5',
+  '#577c87',
+]
+const savedColors = {
+  Accelerate: colors[0],
+  'OpenBLAS Auto': colors[1],
+  'Standard SIMD': colors[2],
+  'Relaxed SIMD': colors[4],
+  'SIMD · 4 threads': colors[3],
+}
+const fmt = (n, d = 3) =>
+  Number(n).toLocaleString('en-US', { maximumFractionDigits: d })
+const matrix = (op) => op.endsWith('gemm') || op === 'dgesv'
+function options(id, items, selected) {
+  $(id).innerHTML = items
+    .map(
+      ([value, text]) => '<option value="' + value + '">' + text + '</option>',
+    )
+    .join('')
+  if (items.some(([k]) => k == selected)) $(id).value = selected
+}
+function suite() {
+  return suites[$('suite').selectedIndex]
+}
+function chooseSuite() {
+  const list = Object.keys(suite().data).sort(
+    (a, b) =>
+      Object.keys(operations).indexOf(a) - Object.keys(operations).indexOf(b),
+  )
+  options(
+    'op',
+    list.map((k) => [k, operations[k]]),
+    $('op').value,
+  )
+  chooseOp()
+}
+function chooseOp() {
+  const op = $('op').value
+  const sizes = Object.keys(suite().data[op])
+  $('sizeField').firstChild.textContent = matrix(op)
+    ? 'Matrix size'
+    : op === 'ddot'
+      ? 'Vector length'
+      : 'Signal length'
+  options(
+    'size',
+    sizes.map((n) => [n, fmt(n) + (matrix(op) ? ' × ' + fmt(n) : '')]),
+    sizes.includes($('size').value) ? $('size').value : sizes.at(-1),
+  )
+  render()
+}
+function selectSize(n) {
+  $('size').value = n
+  render()
+}
+function render() {
+  const { data: times, source, notes } = suite()
+  const op = $('op').value,
+    rows = times[op],
+    n = $('size').value,
+    ns = Object.keys(rows)
+  const names = Object.keys(rows[n]).sort((a, b) => rows[n][a] - rows[n][b])
+  const color = (name) =>
+    $('suite').selectedIndex === 0
+      ? savedColors[name]
+      : colors[Object.keys(rows[n]).indexOf(name)]
+  const max = Math.max(...Object.values(rows[n]))
+  const [unit, factor] =
+    max < 0.001 ? ['ns', 1e6] : max < 1 ? ['µs', 1000] : ['ms', 1]
+  const show = (ms) => fmt(ms * factor, ms * factor < 0.1 ? 6 : 3)
+  $('unit').textContent = unit + ' / call'
+  $('bars').innerHTML = names
+    .map((name) => {
+      const ms = rows[n][name]
+      return `<div style="--color:${color(name)}"><div class="barline"><span class="dot"></span>${name}<b>${show(ms)} ${unit}</b></div><div class="track"><div style="width:${(100 * ms) / max}%"></div></div></div>`
+    })
+    .join('')
+  $('scaleLabel').textContent =
+    'Median time (' +
+    unit +
+    ') by ' +
+    $('sizeField').firstChild.textContent.toLowerCase()
+  drawPlot(rows, ns, n, names, color, factor)
+  const columns = Object.keys(rows[n])
+  document.querySelector('table').innerHTML =
+    '<thead><tr><th>Size</th>' +
+    columns.map((k) => '<th>' + k + ' (' + unit + ')</th>').join('') +
+    '</tr></thead><tbody>' +
+    ns
+      .map(
+        (size) =>
+          `<tr class="${size === n ? 'selected' : ''}"><td><button data-size="${size}">${fmt(size)}${matrix(op) ? '²' : ''}</button></td>${columns.map((k) => '<td>' + show(rows[size][k]) + '</td>').join('')}</tr>`,
+      )
+      .join('') +
+    '</tbody>'
+  const csv = [
+    ['operation', 'size', ...columns.map((k) => k + ' (ms)')],
+    ...ns.map((i) => [op, i, ...columns.map((k) => rows[i][k])]),
+  ]
+  $('download').href =
+    'data:text/csv;charset=utf-8,' +
+    encodeURIComponent(csv.map((r) => r.join(',')).join('\n'))
+  $('download').download = 'nperf-' + op + '-' + $('suite').value + '.csv'
+  $('method').textContent = notes
+  $('source').href =
+    'https://github.com/nperf/nperf/' +
+    (source.includes('.') ? 'blob' : 'tree') +
+    '/main/benchmarks/' +
+    source
+  const routine =
+    op === 'dgesv'
+      ? 'LAPACKE_dgesv'
+      : op.startsWith('d') || op === 'sgemm'
+        ? 'cblas_' + op
+        : op
+  $('routine').textContent = routine + ' reference →'
+  $('routine').href = '#api/' + routine
+}
+function drawPlot(rows, ns, selected, names, color, factor) {
+  const log = $('log').checked
+  const all = Object.values(rows)
+    .flatMap((r) => Object.values(r))
+    .map((t) => t * factor)
+  const min = log ? Math.floor(Math.log10(Math.min(...all))) : 0
+  const max = log
+    ? Math.ceil(Math.log10(Math.max(...all)))
+    : Math.max(...all) * 1.06
+  const x = (i) => 58 + (i * 386) / (ns.length - 1)
+  const y = (v) => 207 - (190 * (v - min)) / (max - min)
+  const count = log ? max - min : 4
+  const step = log ? Math.ceil(count / 5) : 1
+  let svg =
+    '<svg viewBox="0 0 472 245" role="group" aria-label="Select a problem size. Exact values are in the measurements table.">'
+  for (let i = 0; i <= count; i += step) {
+    const v = min + ((max - min) * i) / count
+    const label = log ? 10 ** v : v
+    svg += `<path d="M58 ${y(v)}H444" stroke="#dce6e2" stroke-dasharray="3 4"/><text x="49" y="${y(v) + 4}" text-anchor="end">${label >= 1000 ? fmt(label / 1000, 1) + 'k' : fmt(label, 5)}</text>`
+  }
+  const active = x(ns.indexOf(selected))
+  svg += `<path d="M${active} 10V212" stroke="#9eb5b0"/>`
+  for (const name of names) {
+    const points = ns.map((n, i) => [
+      x(i),
+      y(log ? Math.log10(rows[n][name] * factor) : rows[n][name] * factor),
+    ])
+    svg += `<polyline points="${points.join(' ')}" fill="none" stroke="${color(name)}" stroke-width="2.4" stroke-linejoin="round"/>`
+    points.forEach(([a, b], i) => {
+      svg += `<circle cx="${a}" cy="${b}" r="${ns[i] === selected ? 5 : 3.4}" fill="${color(name)}" stroke="white" stroke-width="1.3"/>`
+    })
+  }
+  const width = Math.min(56, 386 / (ns.length - 1))
+  ns.forEach((n, i) => {
+    svg += `<g role="button" aria-label="Size ${n}" tabindex="0" data-size="${n}"><title>${names.map((name) => name + ' ' + fmt(rows[n][name], 6) + ' ms').join('\n')}</title><text x="${x(i)}" y="232" text-anchor="middle" style="${selected === n ? 'font-weight:bold;fill:#007968' : ''}">${n}</text><rect x="${x(i) - width / 2}" y="0" width="${width}" height="240" fill="transparent"/></g>`
+  })
+  $('plot').innerHTML = svg + '</svg>'
+}
+let filter = 'All',
+  current
+function list() {
+  const query = $('search').value.toLowerCase().trim()
+  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT']
+    .map(
+      (k) =>
+        `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${k}</button>`,
+    )
+    .join('')
+  let last = '',
+    html = ''
+  for (const r of api) {
+    if (filter !== 'All' && r.pkg !== filter.toLowerCase()) continue
+    const haystack = (
+      r.name +
+      ' ' +
+      r.group +
+      ' ' +
+      r.summary +
+      ' ' +
+      (operations[r.name.split('_').at(-1)] || '')
+    ).toLowerCase()
+    if (!query.split(/\s+/).every((word) => haystack.includes(word))) continue
+    if (r.group !== last) html += '<strong>' + (last = r.group) + '</strong>'
+    html += `<a href="#api/${r.name}" class="${r === current ? 'active' : ''}">${r.name}</a>`
+  }
+  $('list').innerHTML = html || 'No matching routines'
+}
+function reference(name) {
+  current =
+    api.find((r) => r.name === name) ??
+    api.find((r) => r.name === 'cblas_dgemm')
+  const r = current
+  if (filter !== 'All' && filter !== r.pkg.toUpperCase()) filter = 'All'
+  list()
+  const selected = $('list').querySelector('.active')
+  if (selected)
+    $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 66
+  const params = r.args.map((p) => p.arg + (p.optional ? '?' : '')).join(', ')
+  const call = r.name + '(' + params + ')'
+  const signature = call.length > 68 ? r.name + '(\n  ' + params + '\n)' : call
+  const importLine = 'import { ' + r.name + " } from '@nperf/" + r.pkg + "'"
+  $('detail').innerHTML =
+    `<div class="between"><span class="tag">@nperf/${r.pkg}</span><button id="copy">Copy import</button></div><h2>${r.name}</h2><p>${r.summary}</p><pre>${importLine}\n\n${signature} → ${r.type}</pre>` +
+    (r.args.length
+      ? '<h3>Parameters</h3><dl>' +
+        r.args
+          .map(
+            (p) =>
+              `<div><dt>${p.arg}${p.optional ? '?' : ''}<small>${p.type}</small></dt><dd>${p.text}</dd></div>`,
+          )
+          .join('') +
+        '</dl>'
+      : '') +
+    (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
+    `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + r.name.split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(importLine)
+      $('copy').textContent = 'Copied'
+    } catch {
+      prompt('Copy this import', importLine)
+    }
+  }
+}
+function route() {
+  const docs = location.hash.startsWith('#api')
+  $('reference').hidden = !docs
+  $('bench').hidden = docs
+  $('benchNav').classList.toggle('active', !docs)
+  $('apiNav').classList.toggle('active', docs)
+  document.querySelector('h1').textContent = docs
+    ? 'API reference'
+    : 'Benchmarks'
+  $('subtitle').textContent = docs
+    ? 'Search ' + api.length + ' routines across BLAS, LAPACK and FFT.'
+    : 'Compare numerical performance across backends and hardware.'
+  document.title = 'nperf · ' + document.querySelector('h1').textContent
+  if (docs) reference(location.hash.split('/')[1])
+  else {
+    $('search').value = ''
+    filter = 'All'
+  }
+  if (innerWidth < 681 && docs && location.hash.includes('/'))
+    $('detail').scrollIntoView()
+  else window.scrollTo(0, 0)
+  surface()
+}
+function surface() {
+  const c = document.querySelector('canvas'),
+    ctx = c.getContext('2d')
+  const w = c.clientWidth,
+    h = c.clientHeight,
+    d = devicePixelRatio
+  c.width = w * d
+  c.height = h * d
+  ctx.scale(d, d)
+  function point(i, j) {
+    const x = i / 92,
+      z = j / 25
+    const t = x * 9 - 1.6 * z
+    const y =
+      0.58 +
+      0.28 * (z - 0.5) +
+      (0.15 * Math.sin(t) + 0.14 * Math.sin(t * 1.63 + z * 2.7)) *
+        (0.8 + 0.28 * z)
+    return [w * (x + 0.13 * (z - 0.5)), h * y]
+  }
+  for (let j = 0; j <= 25; j++) {
+    ctx.beginPath()
+    for (let i = 0; i <= 92; i++) ctx.lineTo(...point(i, j))
+    ctx.strokeStyle = 'rgba(0,121,104,' + (0.34 + (0.5 * j) / 25) + ')'
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
+  for (let i = 0; i <= 92; i += 2) {
+    ctx.beginPath()
+    for (let j = 0; j <= 25; j++) ctx.lineTo(...point(i, j))
+    ctx.strokeStyle = 'rgba(0,121,104,.19)'
+    ctx.lineWidth = 0.85
+    ctx.stroke()
+  }
+}
+$('version').textContent = 'nperf  /  v' + data.version
+options(
+  'suite',
+  suites.map((s, i) => [i, s.title]),
+  0,
+)
+$('suite').onchange = chooseSuite
+$('op').onchange = chooseOp
+$('size').onchange = $('log').onchange = render
+$('search').oninput = list
+$('tabs').onclick = (e) => {
+  if (e.target.dataset.filter) {
+    filter = e.target.dataset.filter
+    list()
+  }
+}
+$('bench').onclick = (e) => {
+  const el = e.target.closest('[data-size]')
+  if (el) selectSize(el.dataset.size)
+}
+$('plot').onkeydown = (e) => {
+  if (['Enter', ' '].includes(e.key) && e.target.dataset.size) {
+    e.preventDefault()
+    selectSize(e.target.dataset.size)
+  }
+}
+window.onhashchange = route
+window.onresize = surface
+chooseSuite()
+route()
+</script>
+</html>

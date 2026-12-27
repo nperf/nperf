@@ -20,20 +20,43 @@ export interface Plan<T extends Samples> {
   readonly kind: Transform
   readonly n: number
   readonly precision: Precision
+  /** Run this plan into an optional matching output buffer. */
   execute(input: T, output?: T): T
+  /** Release native resources. Safe to call more than once. */
   dispose(): void
 }
 
+/**
+ * Create a reusable transform plan. Call execute for each input and dispose when finished.
+ * @param kind - fft or ifft for complex data, rfft or irfft for real data.
+ * @param n - Signal length in samples, from 1 to 2²⁶. Count complex pairs as one sample.
+ * @param precision - Array precision. Defaults to float64.
+ * @returns A plan with execute and dispose methods.
+ */
 export function plan(
   kind: Transform,
   n: number,
   precision: 'float32',
 ): Plan<Float32Array>
+/**
+ * Create a reusable transform plan. Call execute for each input and dispose when finished.
+ * @param kind - fft or ifft for complex data, rfft or irfft for real data.
+ * @param n - Signal length in samples, from 1 to 2²⁶. Count complex pairs as one sample.
+ * @param precision - Array precision. Defaults to float64.
+ * @returns A plan with execute and dispose methods.
+ */
 export function plan(
   kind: Transform,
   n: number,
   precision?: 'float64',
 ): Plan<Float64Array>
+/**
+ * Create a reusable transform plan. Call execute for each input and dispose when finished.
+ * @param kind - fft or ifft for complex data, rfft or irfft for real data.
+ * @param n - Signal length in samples, from 1 to 2²⁶. Count complex pairs as one sample.
+ * @param precision - Array precision. Defaults to float64.
+ * @returns A plan with execute and dispose methods.
+ */
 export function plan(
   kind: Transform,
   n: number,
@@ -91,6 +114,9 @@ interface TransformFn {
 
 // One cached plan per operation. Explicit plans never participate in this cache.
 const cache = new Map<Transform, Plan<Samples>>()
+/**
+ * Free the cached plans used by the four transform functions. Explicit plans remain valid.
+ */
 export function clearCache() {
   for (const entry of cache.values()) entry.dispose()
   cache.clear()
@@ -126,7 +152,35 @@ function transform(kind: Transform): TransformFn {
   }
   return apply
 }
-export const fft = transform('fft'),
-  ifft = transform('ifft'),
-  rfft = transform('rfft'),
-  irfft = transform('irfft')
+
+/**
+ * Compute the forward complex discrete Fourier transform.
+ * @param input - n complex samples as 2n interleaved real and imaginary values.
+ * @param output - Optional destination of matching precision for 2n values in frequency order, starting at DC.
+ * @returns The destination array, allocated if omitted.
+ */
+export const fft = transform('fft')
+
+/**
+ * Compute the inverse complex Fourier transform with 1/n normalization.
+ * @param input - n interleaved complex frequency bins.
+ * @param output - Optional destination of matching precision for 2n interleaved values in sample order.
+ * @returns The destination array, allocated if omitted.
+ */
+export const ifft = transform('ifft')
+
+/**
+ * Transform a real signal into its nonredundant complex spectrum.
+ * @param input - n real samples.
+ * @param output - Optional destination of matching precision for 2 × (⌊n/2⌋ + 1) interleaved values starting at DC.
+ * @returns The destination array, allocated if omitted.
+ */
+export const rfft = transform('rfft')
+
+/**
+ * Recover real samples from a half-spectrum with 1/n normalization.
+ * @param input - Interleaved bins returned by rfft.
+ * @param output - Optional destination of matching precision for n real samples. Supply an output of length n to recover an odd-length signal.
+ * @returns The destination array, allocated if omitted.
+ */
+export const irfft = transform('irfft')

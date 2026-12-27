@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { candidates, providers } from '../shared/backend.ts'
 
+import { documentBindings } from './reference.ts'
+
 const [target, input] = process.argv.slice(2)
 if (target && (!['blas', 'lapack'].includes(target) || !input))
   throw Error('Usage: npm run sync -- blas|lapack path/to/index.d.ts')
@@ -25,7 +27,7 @@ for (const kind of ['blas', 'lapack', 'fft'] as const) {
   const options = candidates(kind)
   writeFileSync(
     file,
-    types +
+    (kind === 'fft' ? types : documentBindings(types)) +
       '\n\nexport declare const backend: ' +
       options.map((n) => JSON.stringify(n)).join(' | ') +
       '\n',

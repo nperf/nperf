@@ -1,5 +1,7 @@
 # @nperf/lapack
 
+[API reference](https://nperf.github.io/nperf/#api/LAPACKE_dgesv) · [Benchmarks](https://nperf.github.io/nperf/)
+
 Import the operation directly from `@nperf/lapack`. The backend export reports the selected implementation. Use full C symbols and pass all arguments explicitly. Matrices use row-major layout (101), LP64 integer arguments and explicit leading dimensions. Native operations may overwrite inputs.
 
 For browsers, install `@nperf/lapack` and `@nperf/openblas-wasm`. Keep the same imports. Bundlers that support the `browser` export condition automatically select Wasm. Target ES modules with top-level await and SIMD128.

@@ -1,0 +1,183 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { routine } from '../scripts/reference.ts'
+const read = (path) => readFileSync(path, 'utf8')
+const json = (path) => JSON.parse(read(path))
+const api = []
+for (const pkg of ['blas', 'lapack']) {
+  for (const [, name, params, type] of read(
+    'packages/' + pkg + '/api.d.ts',
+  ).matchAll(/export declare function (\w+)\(([^)]*)\): (\w+);/g)) {
+    api.push({ ...routine(name, params), pkg, type })
+  }
+}
+const fft = read('packages/fft/src/runtime.ts')
+const fftTypes = {
+  input: 'Float32Array | Float64Array',
+  output: 'Same array type as input',
+  kind: 'Transform',
+  precision: "'float32' | 'float64'",
+  n: 'number',
+}
+for (const [, doc, name] of fft.matchAll(
+  /^\/\*\*\n((?: \*.*\n)+) \*\/\nexport (?:function|const) (\w+)/gm,
+)) {
+  if (api.some((r) => r.name === name)) continue
+  const lines = doc
+    .trimEnd()
+    .split('\n')
+    .map((l) => l.slice(3))
+  const args = lines
+    .filter((l) => l.startsWith('@param'))
+    .map((l) => {
+      const [, arg, text] = l.match(/^@param (\w+) - (.*)$/)
+      return {
+        arg,
+        type: fftTypes[arg],
+        text,
+        optional: ['precision', 'output'].includes(arg),
+      }
+    })
+  api.push({
+    name,
+    group: 'FFT',
+    pkg: 'fft',
+    summary: lines[0],
+    args,
+    returns: lines.find((l) => l.startsWith('@returns'))?.slice(9),
+    type:
+      name === 'plan'
+        ? 'Plan'
+        : name === 'clearCache'
+          ? 'void'
+          : 'Float32Array | Float64Array',
+  })
+}
+api.sort(
+  (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
+)
+if (api.length !== 112) throw Error('Check reference coverage: ' + api.length)
+const suites = []
+function suite(title, source, notes) {
+  const data = {}
+  suites.push({ title, source, notes, data })
+  return (op, n, name, ms) => {
+    if (!Number.isFinite(ms) || ms <= 0) throw Error(name + ' ' + ms)
+    const group = (data[op] ??= {})
+    const rows = (group[n] ??= {})
+    rows[name] = ms
+  }
+}
+const add = suite(
+  'Apple M2 Pro · Wasm vs native',
+  'wasm/variants',
+  'Chrome 159 worker vs Node 24.22.1 on macOS. Wasm includes copies. Auto selected relaxed SIMD with four threads. DGEMM uses five batches, SGEMM and DGESV use seven. Startup is excluded.',
+)
+for (const [id, title] of Object.entries({
+  '1-0': 'Standard SIMD',
+  '1-1': 'Relaxed SIMD',
+  '4-0': 'SIMD · 4 threads',
+  current: 'OpenBLAS Auto',
+  accelerate: 'Accelerate',
+})) {
+  const d = json('benchmarks/wasm/variants/result-' + id + '.json')
+  for (const r of d.runs) add('dgemm', r.n, title, r.ms)
+  for (const r of d.extra) add(r.name, r.n, title, r.ms)
+}
+const labels = {
+  openblas: 'OpenBLAS',
+  fftw: 'FFTW',
+  mkl: 'MKL',
+  netlib: 'Netlib',
+  accelerate: 'Accelerate',
+  blis: 'BLIS',
+  javascript: 'JavaScript',
+  simd: 'Handwritten SIMD',
+  openblasWasm: 'OpenBLAS Wasm',
+  aocl: 'AOCL',
+  armpl: 'ArmPL',
+}
+for (const [key, cpu] of [
+  ['macos-arm64', 'Apple M2 Pro'],
+  ['linux-x64-xeon-6973p-c', 'Intel Xeon 6973P-C'],
+  ['linux-x64-epyc-9v74', 'AMD EPYC 9V74'],
+]) {
+  const record = suite(
+    cpu + ' · Native',
+    key + '.txt',
+    'Native Node calls with preallocated buffers and reusable FFT plans. Seven batches after warmup. ' +
+      (key.startsWith('linux')
+        ? 'Ubuntu 24.04 on GitHub Actions, one library thread.'
+        : 'macOS arm64, Node 24.22.1.'),
+  )
+  measurements(record, read('benchmarks/' + key + '.txt'))
+}
+const wasm = suite(
+  'Apple M2 Pro · Browser vs Node',
+  'wasm',
+  'Float64 on Chrome 159 and Node 24.22.1. Seven batches with preallocated outputs and reusable FFT plans. Includes Wasm copies. Single-thread OpenBLAS and PocketFFT.',
+)
+measurements(wasm, read('benchmarks/wasm/node.txt'))
+measurements(wasm, read('benchmarks/wasm/chrome.txt'), 'Wasm · Chrome')
+function measurements(record, log, provider) {
+  for (const line of log.split('\n')) {
+    const match = line.match(/^([\w-]+) (blas|lapack|fft)$/)
+    if (match)
+      provider =
+        labels[match[1]] ?? (match[1].endsWith('-wasm') ? 'Wasm · Node' : null)
+    const timing = line.match(
+      /^(dot|gemm|gesv) (\d+) (?:preallocated )?bindgen\s+(\d+) ns\/call/,
+    )
+    if (timing) record('d' + timing[1], timing[2], provider, +timing[3] / 1e6)
+    if (/^float64 /.test(line)) {
+      const [, n, ...times] = line.split(/\s+/)
+      ;['fft', 'ifft', 'rfft', 'irfft'].forEach((op, i) =>
+        record(op, n, provider, +times[i] / 1e6),
+      )
+    }
+  }
+}
+for (const [id, title] of [
+  ['mac', 'Apple M2 Pro · JS vs Wasm vs native'],
+  ['aocl', 'AMD EPYC 9V74 · AOCL vs OpenBLAS'],
+  ['armpl', 'Neoverse N2 · ArmPL vs OpenBLAS'],
+]) {
+  const record = suite(
+    title,
+    'gemm',
+    'Five batches with fresh output allocation. ' +
+      (id === 'mac'
+        ? 'Chrome 159 and Node 24.22.1. Earlier single-thread Wasm implementation.'
+        : 'GitHub Actions on Ubuntu 24.04. One library thread.'),
+  )
+  for (const r of json('benchmarks/gemm/' + id + '.json').runs)
+    record('dgemm', r.n, labels[r.name], r.ms)
+}
+for (const s of suites) {
+  if (!s.data.dgemm) throw Error(s.title)
+  for (const [op, series] of Object.entries(s.data)) {
+    const rows = Object.values(series)
+    const keys = Object.keys(rows[0])
+    if (
+      rows.length < 2 ||
+      keys.length < 2 ||
+      keys.some((k) => k === 'null' || k === 'undefined') ||
+      rows.some((r) => keys.some((k) => !r[k]))
+    )
+      throw Error(s.title + ' ' + op)
+  }
+}
+const version = json('packages/blas/package.json').version
+const file = read('website/index.html')
+  .replace('/*STYLE*/', () => read('website/style.css'))
+  .replace('/*DATA*/', () =>
+    JSON.stringify({ api, suites, version }).replaceAll('<', '\\u003c'),
+  )
+  .replace('/*APP*/', () => read('website/app.js'))
+mkdirSync('docs', { recursive: true })
+writeFileSync('docs/index.html', file)
+console.log(
+  api.length,
+  'routines and',
+  suites.length,
+  'benchmark suites in docs/index.html',
+)

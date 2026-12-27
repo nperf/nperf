@@ -12,6 +12,7 @@ import { resolve, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { rmSync } from 'node:fs'
 
+import { documentBindings } from './reference.ts'
 import { binaries } from './targets.ts'
 import { relocate } from './relocate.ts'
 import { providers, type Backend } from '../shared/backend.ts'
@@ -38,6 +39,10 @@ function pack(
   const dir = join(temp, manifest.name.split('/')[1])
   mkdirSync(dir)
   for (const file of files) cpSync(file, join(dir, file), { recursive: true })
+  for (const file of files.filter(f => f.endsWith('/index.d.ts'))) {
+    const path = join(dir, file)
+    writeFileSync(path, documentBindings(readFileSync(path, 'utf8')))
+  }
   for (const path of Object.values(metadata)) {
     const abi = JSON.parse(readFileSync(path, 'utf8'))
     writeFileSync(

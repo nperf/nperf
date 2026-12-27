@@ -1,0 +1,327 @@
+const $ = (id) => document.getElementById(id)
+const { api, suites } = data
+const operations = {
+  dgemm: 'Matrix multiply · Float64',
+  sgemm: 'Matrix multiply · Float32',
+  dgesv: 'Linear solve · Float64',
+  ddot: 'Dot product · Float64',
+  fft: 'Complex FFT',
+  ifft: 'Inverse complex FFT',
+  rfft: 'Real FFT',
+  irfft: 'Inverse real FFT',
+}
+const colors = [
+  '#007968',
+  '#d4623d',
+  '#43669c',
+  '#a97419',
+  '#8162a5',
+  '#577c87',
+]
+const savedColors = {
+  Accelerate: colors[0],
+  'OpenBLAS Auto': colors[1],
+  'Standard SIMD': colors[2],
+  'Relaxed SIMD': colors[4],
+  'SIMD · 4 threads': colors[3],
+}
+const fmt = (n, d = 3) =>
+  Number(n).toLocaleString('en-US', { maximumFractionDigits: d })
+const matrix = (op) => op.endsWith('gemm') || op === 'dgesv'
+function options(id, items, selected) {
+  $(id).innerHTML = items
+    .map(
+      ([value, text]) => '<option value="' + value + '">' + text + '</option>',
+    )
+    .join('')
+  if (items.some(([k]) => k == selected)) $(id).value = selected
+}
+function suite() {
+  return suites[$('suite').selectedIndex]
+}
+function chooseSuite() {
+  const list = Object.keys(suite().data).sort(
+    (a, b) =>
+      Object.keys(operations).indexOf(a) - Object.keys(operations).indexOf(b),
+  )
+  options(
+    'op',
+    list.map((k) => [k, operations[k]]),
+    $('op').value,
+  )
+  chooseOp()
+}
+function chooseOp() {
+  const op = $('op').value
+  const sizes = Object.keys(suite().data[op])
+  $('sizeField').firstChild.textContent = matrix(op)
+    ? 'Matrix size'
+    : op === 'ddot'
+      ? 'Vector length'
+      : 'Signal length'
+  options(
+    'size',
+    sizes.map((n) => [n, fmt(n) + (matrix(op) ? ' × ' + fmt(n) : '')]),
+    sizes.includes($('size').value) ? $('size').value : sizes.at(-1),
+  )
+  render()
+}
+function selectSize(n) {
+  $('size').value = n
+  render()
+}
+function render() {
+  const { data: times, source, notes } = suite()
+  const op = $('op').value,
+    rows = times[op],
+    n = $('size').value,
+    ns = Object.keys(rows)
+  const names = Object.keys(rows[n]).sort((a, b) => rows[n][a] - rows[n][b])
+  const color = (name) =>
+    $('suite').selectedIndex === 0
+      ? savedColors[name]
+      : colors[Object.keys(rows[n]).indexOf(name)]
+  const max = Math.max(...Object.values(rows[n]))
+  const [unit, factor] =
+    max < 0.001 ? ['ns', 1e6] : max < 1 ? ['µs', 1000] : ['ms', 1]
+  const show = (ms) => fmt(ms * factor, ms * factor < 0.1 ? 6 : 3)
+  $('unit').textContent = unit + ' / call'
+  $('bars').innerHTML = names
+    .map((name) => {
+      const ms = rows[n][name]
+      return `<div style="--color:${color(name)}"><div class="barline"><span class="dot"></span>${name}<b>${show(ms)} ${unit}</b></div><div class="track"><div style="width:${(100 * ms) / max}%"></div></div></div>`
+    })
+    .join('')
+  $('scaleLabel').textContent =
+    'Median time (' +
+    unit +
+    ') by ' +
+    $('sizeField').firstChild.textContent.toLowerCase()
+  drawPlot(rows, ns, n, names, color, factor)
+  const columns = Object.keys(rows[n])
+  document.querySelector('table').innerHTML =
+    '<thead><tr><th>Size</th>' +
+    columns.map((k) => '<th>' + k + ' (' + unit + ')</th>').join('') +
+    '</tr></thead><tbody>' +
+    ns
+      .map(
+        (size) =>
+          `<tr class="${size === n ? 'selected' : ''}"><td><button data-size="${size}">${fmt(size)}${matrix(op) ? '²' : ''}</button></td>${columns.map((k) => '<td>' + show(rows[size][k]) + '</td>').join('')}</tr>`,
+      )
+      .join('') +
+    '</tbody>'
+  const csv = [
+    ['operation', 'size', ...columns.map((k) => k + ' (ms)')],
+    ...ns.map((i) => [op, i, ...columns.map((k) => rows[i][k])]),
+  ]
+  $('download').href =
+    'data:text/csv;charset=utf-8,' +
+    encodeURIComponent(csv.map((r) => r.join(',')).join('\n'))
+  $('download').download = 'nperf-' + op + '-' + $('suite').value + '.csv'
+  $('method').textContent = notes
+  $('source').href =
+    'https://github.com/nperf/nperf/' +
+    (source.includes('.') ? 'blob' : 'tree') +
+    '/main/benchmarks/' +
+    source
+  const routine =
+    op === 'dgesv'
+      ? 'LAPACKE_dgesv'
+      : op.startsWith('d') || op === 'sgemm'
+        ? 'cblas_' + op
+        : op
+  $('routine').textContent = routine + ' reference →'
+  $('routine').href = '#api/' + routine
+}
+function drawPlot(rows, ns, selected, names, color, factor) {
+  const log = $('log').checked
+  const all = Object.values(rows)
+    .flatMap((r) => Object.values(r))
+    .map((t) => t * factor)
+  const min = log ? Math.floor(Math.log10(Math.min(...all))) : 0
+  const max = log
+    ? Math.ceil(Math.log10(Math.max(...all)))
+    : Math.max(...all) * 1.06
+  const x = (i) => 58 + (i * 386) / (ns.length - 1)
+  const y = (v) => 207 - (190 * (v - min)) / (max - min)
+  const count = log ? max - min : 4
+  const step = log ? Math.ceil(count / 5) : 1
+  let svg =
+    '<svg viewBox="0 0 472 245" role="group" aria-label="Select a problem size. Exact values are in the measurements table.">'
+  for (let i = 0; i <= count; i += step) {
+    const v = min + ((max - min) * i) / count
+    const label = log ? 10 ** v : v
+    svg += `<path d="M58 ${y(v)}H444" stroke="#dce6e2" stroke-dasharray="3 4"/><text x="49" y="${y(v) + 4}" text-anchor="end">${label >= 1000 ? fmt(label / 1000, 1) + 'k' : fmt(label, 5)}</text>`
+  }
+  const active = x(ns.indexOf(selected))
+  svg += `<path d="M${active} 10V212" stroke="#9eb5b0"/>`
+  for (const name of names) {
+    const points = ns.map((n, i) => [
+      x(i),
+      y(log ? Math.log10(rows[n][name] * factor) : rows[n][name] * factor),
+    ])
+    svg += `<polyline points="${points.join(' ')}" fill="none" stroke="${color(name)}" stroke-width="2.4" stroke-linejoin="round"/>`
+    points.forEach(([a, b], i) => {
+      svg += `<circle cx="${a}" cy="${b}" r="${ns[i] === selected ? 5 : 3.4}" fill="${color(name)}" stroke="white" stroke-width="1.3"/>`
+    })
+  }
+  const width = Math.min(56, 386 / (ns.length - 1))
+  ns.forEach((n, i) => {
+    svg += `<g role="button" aria-label="Size ${n}" tabindex="0" data-size="${n}"><title>${names.map((name) => name + ' ' + fmt(rows[n][name], 6) + ' ms').join('\n')}</title><text x="${x(i)}" y="232" text-anchor="middle" style="${selected === n ? 'font-weight:bold;fill:#007968' : ''}">${n}</text><rect x="${x(i) - width / 2}" y="0" width="${width}" height="240" fill="transparent"/></g>`
+  })
+  $('plot').innerHTML = svg + '</svg>'
+}
+let filter = 'All',
+  current
+function list() {
+  const query = $('search').value.toLowerCase().trim()
+  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT']
+    .map(
+      (k) =>
+        `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${k}</button>`,
+    )
+    .join('')
+  let last = '',
+    html = ''
+  for (const r of api) {
+    if (filter !== 'All' && r.pkg !== filter.toLowerCase()) continue
+    const haystack = (
+      r.name +
+      ' ' +
+      r.group +
+      ' ' +
+      r.summary +
+      ' ' +
+      (operations[r.name.split('_').at(-1)] || '')
+    ).toLowerCase()
+    if (!query.split(/\s+/).every((word) => haystack.includes(word))) continue
+    if (r.group !== last) html += '<strong>' + (last = r.group) + '</strong>'
+    html += `<a href="#api/${r.name}" class="${r === current ? 'active' : ''}">${r.name}</a>`
+  }
+  $('list').innerHTML = html || 'No matching routines'
+}
+function reference(name) {
+  current =
+    api.find((r) => r.name === name) ??
+    api.find((r) => r.name === 'cblas_dgemm')
+  const r = current
+  if (filter !== 'All' && filter !== r.pkg.toUpperCase()) filter = 'All'
+  list()
+  const selected = $('list').querySelector('.active')
+  if (selected)
+    $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 66
+  const params = r.args.map((p) => p.arg + (p.optional ? '?' : '')).join(', ')
+  const call = r.name + '(' + params + ')'
+  const signature = call.length > 68 ? r.name + '(\n  ' + params + '\n)' : call
+  const importLine = 'import { ' + r.name + " } from '@nperf/" + r.pkg + "'"
+  $('detail').innerHTML =
+    `<div class="between"><span class="tag">@nperf/${r.pkg}</span><button id="copy">Copy import</button></div><h2>${r.name}</h2><p>${r.summary}</p><pre>${importLine}\n\n${signature} → ${r.type}</pre>` +
+    (r.args.length
+      ? '<h3>Parameters</h3><dl>' +
+        r.args
+          .map(
+            (p) =>
+              `<div><dt>${p.arg}${p.optional ? '?' : ''}<small>${p.type}</small></dt><dd>${p.text}</dd></div>`,
+          )
+          .join('') +
+        '</dl>'
+      : '') +
+    (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
+    `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + r.name.split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(importLine)
+      $('copy').textContent = 'Copied'
+    } catch {
+      prompt('Copy this import', importLine)
+    }
+  }
+}
+function route() {
+  const docs = location.hash.startsWith('#api')
+  $('reference').hidden = !docs
+  $('bench').hidden = docs
+  $('benchNav').classList.toggle('active', !docs)
+  $('apiNav').classList.toggle('active', docs)
+  document.querySelector('h1').textContent = docs
+    ? 'API reference'
+    : 'Benchmarks'
+  $('subtitle').textContent = docs
+    ? 'Search ' + api.length + ' routines across BLAS, LAPACK and FFT.'
+    : 'Compare numerical performance across backends and hardware.'
+  document.title = 'nperf · ' + document.querySelector('h1').textContent
+  if (docs) reference(location.hash.split('/')[1])
+  else {
+    $('search').value = ''
+    filter = 'All'
+  }
+  if (innerWidth < 681 && docs && location.hash.includes('/'))
+    $('detail').scrollIntoView()
+  else window.scrollTo(0, 0)
+  surface()
+}
+function surface() {
+  const c = document.querySelector('canvas'),
+    ctx = c.getContext('2d')
+  const w = c.clientWidth,
+    h = c.clientHeight,
+    d = devicePixelRatio
+  c.width = w * d
+  c.height = h * d
+  ctx.scale(d, d)
+  function point(i, j) {
+    const x = i / 92,
+      z = j / 25
+    const t = x * 9 - 1.6 * z
+    const y =
+      0.58 +
+      0.28 * (z - 0.5) +
+      (0.15 * Math.sin(t) + 0.14 * Math.sin(t * 1.63 + z * 2.7)) *
+        (0.8 + 0.28 * z)
+    return [w * (x + 0.13 * (z - 0.5)), h * y]
+  }
+  for (let j = 0; j <= 25; j++) {
+    ctx.beginPath()
+    for (let i = 0; i <= 92; i++) ctx.lineTo(...point(i, j))
+    ctx.strokeStyle = 'rgba(0,121,104,' + (0.34 + (0.5 * j) / 25) + ')'
+    ctx.lineWidth = 1
+    ctx.stroke()
+  }
+  for (let i = 0; i <= 92; i += 2) {
+    ctx.beginPath()
+    for (let j = 0; j <= 25; j++) ctx.lineTo(...point(i, j))
+    ctx.strokeStyle = 'rgba(0,121,104,.19)'
+    ctx.lineWidth = 0.85
+    ctx.stroke()
+  }
+}
+$('version').textContent = 'nperf  /  v' + data.version
+options(
+  'suite',
+  suites.map((s, i) => [i, s.title]),
+  0,
+)
+$('suite').onchange = chooseSuite
+$('op').onchange = chooseOp
+$('size').onchange = $('log').onchange = render
+$('search').oninput = list
+$('tabs').onclick = (e) => {
+  if (e.target.dataset.filter) {
+    filter = e.target.dataset.filter
+    list()
+  }
+}
+$('bench').onclick = (e) => {
+  const el = e.target.closest('[data-size]')
+  if (el) selectSize(el.dataset.size)
+}
+$('plot').onkeydown = (e) => {
+  if (['Enter', ' '].includes(e.key) && e.target.dataset.size) {
+    e.preventDefault()
+    selectSize(e.target.dataset.size)
+  }
+}
+window.onhashchange = route
+window.onresize = surface
+chooseSuite()
+route()

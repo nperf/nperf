@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nperf · Benchmarks</title>
+<style>/*STYLE*/</style>
+<header><div class="wrap top">
+<a class="brand" href="#benchmarks"><svg viewBox="0 0 42 32" width="38" aria-hidden="true"><path d="M2 22C11 22 8 4 16 4S21 28 28 28 34 10 40 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>nperf</a>
+<nav><a id="benchNav" href="#benchmarks">Benchmarks</a><a id="apiNav" href="#api">API reference</a></nav>
+<a class="github" href="https://github.com/nperf/nperf">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<div class="hero"><canvas aria-hidden="true"></canvas><div class="eyebrow" id="version"></div><h1></h1><p id="subtitle"></p></div>
+<section id="bench">
+<div class="filters"><label>Environment<select id="suite"></select></label><label>Operation<select id="op"></select></label><label id="sizeField"><span>Matrix size</span><select id="size"></select></label></div>
+<div class="charts">
+<article><div class="between"><h2>Execution time</h2><span class="unit" id="unit"></span></div><div class="hint">Median per call · Lower is faster</div><div id="bars"></div></article>
+<article><div class="between"><h2>Scaling</h2><label class="check"><input type="checkbox" id="log" checked> Log scale</label></div><div class="hint" id="scaleLabel"></div><div id="plot"></div></article>
+</div>
+<article class="table"><div class="between"><h2>Measurements</h2><a id="download" download="nperf.csv">Download CSV ↓</a></div><div class="scroll"><table></table></div><p id="method"></p><div class="between"><a id="source">View source data ↗</a><a id="routine"></a></div></article>
+</section>
+<section id="reference" hidden>
+<aside><input type="search" aria-label="Search routines" id="search" placeholder="Search routines…"><div id="tabs"></div><div id="list"></div></aside>
+<article id="detail"></article></section>
+<footer><span>nperf · Numerical computing for JavaScript</span><a href="https://netlib.org/lapack/explore-html/">Netlib reference ↗</a><a href="https://github.com/nperf/nperf">GitHub ↗</a></footer>
+</main>
+<script>const data=/*DATA*/;
+/*APP*/</script>
+</html>

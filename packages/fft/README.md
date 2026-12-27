@@ -1,5 +1,7 @@
 # @nperf/fft
 
+[API reference](https://nperf.github.io/nperf/#api/rfft) · [Benchmarks](https://nperf.github.io/nperf/)
+
 One-dimensional typed-array transforms. Select a provider before startup with `NPERF_FFT=accelerate` or `NPERF_FFT=fftw`. The default prefers an installed Accelerate package on macOS and falls back to FFTW. Set the FFT override when the global backend only supplies linear algebra.
 
 For browsers, install `@nperf/fft` and `@nperf/pocketfft-wasm`. Keep the same imports. Bundlers that support the `browser` export condition automatically select Wasm. Target ES modules with top-level await and SIMD128.

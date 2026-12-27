@@ -1,5 +1,7 @@
 # Backend comparisons
 
+[Explore the interactive charts and download CSV data](https://nperf.github.io/nperf/).
+
 The tables show median nanoseconds per call over seven batches after warmup. Lower is faster. All columns use Float64 inputs. GEMM multiplies square matrices. GESV solves a preallocated system with one right-hand side. RFFT reuses a plan and output buffer. A dash means the provider does not implement that API.
 
 ## Native Linux x64 · GitHub Actions
