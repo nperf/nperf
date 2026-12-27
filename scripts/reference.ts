@@ -110,7 +110,10 @@ const params: Record<string, Record<string, string>> = {
     p: 'Five output entries for the flag and rotation coefficients.',
   },
   rotm: { p: 'Five entries from ROTMG in flag, h11, h21, h12, h22 order.' },
-  sdsdot: { alpha: 'Scalar added to the dot product.' },
+  sdsdot: {
+    alpha: 'Scalar added to the dot product.',
+    sb: 'Scalar added to the dot product.', // MKL header spelling
+  },
   gemm: {
     m: 'Rows of op(A) and C.',
     n: 'Columns of op(B) and C.',
