@@ -31,6 +31,8 @@ jobs:
           "$RUNNER_TEMP/intel/bin/pip" install mkl mkl-include
           echo "MKLROOT=$RUNNER_TEMP/intel" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$root/lib_LP64:$RUNNER_TEMP/intel/lib" >> "$GITHUB_ENV"
+      - name: Check array declarations against the AOCL SDK
+        run: clang -std=c11 -I"$AOCL_ROOT/include_LP64" -include amdlibm_vec.h -x c -fsyntax-only packages/aocl/libm.h
       - run: npm test
       - run: node scripts/run.ts package && npm run test:packages
       - run: node benchmarks/vector/run.mjs mkl aocl > linux.json

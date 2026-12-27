@@ -6,7 +6,6 @@ const root = process.env.AOCL_ROOT
 export default [
   ...vendor('aocl'),
   defineLibrary({
-    includeDirs: [root + '/include_LP64'],
     libraryDirs: [root + '/lib_LP64'],
     link: ['alm'],
     name: 'libm',
