@@ -321,9 +321,9 @@ function reference(name) {
     layout +
     (examples ? '<h3>Benchmarks</h3>' + examples : '') +
     (r.pkg === 'math'
-      ? `<p>Available on main. Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
+      ? `<p>Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
       : r.module
-        ? `<p>Available on main. The npm 0.2.0 release predates these exports. Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
+        ? `<p>Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
         : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`)
   $('copy').onclick = async () => {
     try {
@@ -405,7 +405,7 @@ function surface() {
     ctx.stroke()
   }
 }
-$('version').textContent = 'nperf  /  main'
+$('version').textContent = 'nperf  /  v' + data.version
 options(
   'suite',
   suites

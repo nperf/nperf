@@ -13,7 +13,7 @@ Use the provider directly with `import { blas, lapack } from '@nperf/aocl'`. Set
 
 ## Vector math
 
-The workspace build also requires lib_LP64/libalm.so for [AOCL-LibM](https://nperf.github.io/nperf/#api/amd_vrda_exp). Supply a separate output buffer.
+The provider also requires lib_LP64/libalm.so for [AOCL-LibM](https://nperf.github.io/nperf/#api/amd_vrda_exp). Supply a separate output buffer.
 
 ```ts
 import { libm } from '@nperf/aocl'

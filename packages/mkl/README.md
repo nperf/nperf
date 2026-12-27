@@ -8,7 +8,7 @@ The native package does not include Intel libraries. See the [CI setup](../../.g
 
 ## Vector math
 
-The workspace build exposes [oneMKL VML](https://nperf.github.io/nperf/#api/vdExp) in LP64 mode. Supply a separate output buffer.
+The provider exposes [oneMKL VML](https://nperf.github.io/nperf/#api/vdExp) in LP64 mode. Supply a separate output buffer.
 
 ```ts
 import { vml } from '@nperf/mkl'

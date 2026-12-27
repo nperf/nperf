@@ -23,7 +23,7 @@ Use `import { fft } from '@nperf/accelerate'` and call `fft.rfft(samples)`, or s
 
 ## Vector math
 
-The workspace build exposes [vForce](https://nperf.github.io/nperf/#api/vvexp) and [vDSP](https://nperf.github.io/nperf/#api/vDSP_vaddD) with C argument order. vForce reads the length from an Int32Array. vDSP uses bigint lengths and strides measured in elements.
+The provider exposes [vForce](https://nperf.github.io/nperf/#api/vvexp) and [vDSP](https://nperf.github.io/nperf/#api/vDSP_vaddD) with C argument order. vForce reads the length from an Int32Array. vDSP uses bigint lengths and strides measured in elements.
 
 ```ts
 import { vforce, vdsp } from '@nperf/accelerate'
