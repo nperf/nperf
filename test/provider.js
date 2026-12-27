@@ -1,3 +1,4 @@
+import './vector.js'
 import { execFileSync } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { basename } from 'node:path'

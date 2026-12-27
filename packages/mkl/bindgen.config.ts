@@ -1,3 +1,4 @@
+import { vector } from '../../shared/vector.ts'
 import { existsSync } from 'node:fs'
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
@@ -37,4 +38,10 @@ export default [
     plugins: [lapacke],
   }),
   defineLibrary({ ...options, ...fftLibrary }),
+  defineLibrary({
+    ...options,
+    name: 'vml',
+    headers: ['vml.h'],
+    plugins: [vector('vml')],
+  }),
 ]

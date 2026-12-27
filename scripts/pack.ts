@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { modules } from '../shared/vector.ts'
 // Dev-only. Stage publishable archives without changing source manifests.
 import {
   cpSync,
@@ -102,7 +103,8 @@ try {
   } else {
     const { platform, arch } = process
     const platformPackage = name + '-' + platform + '-' + arch
-    const capabilities = providers[name.split('/')[1] as Backend]
+    const backend = name.split('/')[1] as Backend
+    const capabilities = [...providers[backend], ...(modules[backend] ?? [])]
     const files = capabilities.map((kind) => 'build/' + kind)
     pack(
       {

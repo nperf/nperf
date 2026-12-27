@@ -1,3 +1,4 @@
+import { modules } from '../shared/vector.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { candidates, providers } from '../shared/backend.ts'
 
@@ -79,7 +80,7 @@ for (const [name, kinds] of Object.entries(providers)) {
   for (const k of kinds)
     if (k !== 'fft')
       pkg.exports['./' + k + '/abi'] = './build/' + k + '/abi.json'
-  const source = kinds
+  const source = [...kinds, ...(modules[name] ?? [])]
     .map((k) => 'export * as ' + k + " from './build/" + k + "/index.js'\n")
     .join('')
   for (const file of ['index.js', 'index.d.ts'])

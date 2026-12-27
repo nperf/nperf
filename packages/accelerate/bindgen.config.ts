@@ -1,3 +1,4 @@
+import { vector } from '../../shared/vector.ts'
 import { defineLibrary } from '@nperf/bindgen'
 import { fftLibrary } from '@nperf/fft/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
@@ -23,4 +24,16 @@ export default [
     plugins: [lapacke],
   }),
   defineLibrary({ ...fftLibrary, ...options }),
+  defineLibrary({
+    ...options,
+    name: 'vforce',
+    headers: ['vforce.h'],
+    plugins: [vector('vforce')],
+  }),
+  defineLibrary({
+    ...options,
+    name: 'vdsp',
+    headers: ['vdsp.h'],
+    plugins: [vector('vdsp')],
+  }),
 ]

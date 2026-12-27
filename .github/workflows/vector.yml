@@ -1,0 +1,40 @@
+name: Vector benchmarks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NPERF_PROVIDERS: mkl,aocl
+      MKL_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+      BLIS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libblas-dev liblapacke-dev libopenblas-dev libfftw3-dev
+          npm ci
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://download.amd.com/developer/eula/aocl/aocl-5-3/aocl-linux-gcc-5.3.0_1_amd64.deb -o vendor.deb
+          echo '2923cc8e69b53996c48ccd87925a45d538c9b50824513ee7bc0110fa7590f1e3  vendor.deb' | sha256sum -c
+          dpkg-deb -x vendor.deb vendor
+          root="$RUNNER_TEMP/vendor/opt/AMD/aocl/aocl-linux-gcc-5.3.0/gcc/ST"
+          echo "AOCL_ROOT=$root" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/intel"
+          "$RUNNER_TEMP/intel/bin/pip" install mkl mkl-include
+          echo "MKLROOT=$RUNNER_TEMP/intel" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$root/lib_LP64:$RUNNER_TEMP/intel/lib" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: node scripts/run.ts package && npm run test:packages
+      - run: node benchmarks/vector/run.mjs mkl aocl > linux.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vector-linux
+          path: linux.json
