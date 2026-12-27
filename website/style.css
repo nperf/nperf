@@ -97,7 +97,8 @@ nav a.active {
 canvas {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 48%;
+  width: 100%;
+  pointer-events: none;
   height: 100%;
   z-index: -1;
 }
@@ -453,7 +454,7 @@ dd {
     margin: 16px auto 0;
   }
   canvas {
-    width: 40%;
+    opacity: 0.65;
   }
   .filters {
     grid-template-columns: 1fr 1fr;
@@ -488,8 +489,7 @@ dd {
     padding: 32px 0 24px;
   }
   canvas {
-    opacity: 0.22;
-    width: 65%;
+    opacity: 0.28;
   }
   #subtitle {
     max-width: 100%;
@@ -535,9 +535,6 @@ dd {
   }
   .filters label:first-child {
     grid-column: auto;
-  }
-  .hero canvas {
-    opacity: 0.13;
   }
 }
 #routine {

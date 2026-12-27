@@ -102,7 +102,8 @@ nav a.active {
 canvas {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 48%;
+  width: 100%;
+  pointer-events: none;
   height: 100%;
   z-index: -1;
 }
@@ -458,7 +459,7 @@ dd {
     margin: 16px auto 0;
   }
   canvas {
-    width: 40%;
+    opacity: 0.65;
   }
   .filters {
     grid-template-columns: 1fr 1fr;
@@ -493,8 +494,7 @@ dd {
     padding: 32px 0 24px;
   }
   canvas {
-    opacity: 0.22;
-    width: 65%;
+    opacity: 0.28;
   }
   #subtitle {
     max-width: 100%;
@@ -540,9 +540,6 @@ dd {
   }
   .filters label:first-child {
     grid-column: auto;
-  }
-  .hero canvas {
-    opacity: 0.13;
   }
 }
 #routine {
@@ -956,25 +953,12 @@ function route() {
 const canvas = document.querySelector('.hero canvas')
 const ctx = canvas.getContext('2d')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-// Highlight the row and column whose dot product fills each output cell.
-const size = 6
-const cells = Array.from({ length: size * size }, (_, i) => i)
-const left = cells.map(i => 0.5 + 0.5 * Math.sin(i * 2.4 + i * i))
-const right = cells.map(i => 0.5 + 0.5 * Math.cos(i * 3.8 + i * i))
-const product = cells.map(i => {
-  let sum = 0
-  for (let k = 0; k < size; k++)
-    sum += left[i - (i % size) + k] * right[k * size + (i % size)]
-  return sum
-})
-const peak = Math.max(...product)
-const matrices = [left, right, product.map(v => v / peak)]
 let phase = 0,
   last = 0,
   frame = 0,
   visible = false
 
-function drawMatrices(time) {
+function drawGrid(time) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight
   const d = devicePixelRatio
@@ -987,66 +971,51 @@ function drawMatrices(time) {
     ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
   }
   ctx.clearRect(0, 0, w, h)
-  const step = Math.min(w / 23, h / 8)
-  const cursor = (time / (2 * Math.PI)) * cells.length
-  const index = Math.floor(cursor)
-  const fade = Math.min(1, (cursor - index) * 2)
-  const previous = (index + cells.length - 1) % cells.length
-  ctx.save()
-  ctx.translate(w / 2, h / 2)
-  ctx.scale(step, step)
-  ctx.fillStyle = '#007968'
-  ctx.fillRect(3.55, -0.29, 0.9, 0.16)
-  ctx.fillRect(3.55, 0.13, 0.9, 0.16)
-  ctx.save()
-  ctx.translate(-4, 0)
-  ctx.rotate(Math.PI / 4)
-  ctx.fillRect(-0.55, -0.08, 1.1, 0.16)
-  ctx.fillRect(-0.08, -0.55, 0.16, 1.1)
-  ctx.restore()
-  for (const [m, values] of matrices.entries()) {
-    for (const i of cells) {
-      const row = Math.floor(i / size)
-      const col = i % size
-      const matches = n =>
-        m === 0 ? row === Math.floor(n / size) : m === 1 ? col === n % size : i === n
-      const active = (matches(previous) ? 1 - fade : 0) + (matches(index) ? fade : 0)
-      const x = (m - 1) * 8 + col - 2.5
-      const y = row - 2.5
-      const r = 0.39 + 0.07 * active
-      ctx.fillStyle = '#007968'
-      ctx.globalAlpha = 0.1 + values[i] * (m === 2 ? 0.78 : 0.42)
-      ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
-      if (active) {
-        ctx.globalAlpha = active
-        ctx.fillStyle = m === 2 ? '#ee661c' : '#003e39'
-        ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
-      }
+  // Two overlapping ripples change the weight of the cells on a fixed grid.
+  const pitch = w < 680 ? 11 : 14
+  const cols = Math.ceil(w / pitch)
+  const rows = Math.ceil(h / pitch)
+  const tint = ctx.createLinearGradient(0, 0, w, h)
+  tint.addColorStop(0.35, '#007968')
+  tint.addColorStop(0.72, '#00a881')
+  tint.addColorStop(1, '#00727d')
+  ctx.fillStyle = tint
+  for (let j = 0; j < rows; j++) {
+    const y = (j + 0.5) / rows
+    const vertical = Math.sin(Math.PI * y)
+    for (let i = 0; i < cols; i++) {
+      const x = (i + 0.5) / cols
+      const swell = Math.sin(i * 0.19 + y * 5 + time)
+      const ripple = Math.cos(i * 0.12 - y * 8 + 2 * time + swell)
+      const weight = 0.5 + 0.25 * (swell + ripple)
+      const side = pitch * (0.22 + 0.58 * weight)
+      const fade = x ** 4 * (1 - x) * 12
+      ctx.globalAlpha = vertical * fade * (0.08 + 0.34 * weight * weight)
+      ctx.fillRect(x * w - side / 2, y * h - side / 2, side, side)
     }
   }
-  ctx.restore()
 }
 
 function animate(now) {
   if (last)
     phase =
-      (phase + (Math.min(now - last, 50) * Math.PI) / 6500) % (2 * Math.PI)
+      (phase + (Math.min(now - last, 50) * Math.PI) / 10000) % (2 * Math.PI)
   last = now
-  drawMatrices(phase)
+  drawGrid(phase)
   frame = requestAnimationFrame(animate)
 }
 function updateMotion() {
   cancelAnimationFrame(frame)
   last = 0
   if (!visible || document.hidden) return
-  if (reducedMotion.matches) drawMatrices(0)
+  if (reducedMotion.matches) drawGrid(0)
   else frame = requestAnimationFrame(animate)
 }
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting
   updateMotion()
 }).observe(canvas)
-new ResizeObserver(() => drawMatrices(reducedMotion.matches ? 0 : phase)).observe(
+new ResizeObserver(() => drawGrid(reducedMotion.matches ? 0 : phase)).observe(
   canvas,
 )
 document.addEventListener('visibilitychange', updateMotion)
