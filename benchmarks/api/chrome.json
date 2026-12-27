@@ -1,0 +1,1410 @@
+{
+  "runtime": "Chrome/159.0.8154.113",
+  "backend": "openblas-wasm",
+  "math": "highway-wasm",
+  "rows": [
+    {
+      "op": "ddot",
+      "n": 8,
+      "label": "cblas_ddot",
+      "ms": 0.00021972656213620212
+    },
+    {
+      "op": "ddot",
+      "n": 8,
+      "label": "dot",
+      "ms": 0.000213623046875
+    },
+    {
+      "op": "ddot",
+      "n": 64,
+      "label": "cblas_ddot",
+      "ms": 0.00023803710973879788
+    },
+    {
+      "op": "ddot",
+      "n": 64,
+      "label": "dot",
+      "ms": 0.00023803710973879788
+    },
+    {
+      "op": "ddot",
+      "n": 256,
+      "label": "cblas_ddot",
+      "ms": 0.00028686523364740424
+    },
+    {
+      "op": "ddot",
+      "n": 256,
+      "label": "dot",
+      "ms": 0.00028686523364740424
+    },
+    {
+      "op": "ddot",
+      "n": 1024,
+      "label": "cblas_ddot",
+      "ms": 0.000537109372089617
+    },
+    {
+      "op": "ddot",
+      "n": 1024,
+      "label": "dot",
+      "ms": 0.0005371093757275958
+    },
+    {
+      "op": "ddot",
+      "n": 4096,
+      "label": "cblas_ddot",
+      "ms": 0.001904296877910383
+    },
+    {
+      "op": "ddot",
+      "n": 4096,
+      "label": "dot",
+      "ms": 0.001953125
+    },
+    {
+      "op": "ddot",
+      "n": 65536,
+      "label": "cblas_ddot",
+      "ms": 0.02656250004656613
+    },
+    {
+      "op": "ddot",
+      "n": 65536,
+      "label": "dot",
+      "ms": 0.02656250004656613
+    },
+    {
+      "op": "ddot",
+      "n": 1048576,
+      "label": "cblas_ddot",
+      "ms": 0.48750000074505806
+    },
+    {
+      "op": "ddot",
+      "n": 1048576,
+      "label": "dot",
+      "ms": 0.5
+    },
+    {
+      "op": "dgemm",
+      "n": 4,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.00042724609375
+    },
+    {
+      "op": "dgemm",
+      "n": 4,
+      "label": "gemm · Row",
+      "ms": 0.00042724609375
+    },
+    {
+      "op": "dgesv",
+      "n": 4,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.000683593752910383
+    },
+    {
+      "op": "dgesv",
+      "n": 4,
+      "label": "gesv · Row",
+      "ms": 0.0006469726577051915
+    },
+    {
+      "op": "dgemm",
+      "n": 4,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.00043945312427240424
+    },
+    {
+      "op": "dgemm",
+      "n": 4,
+      "label": "gemm · Column",
+      "ms": 0.00043945312427240424
+    },
+    {
+      "op": "dgesv",
+      "n": 4,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.0006103515625
+    },
+    {
+      "op": "dgesv",
+      "n": 4,
+      "label": "gesv · Column",
+      "ms": 0.0006103515625
+    },
+    {
+      "op": "dgemm",
+      "n": 8,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.0005126953110448085
+    },
+    {
+      "op": "dgemm",
+      "n": 8,
+      "label": "gemm · Row",
+      "ms": 0.0005126953146827873
+    },
+    {
+      "op": "dgesv",
+      "n": 8,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.0010253906293655746
+    },
+    {
+      "op": "dgesv",
+      "n": 8,
+      "label": "gesv · Row",
+      "ms": 0.0009765625
+    },
+    {
+      "op": "dgemm",
+      "n": 8,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.0005249023415672127
+    },
+    {
+      "op": "dgemm",
+      "n": 8,
+      "label": "gemm · Column",
+      "ms": 0.0005126953146827873
+    },
+    {
+      "op": "dgesv",
+      "n": 8,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.0008789062558207661
+    },
+    {
+      "op": "dgesv",
+      "n": 8,
+      "label": "gesv · Column",
+      "ms": 0.000903320309589617
+    },
+    {
+      "op": "dgemm",
+      "n": 16,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.0008789062558207661
+    },
+    {
+      "op": "dgemm",
+      "n": 16,
+      "label": "gemm · Row",
+      "ms": 0.0008789062485448085
+    },
+    {
+      "op": "dgesv",
+      "n": 16,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.002099609380820766
+    },
+    {
+      "op": "dgesv",
+      "n": 16,
+      "label": "gesv · Row",
+      "ms": 0.002099609380820766
+    },
+    {
+      "op": "dgemm",
+      "n": 16,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.000903320309589617
+    },
+    {
+      "op": "dgemm",
+      "n": 16,
+      "label": "gemm · Column",
+      "ms": 0.0008789062485448085
+    },
+    {
+      "op": "dgesv",
+      "n": 16,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.0019042968633584678
+    },
+    {
+      "op": "dgesv",
+      "n": 16,
+      "label": "gesv · Column",
+      "ms": 0.0018066406337311491
+    },
+    {
+      "op": "dgemm",
+      "n": 32,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.003320312505820766
+    },
+    {
+      "op": "dgemm",
+      "n": 32,
+      "label": "gemm · Row",
+      "ms": 0.003320312505820766
+    },
+    {
+      "op": "dgesv",
+      "n": 32,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.006054687488358468
+    },
+    {
+      "op": "dgesv",
+      "n": 32,
+      "label": "gesv · Row",
+      "ms": 0.006249999976716936
+    },
+    {
+      "op": "dgemm",
+      "n": 32,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.003320312505820766
+    },
+    {
+      "op": "dgemm",
+      "n": 32,
+      "label": "gemm · Column",
+      "ms": 0.003320312505820766
+    },
+    {
+      "op": "dgesv",
+      "n": 32,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.005273437505820766
+    },
+    {
+      "op": "dgesv",
+      "n": 32,
+      "label": "gesv · Column",
+      "ms": 0.005273437476716936
+    },
+    {
+      "op": "dgemm",
+      "n": 64,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.02265625004656613
+    },
+    {
+      "op": "dgemm",
+      "n": 64,
+      "label": "gemm · Row",
+      "ms": 0.023046875023283064
+    },
+    {
+      "op": "dgesv",
+      "n": 64,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.024999999906867743
+    },
+    {
+      "op": "dgesv",
+      "n": 64,
+      "label": "gesv · Row",
+      "ms": 0.025781250093132257
+    },
+    {
+      "op": "dgemm",
+      "n": 64,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.022656249930150807
+    },
+    {
+      "op": "dgemm",
+      "n": 64,
+      "label": "gemm · Column",
+      "ms": 0.022656249813735485
+    },
+    {
+      "op": "dgesv",
+      "n": 64,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.021093750023283064
+    },
+    {
+      "op": "dgesv",
+      "n": 64,
+      "label": "gesv · Column",
+      "ms": 0.021093750023283064
+    },
+    {
+      "op": "dgemm",
+      "n": 128,
+      "label": "cblas_dgemm · Row",
+      "ms": 0.15937499981373549
+    },
+    {
+      "op": "dgemm",
+      "n": 128,
+      "label": "gemm · Row",
+      "ms": 0.16562499944120646
+    },
+    {
+      "op": "dgesv",
+      "n": 128,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.11875000037252903
+    },
+    {
+      "op": "dgesv",
+      "n": 128,
+      "label": "gesv · Row",
+      "ms": 0.11874999944120646
+    },
+    {
+      "op": "dgemm",
+      "n": 128,
+      "label": "cblas_dgemm · Column",
+      "ms": 0.15937499981373549
+    },
+    {
+      "op": "dgemm",
+      "n": 128,
+      "label": "gemm · Column",
+      "ms": 0.16249999962747097
+    },
+    {
+      "op": "dgesv",
+      "n": 128,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.109375
+    },
+    {
+      "op": "dgesv",
+      "n": 128,
+      "label": "gesv · Column",
+      "ms": 0.10625000018626451
+    },
+    {
+      "op": "dgemm",
+      "n": 256,
+      "label": "cblas_dgemm · Row",
+      "ms": 1.2749999985098839
+    },
+    {
+      "op": "dgemm",
+      "n": 256,
+      "label": "gemm · Row",
+      "ms": 1.25
+    },
+    {
+      "op": "dgesv",
+      "n": 256,
+      "label": "LAPACKE_dgesv · Row",
+      "ms": 0.7125000022351742
+    },
+    {
+      "op": "dgesv",
+      "n": 256,
+      "label": "gesv · Row",
+      "ms": 0.7249999977648258
+    },
+    {
+      "op": "dgemm",
+      "n": 256,
+      "label": "cblas_dgemm · Column",
+      "ms": 1.3000000044703484
+    },
+    {
+      "op": "dgemm",
+      "n": 256,
+      "label": "gemm · Column",
+      "ms": 1.2750000059604645
+    },
+    {
+      "op": "dgesv",
+      "n": 256,
+      "label": "LAPACKE_dgesv · Column",
+      "ms": 0.625
+    },
+    {
+      "op": "dgesv",
+      "n": 256,
+      "label": "gesv · Column",
+      "ms": 0.6374999992549419
+    }
+  ],
+  "vector": [
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.0000457763671875
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00014953613208490424
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00034790039171639364
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.000213623046875
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0014160156206344254
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.00043945312427240424
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.005566406267462298
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0013427734375
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.02226562495343387
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.0048828125
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.35624999925494194
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.07500000018626451
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5.5999999940395355
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 1.2749999985098839
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00004730224600280053
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00016479492296639364
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0003295898441137979
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00022583007739740424
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0012695312543655746
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0004516601547948085
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.005273437476716936
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0013183593764551915
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.02070312504656613
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.004687500011641532
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.34375
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.07343749981373549
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5.4000000059604645
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 1.2250000014901161
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00006103515625
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00016479492205689894
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00047607421947759576
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.000213623046875
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001904296877910383
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0004028320327051915
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.007617187511641532
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0011962890639551915
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.030468749813735485
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.004199218761641532
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.48750000074505806
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.06718750018626451
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 7.9000000059604645
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 1.125
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000014114379951024603
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00015563964825560106
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00006866455078125
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00017089843822759576
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00025634765552240424
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.00021972656213620212
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0009765625
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0004028320327051915
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.00390625
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.0011962890639551915
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.06406249990686774
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.017968750093132257
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 1.0249999985098839
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 0.2999999988824129
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000017929077102962765
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00017089843822759576
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00008850097674439894
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00019531250109139364
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0003417968764551915
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0002502441402612021
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0013671874985448085
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0005004882805224042
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.005273437505820766
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.00146484375
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.08281250018626451
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.02226562495343387
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 1.3500000014901161
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 0.38749999925494194
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00004882812527284841
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.000244140625
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.000335693359375
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00047607421947759576
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001293945315410383
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0013427734375
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.005468749994179234
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.004785156226716936
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.021874999976716936
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.01875000004656613
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.35624999925494194
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.2937500011175871
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5.5
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 4.9000000059604645
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.0000457763671875
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00023193359447759576
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0003295898422948085
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00047607421947759576
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001269531247089617
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0012939453081344254
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.005175781232537702
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.004589843738358468
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.020312500069849193
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.017578125
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.3250000011175871
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.28125
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5.199999988079071
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 4.600000023841858
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00006408691388060106
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00023803710973879788
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0004638671889551915
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00047607421583961695
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001855468755820766
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.001293945315410383
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.007421875023283064
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.004687500011641532
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.029687499860301614
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.017578125
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.4750000014901161
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.28125
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 7.600000023841858
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 4.699999988079071
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000018310546920474735
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.00020751953161379788
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00006256103506530053
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00022583007921639364
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00022583007921639364
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.00032348632885259576
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0009277343706344254
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0007080078139551915
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.003710937511641532
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.002343750005820766
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.06093749962747097
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.0390625
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 0.8999999985098839
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 0.625
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000016021728470150265
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 8,
+      "label": "math · highway-wasm",
+      "ms": 0.0002502441402612021
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00007476806649719947
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 64,
+      "label": "math · highway-wasm",
+      "ms": 0.00028686523364740424
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0002807617183862021
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 256,
+      "label": "math · highway-wasm",
+      "ms": 0.0003906249985448085
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0010986328125
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1024,
+      "label": "math · highway-wasm",
+      "ms": 0.0008789062485448085
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.00439453125
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 4096,
+      "label": "math · highway-wasm",
+      "ms": 0.004785156226716936
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.07187499990686774
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 65536,
+      "label": "math · highway-wasm",
+      "ms": 0.04531250009313226
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 1.0999999940395355
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1048576,
+      "label": "math · highway-wasm",
+      "ms": 0.8999999985098839
+    }
+  ],
+  "cpu": "Apple M2 Pro"
+}

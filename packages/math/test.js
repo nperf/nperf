@@ -8,8 +8,15 @@ const arithmetic = {
   mul: (x, y) => x * y,
   div: (x, y) => x / y,
 }
-test('backend selection', () =>
-  assert.equal(math.backend, process.env.NPERF_MATH))
+test('backend selection', () => {
+  if (process.env.NPERF_MATH) assert.equal(math.backend, process.env.NPERF_MATH)
+  else
+    assert.ok(
+      ['accelerate', 'mkl', 'aocl', 'highway-wasm', 'javascript'].includes(
+        math.backend,
+      ),
+    )
+})
 for (const T of [Float32Array, Float64Array]) {
   for (const { op, binary } of operations)
     test(T.name + ' ' + op, () => {
@@ -46,6 +53,10 @@ for (const T of [Float32Array, Float64Array]) {
     const x = new T(3)
     assert.throws(() => math.sin(x, x))
     assert.equal(math.sin(new T()).length, 0)
+    if (math.backend === 'highway-wasm') {
+      for (const op of ['sin', 'expm1'])
+        assert.deepEqual(math[op](T.of(-0, 0, -0)), T.of(-0, 0, -0))
+    }
     assert.equal(math.sqrt(new T(200001).fill(9))[200000], 3)
     const z = math.log(T.of(0, -1, Infinity, NaN))
     assert.deepEqual([...z], [-Infinity, NaN, Infinity, NaN])

@@ -556,3 +556,9 @@ dd {
     font-size: 12px;
   }
 }
+#tabs {
+  flex-wrap: wrap;
+}
+#tabs button {
+  flex: 1 0 auto;
+}

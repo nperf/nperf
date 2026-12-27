@@ -280,7 +280,45 @@ for (const [id, title, note] of [
   suites.at(-1).vector = id
   for (const { op, bits, n, label, ms } of rows) record(op + bits, n, label, ms)
 }
+for (const [id, title, note] of [
+  [
+    'mac',
+    'Accelerate',
+    'Apple Accelerate in Node. Column-major LAPACK uses the input buffers directly.',
+  ],
+  [
+    'chrome',
+    'Browser Wasm',
+    'Chrome, single-thread OpenBLAS and Highway SIMD128. Includes copies into and out of Wasm.',
+  ],
+  [
+    'mkl',
+    'Intel oneMKL',
+    'Ubuntu x64 on GitHub Actions. Sequential MKL with VML.',
+  ],
+  [
+    'aocl',
+    'AMD AOCL',
+    'Ubuntu x64 on GitHub Actions. Single-thread AOCL. Addition uses the JavaScript fallback.',
+  ],
+]) {
+  const source = 'api/' + id + '.json'
+  const { cpu, runtime, rows, vector } = json('benchmarks/' + source)
+  const common =
+    cpu +
+    ' · ' +
+    runtime +
+    '. ' +
+    note +
+    ' Median of seven warmed batches with preallocated arrays.'
+  const record = suite('API · ' + title, source, common)
+  Object.assign(suites.at(-1), { route: 'api-' + id, publicAPI: true })
+  for (const { op, n, label, ms } of rows) record(op, n, label, ms)
+  for (const { op, bits, n, label, ms } of vector)
+    record(op + bits, n, label, ms)
+}
 for (const s of suites) {
+  if (s.publicAPI && Object.keys(s.data).length !== 13) throw Error(s.title)
   if (s.vector ? Object.keys(s.data).length !== 10 : !s.data.dgemm)
     throw Error(s.title)
   for (const [op, series] of Object.entries(s.data)) {

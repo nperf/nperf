@@ -1,6 +1,6 @@
 # nperf
 
-Low-level BLAS, LAPACK and FFT for Node.js and browsers. Install an API and a provider.
+Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. The short names, column-major support and math packages are available from the main branch. npm 0.2.0 predates these additions.
 
 ```sh
 npm install @nperf/blas @nperf/openblas
@@ -27,7 +27,18 @@ console.log(cblas_ddot(2, x, 1, x, 1)) // 25
 
 ### BLAS and LAPACK interface
 
-Use the full CBLAS and LAPACKE symbols with their C argument order. Choose the routine that matches your array precision, for example `cblas_sgemm` for Float32 or `cblas_dgemm` for Float64. Supply output buffers explicitly. LAPACK solvers overwrite their inputs, so copy any arrays you need to keep and check the returned status.
+Use `dot`, `gemm` and `gesv` with Float32Array or Float64Array. The array precision selects the routine. Keep all floating-point arrays at the same precision. The C argument order and explicit output buffers are preserved. The original symbols such as `cblas_dgemm` and `LAPACKE_sgesv` are also available. Complex routines use explicit names such as `cgemm` for interleaved pairs. Mixed-precision dot products retain `dsdot` and `sdsdot`.
+
+```js
+import { gemm, ColMajor, NoTrans } from '@nperf/blas'
+const a = Float64Array.of(1, 4, 2, 5, 3, 6) // 2 × 3, column-major
+const b = Float64Array.of(1, 2, 3)
+const c = new Float64Array(2)
+gemm(ColMajor, NoTrans, NoTrans, 2, 1, 3, 1, a, 2, b, 3, 0, c, 2)
+console.log(c) // [14, 32]
+```
+
+With `RowMajor` (101), a dense leading dimension is the stride between rows. With `ColMajor` (102), it is the stride between columns. Include any padding. LAPACK solvers overwrite their inputs, so copy arrays you need to keep and check the returned status.
 
 [API reference](https://nperf.github.io/nperf/#api) · [Interactive benchmarks](https://nperf.github.io/nperf/)
 
@@ -35,9 +46,19 @@ Hover over a routine in VS Code to see its parameters and return value. The BLAS
 
 ### Vector math
 
-The workspace build exposes selected Float32 and Float64 array routines directly on [Accelerate](packages/accelerate#vector-math), [oneMKL](packages/mkl#vector-math) and [AOCL](packages/aocl#vector-math). These exports are on main and are absent from npm 0.2.0. Use the vendor symbol and C argument order, positive lengths and strides, and a separate output buffer.
+[`@nperf/math`](packages/math) supports 28 elementwise operations. Pass a separate output buffer to reuse storage or omit it to allocate a new array.
 
-[API reference](https://nperf.github.io/nperf/#api/vvexp) · [JavaScript comparisons and Highway Wasm experiment](benchmarks/vector)
+```js
+import * as math from '@nperf/math'
+const x = Float32Array.of(0, 1, 2)
+const y = math.sin(x)
+const out = new Float32Array(x.length)
+math.add(x, y, out)
+```
+
+Node selects an installed native provider or falls back to Highway Wasm. Select one explicitly with `NPERF_MATH=accelerate`, `mkl`, `aocl`, `highway-wasm` or `javascript`. Browser imports use the bundled Highway SIMD module. Unsupported functions fall back to JavaScript. For vendor signatures, import [vForce and vDSP](packages/accelerate#vector-math), [VML](packages/mkl#vector-math) or [AOCL-LibM](packages/aocl#vector-math) directly.
+
+[Vector math reference](https://nperf.github.io/nperf/#api/sin) · [API benchmarks](benchmarks/api)
 
 ### Browser
 

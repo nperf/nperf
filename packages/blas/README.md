@@ -1,8 +1,8 @@
 # @nperf/blas
 
-[API reference](https://nperf.github.io/nperf/#api/cblas_dgemm) · [Benchmarks](https://nperf.github.io/nperf/)
+[API reference](https://nperf.github.io/nperf/#api/gemm) · [Benchmarks](https://nperf.github.io/nperf/)
 
-Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. Use full C symbols and pass all arguments explicitly. Matrices use row-major layout (101), LP64 integer arguments and explicit leading dimensions. Native operations may overwrite inputs.
+Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. Short names select single or double precision from your typed arrays. You can also use the original C symbols. Pass all arguments explicitly, including the layout and leading dimensions. For a dense matrix, use the row stride with `RowMajor` (101) and the column stride with `ColMajor` (102). The new formats require a matching build of the API and provider from main. Native operations may overwrite inputs.
 
 ## Installation
 
@@ -17,10 +17,10 @@ On macOS you can use `@nperf/accelerate` instead. npm selects the platform addon
 Install `@nperf/blas` and `@nperf/openblas-wasm`. Bundlers that honor the `browser` export condition select Wasm automatically. Target ES modules with top-level await.
 
 ```js
-import { cblas_dgemm } from '@nperf/blas'
+import { gemm, RowMajor, NoTrans } from '@nperf/blas'
 const a = new Float64Array([1, 2, 3, 4])
 const c = new Float64Array(4)
-cblas_dgemm(101, 111, 111, 2, 2, 2, 1, a, 2, a, 2, 0, c, 2)
+gemm(RowMajor, NoTrans, NoTrans, 2, 2, 2, 1, a, 2, a, 2, 0, c, 2)
 console.log(c) // [7, 10, 15, 22]
 ```
 

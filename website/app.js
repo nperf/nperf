@@ -47,7 +47,7 @@ function options(id, items, selected) {
   if (items.some(([k]) => k == selected)) $(id).value = selected
 }
 function suite() {
-  return suites[$('suite').selectedIndex]
+  return suites[Number($('suite').value)]
 }
 function chooseSuite() {
   const list = Object.keys(suite().data).sort(
@@ -66,7 +66,7 @@ function chooseOp() {
   const sizes = Object.keys(suite().data[op])
   $('sizeField').firstChild.textContent = matrix(op)
     ? 'Matrix size'
-    : op === 'ddot' || suite().vector
+    : op === 'ddot' || suite().vector || suite().publicAPI
       ? 'Vector length'
       : 'Signal length'
   options(
@@ -88,7 +88,7 @@ function render() {
     ns = Object.keys(rows)
   const names = Object.keys(rows[n]).sort((a, b) => rows[n][a] - rows[n][b])
   const color = (name) =>
-    $('suite').selectedIndex === 0
+    Number($('suite').value) === 0
       ? savedColors[name]
       : colors[Object.keys(rows[n]).indexOf(name)]
   const max = Math.max(...Object.values(rows[n]))
@@ -100,7 +100,7 @@ function render() {
     .map((name) => {
       const ms = rows[n][name]
       const ratio =
-        suite().vector && name !== 'JavaScript'
+        rows[n].JavaScript && name !== 'JavaScript'
           ? ' · ' + fmt(rows[n].JavaScript / ms, 2) + '× JS'
           : ''
       return `<div style="--color:${color(name)}"><div class="barline"><span class="dot"></span>${name}<b>${show(ms)} ${unit}${ratio}</b></div><div class="track"><div style="width:${(100 * ms) / max}%"></div></div></div>`
@@ -132,12 +132,25 @@ function render() {
     'data:text/csv;charset=utf-8,' +
     encodeURIComponent(csv.map((r) => r.join(',')).join('\n'))
   $('download').download = 'nperf-' + op + '-' + $('suite').value + '.csv'
-  $('method').textContent = notes
+  const publicName =
+    { ddot: 'dot', dgemm: 'gemm', dgesv: 'gesv' }[op] ??
+    op.replace(/(32|64)$/, '')
+  const description = rows[n].JavaScript
+    ? ' Speedup is relative to the JavaScript loop in this runtime.'
+    : op === 'dgesv'
+      ? ' The solver reuses a square identity matrix and a single right-hand side. Times include binding overhead and any layout conversions.'
+      : ' Short names select precision from the input arrays. The prefixed entries call the raw bindings.'
+  $('method').textContent = notes + (suite().publicAPI ? description : '')
   $('source').href =
     'https://github.com/nperf/nperf/' +
     (source.includes('.') ? 'blob' : 'tree') +
     '/main/benchmarks/' +
     source
+  if (suite().publicAPI) {
+    $('routine').innerHTML =
+      '<a href="#api/' + publicName + '">' + publicName + ' reference →</a>'
+    return
+  }
   if (suite().vector) {
     const links = api.filter(
       (r) =>
@@ -236,12 +249,12 @@ function list() {
 }
 function reference(name) {
   current =
-    api.find((r) => r.name === name) ??
-    api.find((r) => r.name === 'cblas_dgemm')
+    api.find((r) => r.name === name) ?? api.find((r) => r.name === 'gemm')
   const r = current
   if (
     filter !== 'All' &&
-    filter !== (r.module ? 'Vector' : r.pkg.toUpperCase())
+    filter !==
+      (r.module ? 'Vector' : r.pkg === 'math' ? 'Math' : r.pkg.toUpperCase())
   )
     filter = 'All'
   list()
@@ -249,11 +262,18 @@ function reference(name) {
   if (selected)
     $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 66
   const params = r.args.map((p) => p.arg + (p.optional ? '?' : '')).join(', ')
-  const call = (r.module ? r.module + '.' : '') + r.name + '(' + params + ')'
+  const call =
+    (r.pkg === 'math' ? 'math.' : r.module ? r.module + '.' : '') +
+    r.name +
+    '(' +
+    params +
+    ')'
   const signature =
     call.length > 68 ? call.split('(')[0] + '(\n  ' + params + '\n)' : call
   const importLine =
-    'import { ' + (r.module ?? r.name) + " } from '@nperf/" + r.pkg + "'"
+    r.pkg === 'math'
+      ? "import * as math from '@nperf/math'"
+      : 'import { ' + (r.module ?? r.name) + " } from '@nperf/" + r.pkg + "'"
   const bench =
     r.module &&
     suites.find(
@@ -263,6 +283,28 @@ function reference(name) {
   const link = bench
     ? ` · <a href="#benchmarks/${bench.vector}/${r.op}">Compare with JavaScript →</a>`
     : ''
+  const key =
+    { dot: 'ddot', gemm: 'dgemm', gesv: 'dgesv' }[r.name] ??
+    (r.pkg === 'math' ? r.name + '32' : null)
+  const examples = key
+    ? suites
+        .filter((s) => s.publicAPI && s.data[key])
+        .map(
+          (s) =>
+            '<a href="#benchmarks/' +
+            s.route +
+            '/' +
+            key +
+            '">' +
+            s.title.slice(6) +
+            ' ↗</a>',
+        )
+        .join(' · ')
+    : ''
+  const layout =
+    r.alias && r.args.some((a) => a.arg === 'layout')
+      ? '<p>Import RowMajor and ColMajor from the same package. Leading dimensions are strides between consecutive rows or columns, measured in elements.</p>'
+      : ''
   $('detail').innerHTML =
     `<div class="between"><span class="tag">@nperf/${r.pkg}</span><button id="copy">Copy import</button></div><h2>${r.name}</h2><p>${r.summary}</p><pre>${importLine}\n\n${signature} → ${r.type}</pre>` +
     (r.args.length
@@ -276,6 +318,8 @@ function reference(name) {
         '</dl>'
       : '') +
     (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
+    layout +
+    (examples ? '<h3>Benchmarks</h3>' + examples : '') +
     (r.pkg === 'math'
       ? `<p>Available on main. Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
       : r.module
@@ -308,7 +352,7 @@ function route() {
   if (docs) reference(location.hash.split('/')[1])
   else {
     const id = location.hash.split('/')[1]
-    const idx = suites.findIndex((s) => s.vector && s.vector === id)
+    const idx = suites.findIndex((s) => id && (s.route ?? s.vector) === id)
     if (idx >= 0) {
       $('suite').value = idx
       chooseSuite()
@@ -361,27 +405,34 @@ function surface() {
     ctx.stroke()
   }
 }
-$('version').textContent = 'nperf  /  v' + data.version
+$('version').textContent = 'nperf  /  main'
 options(
   'suite',
-  suites.map((s, i) => [i, s.title]),
-  0,
+  suites
+    .map((s, i) => [i, s.title])
+    .sort(
+      ([a], [b]) =>
+        Number(!!suites[b].publicAPI) - Number(!!suites[a].publicAPI),
+    ),
+  suites.findIndex((s) => s.publicAPI),
 )
 $('suite').onchange = () => {
   chooseSuite()
   history.replaceState(
     null,
     '',
-    suite().vector ? '#benchmarks/' + suite().vector : '#benchmarks',
+    (suite().route ?? suite().vector)
+      ? '#benchmarks/' + (suite().route ?? suite().vector)
+      : '#benchmarks',
   )
 }
 $('op').onchange = () => {
   chooseOp()
-  if (suite().vector)
+  if (suite().route || suite().vector)
     history.replaceState(
       null,
       '',
-      '#benchmarks/' + suite().vector + '/' + $('op').value,
+      '#benchmarks/' + (suite().route ?? suite().vector) + '/' + $('op').value,
     )
 }
 $('size').onchange = $('log').onchange = render
