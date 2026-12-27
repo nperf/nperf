@@ -33,6 +33,12 @@ Use the full CBLAS and LAPACKE symbols with their C argument order. Choose the r
 
 Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs/index.html`.
 
+### Vector math
+
+The workspace build exposes selected Float32 and Float64 array routines directly on [Accelerate](packages/accelerate#vector-math), [oneMKL](packages/mkl#vector-math) and [AOCL](packages/aocl#vector-math). These exports are on main and are absent from npm 0.2.0. Use the vendor symbol and C argument order, positive lengths and strides, and a separate output buffer.
+
+[API reference](https://nperf.github.io/nperf/#api/vvexp) · [JavaScript comparisons and Highway Wasm experiment](benchmarks/vector)
+
 ### Browser
 
 Use the same imports as Node. Install the APIs you need with their providers. OpenBLAS supplies BLAS and LAPACK. PocketFFT supplies FFT.

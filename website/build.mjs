@@ -1,3 +1,4 @@
+import { vectors, modules } from '../shared/vector.ts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { routine } from '../scripts/reference.ts'
 const read = (path) => readFileSync(path, 'utf8')
@@ -52,10 +53,58 @@ for (const [, doc, name] of fft.matchAll(
           : 'Float32Array | Float64Array',
   })
 }
+const libraries = {
+  vforce: 'vForce',
+  vdsp: 'vDSP',
+  vml: 'Intel VML',
+  libm: 'AOCL-LibM',
+}
+for (const v of vectors) {
+  const pkg = Object.keys(modules).find((p) => modules[p].includes(v.group))
+  const dsp = v.group === 'vdsp'
+  const args = v.args.map((arg) => {
+    if (arg === 'n')
+      return {
+        arg,
+        type: dsp ? 'bigint' : v.group === 'vforce' ? 'Int32Array' : 'number',
+        text:
+          v.group === 'vforce'
+            ? 'Positive element count in the first slot.'
+            : 'Positive element count.',
+      }
+    if (arg.startsWith('i'))
+      return {
+        arg,
+        type: 'bigint',
+        text: 'Positive stride of ' + arg[1] + ' in elements.',
+      }
+    return {
+      arg,
+      type: 'Float' + v.bits + 'Array',
+      text:
+        arg === 'z'
+          ? v.reduce
+            ? 'Output for one scalar.'
+            : 'Output vector. Use a separate buffer.'
+          : 'Input vector.',
+    }
+  })
+  api.push({
+    name: v.name,
+    group: libraries[v.group],
+    module: v.group,
+    pkg,
+    args,
+    summary: v.summary,
+    type: 'void',
+    op: v.op + v.bits,
+  })
+}
 api.sort(
   (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
 )
-if (api.length !== 112) throw Error('Check reference coverage: ' + api.length)
+if (api.length !== 112 + vectors.length)
+  throw Error('Check reference coverage: ' + api.length)
 const suites = []
 function suite(title, source, notes) {
   const data = {}
@@ -152,8 +201,36 @@ for (const [id, title] of [
   for (const r of json('benchmarks/gemm/' + id + '.json').runs)
     record('dgemm', r.n, labels[r.name], r.ms)
 }
+for (const [id, title, note] of [
+  ['mac', 'Accelerate', 'macOS arm64. Includes the native binding call.'],
+  [
+    'linux',
+    'VML + AOCL-LibM',
+    'Ubuntu x64 on GitHub Actions. Sequential MKL and single-thread AOCL. AOCL-LibM has no addition entry here.',
+  ],
+  [
+    'chrome',
+    'Highway Wasm',
+    'Chrome on macOS. The copy path includes input and output transfers. Resident measures only the call on Wasm memory. Experimental SIMD128 kernels.',
+  ],
+]) {
+  const { cpu, runtime, rows } = json('benchmarks/vector/' + id + '.json')
+  const record = suite(
+    'Vectors · ' + title,
+    'vector/' + id + '.json',
+    cpu +
+      ' · ' +
+      runtime +
+      '. ' +
+      note +
+      ' Median of seven warmed batches with preallocated arrays. Speedups compare with JavaScript in this run.',
+  )
+  suites.at(-1).vector = id
+  for (const { op, bits, n, label, ms } of rows) record(op + bits, n, label, ms)
+}
 for (const s of suites) {
-  if (!s.data.dgemm) throw Error(s.title)
+  if (s.vector ? Object.keys(s.data).length !== 10 : !s.data.dgemm)
+    throw Error(s.title)
   for (const [op, series] of Object.entries(s.data)) {
     const rows = Object.values(series)
     const keys = Object.keys(rows[0])

@@ -10,3 +10,14 @@ NPERF_BACKEND=aocl node app.js
 ```
 
 Use the provider directly with `import { blas, lapack } from '@nperf/aocl'`. Set NPERF_BLAS or NPERF_LAPACK separately when combining providers.
+
+## Vector math
+
+The workspace build also requires lib_LP64/libalm.so for [AOCL-LibM](https://nperf.github.io/nperf/#api/amd_vrda_exp). Supply a separate output buffer.
+
+```ts
+import { libm } from '@nperf/aocl'
+const x = Float64Array.of(0, 1, 2)
+const y = new Float64Array(x.length)
+libm.amd_vrda_exp(x.length, x, y)
+```

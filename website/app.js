@@ -10,6 +10,16 @@ const operations = {
   rfft: 'Real FFT',
   irfft: 'Inverse real FFT',
 }
+for (const [key, label] of Object.entries({
+  exp: 'Exponential',
+  log: 'Natural log',
+  sin: 'Sine',
+  sqrt: 'Square root',
+  add: 'Addition',
+})) {
+  for (const bits of [32, 64])
+    operations[key + bits] = label + ' · Float' + bits
+}
 const colors = [
   '#007968',
   '#d4623d',
@@ -56,7 +66,7 @@ function chooseOp() {
   const sizes = Object.keys(suite().data[op])
   $('sizeField').firstChild.textContent = matrix(op)
     ? 'Matrix size'
-    : op === 'ddot'
+    : op === 'ddot' || suite().vector
       ? 'Vector length'
       : 'Signal length'
   options(
@@ -89,7 +99,11 @@ function render() {
   $('bars').innerHTML = names
     .map((name) => {
       const ms = rows[n][name]
-      return `<div style="--color:${color(name)}"><div class="barline"><span class="dot"></span>${name}<b>${show(ms)} ${unit}</b></div><div class="track"><div style="width:${(100 * ms) / max}%"></div></div></div>`
+      const ratio =
+        suite().vector && name !== 'JavaScript'
+          ? ' · ' + fmt(rows[n].JavaScript / ms, 2) + '× JS'
+          : ''
+      return `<div style="--color:${color(name)}"><div class="barline"><span class="dot"></span>${name}<b>${show(ms)} ${unit}${ratio}</b></div><div class="track"><div style="width:${(100 * ms) / max}%"></div></div></div>`
     })
     .join('')
   $('scaleLabel').textContent =
@@ -124,14 +138,30 @@ function render() {
     (source.includes('.') ? 'blob' : 'tree') +
     '/main/benchmarks/' +
     source
+  if (suite().vector) {
+    const links = api.filter(
+      (r) =>
+        r.op === op &&
+        (suite().vector === 'mac'
+          ? r.pkg === 'accelerate'
+          : ['mkl', 'aocl'].includes(r.pkg)),
+    )
+    $('routine').innerHTML =
+      suite().vector === 'chrome'
+        ? '<a href="https://github.com/nperf/nperf/tree/main/benchmarks/vector">Highway experiment ↗</a>'
+        : links
+            .map((r) => '<a href="#api/' + r.name + '">' + r.name + ' →</a>')
+            .join(' · ')
+    return
+  }
   const routine =
     op === 'dgesv'
       ? 'LAPACKE_dgesv'
       : op.startsWith('d') || op === 'sgemm'
         ? 'cblas_' + op
         : op
-  $('routine').textContent = routine + ' reference →'
-  $('routine').href = '#api/' + routine
+  $('routine').innerHTML =
+    '<a href="#api/' + routine + '">' + routine + ' reference →</a>'
 }
 function drawPlot(rows, ns, selected, names, color, factor) {
   const log = $('log').checked
@@ -167,7 +197,7 @@ function drawPlot(rows, ns, selected, names, color, factor) {
   }
   const width = Math.min(56, 386 / (ns.length - 1))
   ns.forEach((n, i) => {
-    svg += `<g role="button" aria-label="Size ${n}" tabindex="0" data-size="${n}"><title>${names.map((name) => name + ' ' + fmt(rows[n][name], 6) + ' ms').join('\n')}</title><text x="${x(i)}" y="232" text-anchor="middle" style="${selected === n ? 'font-weight:bold;fill:#007968' : ''}">${n}</text><rect x="${x(i) - width / 2}" y="0" width="${width}" height="240" fill="transparent"/></g>`
+    svg += `<g role="button" aria-label="Size ${n}" tabindex="0" data-size="${n}"><title>${names.map((name) => name + ' ' + fmt(rows[n][name], 6) + ' ms').join('\n')}</title><text x="${x(i)}" y="232" text-anchor="middle" style="${selected === n ? 'font-weight:bold;fill:#007968' : ''}">${n >= 1e6 ? fmt(n / 1e6, 2) + 'M' : n >= 10000 ? fmt(n / 1000, 1) + 'k' : n}</text><rect x="${x(i) - width / 2}" y="0" width="${width}" height="240" fill="transparent"/></g>`
   })
   $('plot').innerHTML = svg + '</svg>'
 }
@@ -175,7 +205,7 @@ let filter = 'All',
   current
 function list() {
   const query = $('search').value.toLowerCase().trim()
-  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT']
+  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT', 'Vector']
     .map(
       (k) =>
         `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${k}</button>`,
@@ -184,7 +214,11 @@ function list() {
   let last = '',
     html = ''
   for (const r of api) {
-    if (filter !== 'All' && r.pkg !== filter.toLowerCase()) continue
+    if (
+      filter !== 'All' &&
+      (r.module ? 'vector' : r.pkg) !== filter.toLowerCase()
+    )
+      continue
     const haystack = (
       r.name +
       ' ' +
@@ -205,15 +239,30 @@ function reference(name) {
     api.find((r) => r.name === name) ??
     api.find((r) => r.name === 'cblas_dgemm')
   const r = current
-  if (filter !== 'All' && filter !== r.pkg.toUpperCase()) filter = 'All'
+  if (
+    filter !== 'All' &&
+    filter !== (r.module ? 'Vector' : r.pkg.toUpperCase())
+  )
+    filter = 'All'
   list()
   const selected = $('list').querySelector('.active')
   if (selected)
     $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 66
   const params = r.args.map((p) => p.arg + (p.optional ? '?' : '')).join(', ')
-  const call = r.name + '(' + params + ')'
-  const signature = call.length > 68 ? r.name + '(\n  ' + params + '\n)' : call
-  const importLine = 'import { ' + r.name + " } from '@nperf/" + r.pkg + "'"
+  const call = (r.module ? r.module + '.' : '') + r.name + '(' + params + ')'
+  const signature =
+    call.length > 68 ? call.split('(')[0] + '(\n  ' + params + '\n)' : call
+  const importLine =
+    'import { ' + (r.module ?? r.name) + " } from '@nperf/" + r.pkg + "'"
+  const bench =
+    r.module &&
+    suites.find(
+      (s) =>
+        s.vector === (r.pkg === 'accelerate' ? 'mac' : 'linux') && s.data[r.op],
+    )
+  const link = bench
+    ? ` · <a href="#benchmarks/${bench.vector}/${r.op}">Compare with JavaScript →</a>`
+    : ''
   $('detail').innerHTML =
     `<div class="between"><span class="tag">@nperf/${r.pkg}</span><button id="copy">Copy import</button></div><h2>${r.name}</h2><p>${r.summary}</p><pre>${importLine}\n\n${signature} → ${r.type}</pre>` +
     (r.args.length
@@ -227,7 +276,9 @@ function reference(name) {
         '</dl>'
       : '') +
     (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
-    `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + r.name.split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`
+    (r.module
+      ? `<p>Available on main. The npm 0.2.0 release predates these exports. Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
+      : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + r.name.split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`)
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(importLine)
@@ -247,11 +298,24 @@ function route() {
     ? 'API reference'
     : 'Benchmarks'
   $('subtitle').textContent = docs
-    ? 'Search ' + api.length + ' routines across BLAS, LAPACK and FFT.'
+    ? 'Search ' +
+      api.length +
+      ' routines across BLAS, LAPACK, FFT and vector math.'
     : 'Compare numerical performance across backends and hardware.'
   document.title = 'nperf · ' + document.querySelector('h1').textContent
   if (docs) reference(location.hash.split('/')[1])
   else {
+    const id = location.hash.split('/')[1]
+    const idx = suites.findIndex((s) => s.vector && s.vector === id)
+    if (idx >= 0) {
+      $('suite').value = idx
+      chooseSuite()
+      const op = location.hash.split('/')[2]
+      if (Object.hasOwn(suite().data, op)) {
+        $('op').value = op
+        chooseOp()
+      }
+    }
     $('search').value = ''
     filter = 'All'
   }
@@ -301,8 +365,23 @@ options(
   suites.map((s, i) => [i, s.title]),
   0,
 )
-$('suite').onchange = chooseSuite
-$('op').onchange = chooseOp
+$('suite').onchange = () => {
+  chooseSuite()
+  history.replaceState(
+    null,
+    '',
+    suite().vector ? '#benchmarks/' + suite().vector : '#benchmarks',
+  )
+}
+$('op').onchange = () => {
+  chooseOp()
+  if (suite().vector)
+    history.replaceState(
+      null,
+      '',
+      '#benchmarks/' + suite().vector + '/' + $('op').value,
+    )
+}
 $('size').onchange = $('log').onchange = render
 $('search').oninput = list
 $('tabs').onclick = (e) => {

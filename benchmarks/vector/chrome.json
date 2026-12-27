@@ -1,0 +1,1476 @@
+{
+  "runtime": "Chrome/159.0.8154.113",
+  "rows": [
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000040435790879200795
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.00002899169930969947
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000011253356944962434
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0003112792965112021
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00008392333984375
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.00006408691388060106
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001269531247089617
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.00029296874890860636
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.000244140625
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.004980468773283064
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.0010986328125
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.0009765625
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.02031249995343387
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.004296875005820766
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.00390625
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.31874999962747097
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.07187499990686774
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.0625
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5.0999999940395355
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 1.1749999970197678
+    },
+    {
+      "op": "exp",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 1.0249999985098839
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000042724609329525265
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.000032043457167674205
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000012969970725862368
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0002990722659887979
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00007171630886659841
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.00004882812527284841
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0011474609418655746
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.00022583007739740424
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.00018005371111939894
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.004687500011641532
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.000805664065410383
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.0007080078139551915
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.019140625023283064
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.0031250000174622983
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.002783203119179234
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.3062499985098839
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.0546875
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.044531250139698386
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 4.899999976158142
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.8999999985098839
+    },
+    {
+      "op": "log",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.7375000007450581
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00005645751934935106
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.000032806396347950795
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000012969970725862368
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0004516601547948085
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00006866455078125
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.00004730224600280053
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001806640619179234
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.000213623046875
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.0001678466796875
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.007031249988358468
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.000781249997089617
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.0006591796882275958
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.028125000186264515
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.003027343744179234
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.002636718752910383
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.4624999985098839
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.051562500186264515
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.04296875
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 7.4000000059604645
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.8250000029802322
+    },
+    {
+      "op": "sin",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.6750000007450581
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000011825561500700132
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.000026702880859375
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000010108947719800199
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00004882812481810106
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.000037384033248599735
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.000014495849654849735
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00017700195348879788
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.0000762939453125
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.000037384033248599735
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0006835937492724042
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.0002685546860448085
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.00014953613299439894
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.002685546875
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.001000976568320766
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.0005981445319775958
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.04296875
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.019140624906867743
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.009765625
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 0.6999999992549419
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.2937500011175871
+    },
+    {
+      "op": "sqrt",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.15312500018626451
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000019836425735775265
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.000029754638717349735
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.00001049041748046875
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00006256103506530053
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.000044250488144825795
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.000017929077102962765
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00023193359265860636
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.00009002685555969947
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.000037384033248599735
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0009033203168655746
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.00028686523364740424
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.00011901855486939894
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.003613281238358468
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.0010253906293655746
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.00047607421947759576
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.06093750009313226
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.021093750023283064
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.008203125034924597
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 0.9249999970197678
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.3562500011175871
+    },
+    {
+      "op": "add",
+      "bits": 32,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.11875000037252903
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00004348754873717553
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.00006103515625
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000041198730514224735
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00030517578125
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00029296874890860636
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.0002685546878637979
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0011962890639551915
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.0010986328125
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.001049804690410383
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0048828125
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.004296875005820766
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.004101562517462298
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.019921874976716936
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.017187500023283064
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.016406250069849193
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.31874999962747097
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.28749999962747097
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.2687499988824129
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 5
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 4.5999999940395355
+    },
+    {
+      "op": "exp",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 4.199999988079071
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000041198730514224735
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.00005187988290344947
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000034332275390625
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00029296875072759576
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.000244140625
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.000213623046875
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.0011474609418655746
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.0009277343706344254
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.0008544921875
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.00439453125
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.003613281238358468
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.003320312505820766
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.018359375069849193
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.014062499976716936
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.013281250023283064
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.2999999988824129
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.24375000037252903
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.22499999962747097
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 4.699999988079071
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 3.9000000059604645
+    },
+    {
+      "op": "log",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 3.5
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.00005645751934935106
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.00005798339861939894
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.00003814697265625
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00043945312427240424
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.000274658203125
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.0002502441402612021
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.001708984375
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.0010253906293655746
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.0009765625
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.007031249988358468
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.004003906273283064
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.003808593755820766
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.02812499995343387
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.01640624995343387
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.015234375023283064
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.4375
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.2625000011175871
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.25624999962747097
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 7
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 4.300000011920929
+    },
+    {
+      "op": "sin",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 3.9000000059604645
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000011062622093049868
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.000026702880859375
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000010108947776643618
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.0000457763671875
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00005035400363340159
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.000021362304551075795
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00017700195348879788
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.00013427734393189894
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.0000762939453125
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.0006835937492724042
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.0005249023415672127
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.00030517578125
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.002734374997089617
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.001953125
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.0012451171860448085
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.04374999995343387
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.03750000009313226
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.019140625023283064
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 0.6875
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.6625000014901161
+    },
+    {
+      "op": "sqrt",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.30625000037252903
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 8,
+      "label": "JavaScript",
+      "ms": 0.000012588500908350397
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway + copies",
+      "ms": 0.00003662109384094947
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 8,
+      "label": "Highway resident",
+      "ms": 0.000012207031204525265
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 64,
+      "label": "JavaScript",
+      "ms": 0.00005950927743469947
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway + copies",
+      "ms": 0.00006561279315064894
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 64,
+      "label": "Highway resident",
+      "ms": 0.000023651123001400265
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 256,
+      "label": "JavaScript",
+      "ms": 0.00023193359265860636
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway + copies",
+      "ms": 0.000152587890625
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 256,
+      "label": "Highway resident",
+      "ms": 0.00006408691388060106
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1024,
+      "label": "JavaScript",
+      "ms": 0.000903320309589617
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway + copies",
+      "ms": 0.0005371093757275958
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1024,
+      "label": "Highway resident",
+      "ms": 0.00023193359447759576
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 4096,
+      "label": "JavaScript",
+      "ms": 0.003613281238358468
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway + copies",
+      "ms": 0.005175781232537702
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 4096,
+      "label": "Highway resident",
+      "ms": 0.0009277343706344254
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 65536,
+      "label": "JavaScript",
+      "ms": 0.05781250027939677
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway + copies",
+      "ms": 0.04218750004656613
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 65536,
+      "label": "Highway resident",
+      "ms": 0.014843749930150807
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1048576,
+      "label": "JavaScript",
+      "ms": 0.9249999970197678
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway + copies",
+      "ms": 0.8250000029802322
+    },
+    {
+      "op": "add",
+      "bits": 64,
+      "n": 1048576,
+      "label": "Highway resident",
+      "ms": 0.2687499988824129
+    }
+  ],
+  "cpu": "Apple M2 Pro"
+}

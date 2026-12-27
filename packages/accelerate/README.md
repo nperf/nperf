@@ -20,3 +20,16 @@ Requires macOS 13.3 or later and the Accelerate SDK. The LAPACK adapter packs lo
 ## FFT
 
 Use `import { fft } from '@nperf/accelerate'` and call `fft.rfft(samples)`, or select `NPERF_FFT=accelerate` with `@nperf/fft`. The vDSP adapter uses radix-2 transforms for power-of-two sizes, corrects the packed real spectrum layout and scaling, and uses Bluestein convolution on a padded vDSP FFT for other lengths. No FFTW installation is required.
+
+## Vector math
+
+The workspace build exposes [vForce](https://nperf.github.io/nperf/#api/vvexp) and [vDSP](https://nperf.github.io/nperf/#api/vDSP_vaddD) with C argument order. vForce reads the length from an Int32Array. vDSP uses bigint lengths and strides measured in elements.
+
+```ts
+import { vforce, vdsp } from '@nperf/accelerate'
+const x = Float64Array.of(0, 1, 2)
+const y = new Float64Array(x.length)
+const z = new Float64Array(x.length)
+vforce.vvexp(y, x, Int32Array.of(x.length))
+vdsp.vDSP_vaddD(x, 1n, y, 1n, z, 1n, BigInt(x.length))
+```
