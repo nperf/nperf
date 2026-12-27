@@ -10,8 +10,8 @@ const symmetricMV = { x, y: { ...y, ...betaZero } }
 const output = { count: 1, overwrite: true as const }
 const one = { count: 1 }
 const dense = (count: Size, width: Size, stride: string): Extent => ({
-  count,
-  width,
+  count: { when: 'layout', equals: 101, then: count, otherwise: width },
+  width: { when: 'layout', equals: 101, then: width, otherwise: count },
   stride,
 })
 const choose = (when: string, then: Size, otherwise: Size): Size => ({
@@ -27,7 +27,11 @@ const square = dense('n', 'n', 'lda')
 const packed: Extent = {
   count: { divide: [{ multiply: ['n', { add: ['n', 1] }] }, 2] },
 }
-const band = dense('n', { add: ['k', 1] }, 'lda')
+const band = {
+  count: 'n',
+  width: { add: ['k', 1] },
+  stride: 'lda',
+} satisfies Extent
 const mv = {
   x: { count: choose('transA', 'n', 'm'), stride: 'incx' },
   y: { count: choose('transA', 'm', 'n'), stride: 'incy', ...betaZero },
@@ -64,7 +68,14 @@ export const buffers: Record<string, Buffers> = {
   rotg: { a: one, b: one, c: output, s: output },
   rotmg: { d1: one, d2: one, b1: one, p: { count: 5 } },
   gemv: { ...mv, a: dense('m', 'n', 'lda') },
-  gbmv: { ...mv, a: dense('m', { add: [{ add: ['kl', 'ku'] }, 1] }, 'lda') },
+  gbmv: {
+    ...mv,
+    a: {
+      count: { when: 'layout', equals: 101, then: 'm', otherwise: 'n' },
+      width: { add: [{ add: ['kl', 'ku'] }, 1] },
+      stride: 'lda',
+    },
+  },
   ger: { x: { count: 'm', stride: 'incx' }, y, a: dense('m', 'n', 'lda') },
   symv: { a: square, ...symmetricMV },
   syr: { a: square, x },

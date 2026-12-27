@@ -5,7 +5,7 @@
 
 _Static_assert(sizeof(__LAPACK_int)==4,"LP64 required");
 
-// Instantiate the same row-major adapter for both real precisions.
+// Instantiate the same layout adapter for both real precisions.
 #define Real float
 #define API(name) LAPACKE_s##name
 #define F(name) s##name##_

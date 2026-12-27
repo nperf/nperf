@@ -11,7 +11,16 @@ test('binding rules and public declarations cover every operation', () => {
     ...types.matchAll(/^export declare function (LAPACKE_\w+)\(/gm),
   ].map((m) => m[1])
   assert.deepEqual(symbols, lapacke.symbols)
-  assert.deepEqual(Object.keys(api).sort(), [...symbols, 'backend'].sort())
+  assert.deepEqual(
+    Object.keys(api).sort(),
+    [
+      ...new Set(
+        [...types.matchAll(/^export declare (?:function|const) (\w+)/gm)].map(
+          (m) => m[1],
+        ),
+      ),
+    ].sort(),
+  )
 })
 
 const id = '@nperf/' + api.backend
@@ -26,7 +35,7 @@ test('direct provider and selected functions are identical', () => {
   )
   assert.deepEqual(
     Object.keys(api)
-      .filter((n) => n !== 'backend')
+      .filter((n) => n.startsWith('LAPACKE_'))
       .sort(),
     Object.keys(provider.lapack).sort(),
   )

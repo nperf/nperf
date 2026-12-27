@@ -2,7 +2,7 @@ import type { Plugin, ParameterRule } from '@nperf/bindgen'
 import { buffers, comparisons } from './rules.js'
 
 const flags: Record<string, number[]> = {
-  layout: [101],
+  layout: [101, 102],
   transA: [111, 112],
   transB: [111, 112],
   side: [141, 142],

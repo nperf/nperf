@@ -77,7 +77,7 @@ for (const name of selected) {
   equal(archive(name, v, targets[name]).optionalDependencies, deps)
 }
 if (!extra)
-  for (const api of ['blas', 'lapack', 'fft'])
+  for (const api of ['blas', 'lapack', 'fft', 'math', 'highway-wasm'])
     archive(api, version(api), [...platforms])
 const dir = 'release/' + (extra ?? 'cpu')
 mkdirSync('release', { recursive: true })

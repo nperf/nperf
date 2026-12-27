@@ -36,7 +36,13 @@ jobs:
       - run: npm test
       - run: node scripts/run.ts package && npm run test:packages
       - run: node benchmarks/vector/run.mjs mkl aocl > linux.json
+      - run: |
+          for provider in mkl aocl; do
+            NPERF_BACKEND=$provider NPERF_MATH=$provider node benchmarks/api/run.mjs > api-$provider.json
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: vector-linux
-          path: linux.json
+          path: |
+            linux.json
+            api-*.json

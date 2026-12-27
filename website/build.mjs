@@ -1,3 +1,5 @@
+import { shortName } from '../scripts/dispatch.ts'
+import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { routine } from '../scripts/reference.ts'
@@ -8,8 +10,58 @@ for (const pkg of ['blas', 'lapack']) {
   for (const [, name, params, type] of read(
     'packages/' + pkg + '/api.d.ts',
   ).matchAll(/export declare function (\w+)\(([^)]*)\): (\w+);/g)) {
-    api.push({ ...routine(name, params), pkg, type })
+    if (!/^(cblas_|LAPACKE_)/.test(name)) continue
+    const raw = { ...routine(name, params), pkg, type }
+    api.push(raw)
+    const short = shortName(name)
+    if (!api.some((r) => r.name === short)) {
+      const mixed = ['dsdot', 'sdsdot'].includes(short)
+      api.push({
+        ...raw,
+        name: short,
+        alias: name,
+        group: pkg.toUpperCase() + ' · Short names',
+        summary:
+          raw.summary +
+          (mixed
+            ? ''
+            : ' Array precision selects the single or double precision routine.'),
+        args: raw.args.map((p) => ({
+          ...p,
+          type: mixed
+            ? p.type
+            : p.type.replace('Float32Array', 'Float32Array | Float64Array'),
+        })),
+      })
+    }
   }
+}
+for (const { op, binary, summary } of math) {
+  const args = [
+    { arg: 'x', type: 'Float32Array | Float64Array', text: 'Input vector.' },
+  ]
+  if (binary)
+    args.push({
+      arg: 'y',
+      type: 'Same as x',
+      text: 'Second input with the same length and precision.',
+    })
+  args.push({
+    arg: 'out',
+    type: 'Same as x',
+    text: 'Optional separate output array of matching length and precision.',
+    optional: true,
+  })
+  api.push({
+    name: op,
+    pkg: 'math',
+    group: 'Math',
+    type: 'Same as x',
+    args,
+    summary: summary.replace(' to z.', ' to the output.'),
+    returns:
+      'The supplied output or a new array. Native or Highway SIMD when available, with JavaScript fallback.',
+  })
 }
 const fft = read('packages/fft/src/runtime.ts')
 const fftTypes = {
@@ -103,7 +155,7 @@ for (const v of vectors) {
 api.sort(
   (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
 )
-if (api.length !== 112 + vectors.length)
+if (api.length !== 112 + vectors.length + 54 + math.length)
   throw Error('Check reference coverage: ' + api.length)
 const suites = []
 function suite(title, source, notes) {

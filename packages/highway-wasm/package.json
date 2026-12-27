@@ -1,0 +1,21 @@
+{
+  "name": "@nperf/highway-wasm",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "simd.js",
+    "Highway-LICENSE"
+  ],
+  "scripts": {
+    "rebuild": "sh build.sh"
+  }
+}

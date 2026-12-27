@@ -1,0 +1,43 @@
+{
+  "name": "@nperf/math",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "browser": "./browser.js",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "browser.js",
+    "runtime.js",
+    "native.js",
+    "bindings.js"
+  ],
+  "dependencies": {
+    "@nperf/highway-wasm": "^0.2.0"
+  },
+  "peerDependencies": {
+    "@nperf/accelerate": "^0.2.0",
+    "@nperf/mkl": "^0.2.0",
+    "@nperf/aocl": "^0.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@nperf/accelerate": {
+      "optional": true
+    },
+    "@nperf/mkl": {
+      "optional": true
+    },
+    "@nperf/aocl": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test.js"
+  }
+}

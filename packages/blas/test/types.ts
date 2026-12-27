@@ -12,5 +12,10 @@ cblas_sdot(4, x, 1, y, 1)
 // @ts-expect-error wrong precision
 cblas_ddot(4, x, 1, x, 1)
 cblas_cdotc_sub(2, x, 1, x, 1, new Float32Array(2))
-// @ts-expect-error column-major layout is unsupported
 cblas_sgemv(102, 111, 2, 2, 1, x, 2, x, 1, 0, x, 1)
+import { dot, ColMajor, NoTrans, gemv } from '@nperf/blas'
+dot(4, x, 1, x, 1)
+dot(4, y, 1, y, 1)
+// @ts-expect-error mixed precision
+dot(4, x, 1, y, 1)
+gemv(ColMajor, NoTrans, 2, 2, 1, x, 2, x, 1, 0, x, 1)

@@ -15,7 +15,10 @@ const names = selected()
 const options = (kind: Capability) =>
   candidates(kind).filter((n) => names.includes(n))
 const identifier = (name: string) => name.replaceAll('-', '_')
-const archives = [...['blas', 'lapack', 'fft'], ...names].flatMap((name) => {
+const archives = [
+  ...['blas', 'lapack', 'fft', 'math', 'highway-wasm'],
+  ...names,
+].flatMap((name) => {
   const { version } = JSON.parse(
     readFileSync('packages/' + name + '/package.json', 'utf8'),
   )
@@ -43,6 +46,21 @@ try {
       '--no-audit',
       '--no-fund',
       ...archives,
+    ],
+    { cwd, stdio: 'inherit' },
+  )
+  execFileSync(
+    process.execPath,
+    [
+      '--conditions=browser',
+      '--input-type=module',
+      '-e',
+      `
+    import * as math from '@nperf/math'
+    import assert from 'node:assert/strict'
+    assert.equal(math.backend,'highway-wasm')
+    assert.deepEqual([...math.sqrt(Float32Array.of(1,4,9))],[1,2,3])
+  `,
     ],
     { cwd, stdio: 'inherit' },
   )
@@ -88,12 +106,17 @@ try {
     join(cwd, 'verify.ts'),
     `
     import assert from 'node:assert/strict'
-    import {cblas_ddot,backend as b} from '@nperf/blas'
+    import * as math from '@nperf/math'
+    import {dot, cblas_ddot,backend as b} from '@nperf/blas'
     import {LAPACKE_dgesv,backend as l} from '@nperf/lapack'
     import {rfft,irfft,backend as f} from '@nperf/fft'
     ${names.map((n) => 'import * as ' + identifier(n) + " from '@nperf/" + n + "'").join('\n')}
     const installed = { ${names.map((n) => JSON.stringify(n) + ':' + identifier(n)).join(', ')} }
     const provider = (name: string) => installed[name as keyof typeof installed]
+    const v=Float64Array.of(1,4,9)
+    const result: Float64Array=math.sqrt(v)
+    assert.deepEqual([...result],[1,2,3])
+    assert.equal(dot(3,v,1,v,1),98)
     assert.equal(f,process.env.NPERF_FFT)
     assert.equal(rfft,(provider(f) as typeof ${identifier(options('fft')[0])}).fft.rfft)
     const signal=new Float64Array([2,4,8,1,3])

@@ -205,7 +205,7 @@ let filter = 'All',
   current
 function list() {
   const query = $('search').value.toLowerCase().trim()
-  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT', 'Vector']
+  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT', 'Math', 'Vector']
     .map(
       (k) =>
         `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${k}</button>`,
@@ -276,9 +276,11 @@ function reference(name) {
         '</dl>'
       : '') +
     (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
-    (r.module
-      ? `<p>Available on main. The npm 0.2.0 release predates these exports. Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
-      : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + r.name.split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`)
+    (r.pkg === 'math'
+      ? `<p>Available on main. Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
+      : r.module
+        ? `<p>Available on main. The npm 0.2.0 release predates these exports. Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
+        : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`)
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(importLine)
@@ -300,7 +302,7 @@ function route() {
   $('subtitle').textContent = docs
     ? 'Search ' +
       api.length +
-      ' routines across BLAS, LAPACK, FFT and vector math.'
+      ' routines across BLAS, LAPACK, FFT, Math and native vectors.'
     : 'Compare numerical performance across backends and hardware.'
   document.title = 'nperf · ' + document.querySelector('h1').textContent
   if (docs) reference(location.hash.split('/')[1])

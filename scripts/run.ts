@@ -14,12 +14,27 @@ if (task === 'build') {
   for (const name of backends) builds.add(name)
   for (const name of builds) run('npm', ['run', 'build'], 'packages/' + name)
 } else if (task === 'package') {
-  for (const name of [...apis, ...backends])
+  for (const name of [...apis, 'math', 'highway-wasm', ...backends])
     run(process.execPath, ['../../scripts/pack.ts'], 'packages/' + name)
 } else if (task === 'test' || task === 'bench') {
   if (task === 'test') {
     run('npm', ['run', 'typecheck'])
     run(process.execPath, ['--test', 'test/backend.test.js'])
+    for (const name of [
+      'javascript',
+      'highway-wasm',
+      ...backends.filter((n) => ['accelerate', 'mkl', 'aocl'].includes(n)),
+    ])
+      run(process.execPath, ['--test', 'packages/math/test.js'], '.', {
+        ...process.env,
+        NPERF_MATH: name,
+      })
+    run(
+      process.execPath,
+      ['--conditions=browser', '--test', 'packages/math/test.js'],
+      '.',
+      { ...process.env, NPERF_MATH: 'highway-wasm' },
+    )
   }
   for (const name of backends) {
     if (task === 'test') run('npm', ['test'], 'packages/' + name)

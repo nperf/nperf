@@ -5,7 +5,7 @@ const links: Record<string, string> = JSON.parse(
   readFileSync(new URL('./netlib.json', import.meta.url), 'utf8'),
 )
 
-// Descriptions follow the row-major, typed-array API accepted by nperf.
+// Descriptions follow the typed-array API accepted by nperf.
 const description: Record<string, string> = {
   asum: 'Sum the absolute values of the selected elements of x.',
   nrm2: 'Compute the Euclidean length of x.',
@@ -69,7 +69,7 @@ const description: Record<string, string> = {
 }
 
 const common: Record<string, string> = {
-  layout: 'Pass 101 for row-major storage.',
+  layout: 'RowMajor (101) or ColMajor (102).',
   transA: 'Use 111 for A or 112 for Aᵀ.',
   transB: 'Use 111 for B or 112 for Bᵀ.',
   side: 'Place A on the left (141) or right (142).',
@@ -85,7 +85,7 @@ const common: Record<string, string> = {
   a: 'Matrix A.',
   b: 'Matrix B.',
   c: 'Matrix C, updated in place.',
-  ap: 'Selected triangle packed row by row in n(n + 1)/2 elements.',
+  ap: 'Selected triangle packed in the selected storage order in n(n + 1)/2 elements.',
   x: 'Vector x.',
   y: 'Vector y.',
   incx: 'Positive stride between elements of x.',
@@ -219,12 +219,12 @@ export function routine(name: string, signature: string) {
       y: 'Output of length m, or n when transposed.',
     })
   if (['gbmv', 'sbmv', 'tbmv', 'tbsv'].includes(op))
-    fields.a = 'Band storage with one compact row per matrix row.'
+    fields.a = 'Band storage with one compact block per storage row or column.'
   if (op === 'gemm')
     Object.assign(fields, {
-      lda: 'Row stride of A. At least k for 111 or m for 112.',
-      ldb: 'Row stride of B. At least n for 111 or k for 112.',
-      ldc: 'Row stride of C, at least n.',
+      lda: 'Stride of A. Minimum k (row) or m (column) for NoTrans. Swap for Trans.',
+      ldb: 'Stride of B. Minimum n (row) or k (column) for NoTrans. Swap for Trans.',
+      ldc: 'Stride of C. Minimum n (row) or m (column).',
     })
   if (lapack)
     Object.assign(fields, {
@@ -242,7 +242,7 @@ export function routine(name: string, signature: string) {
     let text = fields[arg]
     if (arg.startsWith('ld') && !text)
       text =
-        'Row stride of ' +
+        'Row or column stride of ' +
         arg.slice(2).toUpperCase() +
         ' in ' +
         (complex ? 'complex ' : '') +

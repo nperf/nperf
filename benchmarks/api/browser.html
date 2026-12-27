@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>nperf browser API measurements</title>
+<pre>Running…</pre>
+<script type="importmap">
+  {
+    "imports": {
+      "@nperf/blas": "../../packages/blas/browser.js",
+      "@nperf/lapack": "../../packages/lapack/browser.js",
+      "@nperf/openblas-wasm/blas": "../../packages/openblas-wasm/build/index.js",
+      "@nperf/openblas-wasm/lapack": "../../packages/openblas-wasm/build/lapack/index.js",
+      "@nperf/math": "../../packages/math/browser.js",
+      "@nperf/highway-wasm": "../../packages/highway-wasm/index.js"
+    }
+  }
+</script>
+<script type="module">
+  import { linear } from './linear.mjs'
+  import { vectors } from './math.mjs'
+  import { backend } from '@nperf/blas'
+  import * as math from '@nperf/math'
+  const rows = linear()
+  const vector = vectors()
+  document.querySelector('pre').textContent = JSON.stringify(
+    { runtime: navigator.userAgent, backend, math: math.backend, rows, vector },
+    null,
+    2,
+  )
+</script>

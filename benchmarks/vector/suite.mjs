@@ -2,7 +2,7 @@
 import { loops as single } from './loops.mjs?32'
 import { loops as double } from './loops.mjs?64'
 
-function median(fn) {
+export function median(fn) {
   const batch = (n) => {
     const start = performance.now()
     for (let i = 0; i < n; i++) fn()

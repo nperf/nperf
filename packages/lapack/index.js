@@ -26,3 +26,38 @@ export const {
   LAPACKE_sgeev,
   LAPACKE_dgeev
 } = provider.lapack
+export const RowMajor = 101
+export const ColMajor = 102
+export function gesv(layout, n, nrhs, a, lda, ipiv, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesv : LAPACKE_dgesv)(layout, n, nrhs, a, lda, ipiv, b, ldb)
+}
+export function gesdd(layout, job, m, n, a, lda, s, u, ldu, vt, ldvt) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesdd : LAPACKE_dgesdd)(layout, job, m, n, a, lda, s, u, ldu, vt, ldvt)
+}
+export function getrf(layout, m, n, a, lda, ipiv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgetrf : LAPACKE_dgetrf)(layout, m, n, a, lda, ipiv)
+}
+export function getri(layout, n, a, lda, ipiv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgetri : LAPACKE_dgetri)(layout, n, a, lda, ipiv)
+}
+export function potrf(layout, uplo, n, a, lda) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_spotrf : LAPACKE_dpotrf)(layout, uplo, n, a, lda)
+}
+export function potrs(layout, uplo, n, nrhs, a, lda, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_spotrs : LAPACKE_dpotrs)(layout, uplo, n, nrhs, a, lda, b, ldb)
+}
+export function posv(layout, uplo, n, nrhs, a, lda, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sposv : LAPACKE_dposv)(layout, uplo, n, nrhs, a, lda, b, ldb)
+}
+export function geqrf(layout, m, n, a, lda, tau) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgeqrf : LAPACKE_dgeqrf)(layout, m, n, a, lda, tau)
+}
+export function orgqr(layout, m, n, k, a, lda, tau) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorgqr : LAPACKE_dorgqr)(layout, m, n, k, a, lda, tau)
+}
+export function syev(layout, job, uplo, n, a, lda, w) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssyev : LAPACKE_dsyev)(layout, job, uplo, n, a, lda, w)
+}
+export function geev(layout, jobvl, jobvr, n, a, lda, wr, wi, vl, ldvl, vr, ldvr) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgeev : LAPACKE_dgeev)(layout, jobvl, jobvr, n, a, lda, wr, wi, vl, ldvl, vr, ldvr)
+}

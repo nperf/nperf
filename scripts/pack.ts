@@ -40,7 +40,7 @@ function pack(
   const dir = join(temp, manifest.name.split('/')[1])
   mkdirSync(dir)
   for (const file of files) cpSync(file, join(dir, file), { recursive: true })
-  for (const file of files.filter(f => f.endsWith('/index.d.ts'))) {
+  for (const file of files.filter((f) => f.endsWith('/index.d.ts'))) {
     const path = join(dir, file)
     writeFileSync(path, documentBindings(readFileSync(path, 'utf8')))
   }
@@ -81,7 +81,14 @@ function pack(
   )
 }
 try {
-  if (name.endsWith('-wasm')) {
+  if (name === '@nperf/math') {
+    const { exports, dependencies, peerDependencies, peerDependenciesMeta } =
+      pkg
+    pack(
+      { name, exports, dependencies, peerDependencies, peerDependenciesMeta },
+      [...pkg.files, 'README.md'],
+    )
+  } else if (name.endsWith('-wasm')) {
     pack({ name, exports: pkg.exports }, [...pkg.files, 'README.md'])
   } else if (pkg.files) {
     pack(
