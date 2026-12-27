@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Highway SIMD vs JavaScript</title>
+<pre>Running vector benchmarks…</pre>
+<script type="module">
+  import { suite } from './suite.mjs'
+  const {
+    instance: { exports: wasm },
+  } = await WebAssembly.instantiateStreaming(fetch('highway.wasm'))
+  wasm._initialize()
+  const capacity = 1048576 * 8
+  const a = wasm.malloc(capacity),
+    b = wasm.malloc(capacity),
+    c = wasm.malloc(capacity)
+  if (!a || !b || !c) throw Error('Wasm allocation failed')
+  const rows = suite(({ op, bits, n, x, y, z }) => {
+    const T = x.constructor
+    const view = (p) => new T(wasm.memory.buffer, p, n)
+    const X = view(a),
+      Y = view(b),
+      Z = view(c)
+    const fn = wasm[op + bits]
+    const copy =
+      op === 'add'
+        ? () => {
+            X.set(x)
+            Y.set(y)
+            fn(a, b, c, n)
+            z.set(Z)
+          }
+        : () => {
+            X.set(x)
+            fn(a, b, c, n)
+            z.set(Z)
+          }
+    X.set(x)
+    Y.set(y)
+    return {
+      'Highway + copies': copy,
+      'Highway resident': { run: () => fn(a, b, c, n), output: Z },
+    }
+  })
+  document.querySelector('pre').textContent = JSON.stringify(
+    { runtime: navigator.userAgent, rows },
+    null,
+    2,
+  )
+</script>

@@ -1,21 +1,7 @@
-// Specialize the inner loops so V8 sees a direct Math call.
-const loops = {
-  exp(x, y, z) {
-    for (let i = 0; i < x.length; i++) z[i] = Math.exp(x[i])
-  },
-  log(x, y, z) {
-    for (let i = 0; i < x.length; i++) z[i] = Math.log(x[i])
-  },
-  sin(x, y, z) {
-    for (let i = 0; i < x.length; i++) z[i] = Math.sin(x[i])
-  },
-  sqrt(x, y, z) {
-    for (let i = 0; i < x.length; i++) z[i] = Math.sqrt(x[i])
-  },
-  add(x, y, z) {
-    for (let i = 0; i < x.length; i++) z[i] = x[i] + y[i]
-  },
-}
+// Give each precision independent V8 type feedback.
+import { loops as single } from './loops.mjs?32'
+import { loops as double } from './loops.mjs?64'
+
 function median(fn) {
   const batch = (n) => {
     const start = performance.now()
@@ -30,7 +16,7 @@ export function suite(backends) {
   const rows = []
   for (const bits of [32, 64]) {
     const T = bits === 32 ? Float32Array : Float64Array
-    for (const [op, loop] of Object.entries(loops)) {
+    for (const [op, loop] of Object.entries(bits === 32 ? single : double)) {
       for (const n of [8, 64, 256, 1024, 4096, 65536, 1048576]) {
         const x = T.from(
           { length: n },
@@ -42,15 +28,17 @@ export function suite(backends) {
         const z = new T(n)
         const cases = backends({ op, bits, n, x, y, z })
         if (!Object.keys(cases).length) continue
-        for (const [label, fn] of Object.entries({
+        for (const [label, item] of Object.entries({
           JavaScript: () => loop(x, y, z),
           ...cases,
         })) {
-          z.fill(NaN)
+          const { run: fn, output } =
+            typeof item === 'function' ? { run: item, output: z } : item
+          output.fill(NaN)
           fn()
           for (let i = 0; i < n; i++)
-            if (!(Math.abs(z[i] - ref[i]) < (bits === 32 ? 1e-5 : 1e-12)))
-              throw Error([label, op, bits, i, z[i], ref[i]].join(' '))
+            if (!(Math.abs(output[i] - ref[i]) < (bits === 32 ? 1e-5 : 1e-12)))
+              throw Error([label, op, bits, i, output[i], ref[i]].join(' '))
           rows.push({ op, bits, n, label, ms: median(fn) })
         }
       }
