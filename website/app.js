@@ -368,43 +368,95 @@ function route() {
   if (innerWidth < 681 && docs && location.hash.includes('/'))
     $('detail').scrollIntoView()
   else window.scrollTo(0, 0)
-  surface()
 }
-function surface() {
-  const c = document.querySelector('canvas'),
-    ctx = c.getContext('2d')
-  const w = c.clientWidth,
-    h = c.clientHeight,
-    d = devicePixelRatio
-  c.width = w * d
-  c.height = h * d
-  ctx.scale(d, d)
-  function point(i, j) {
-    const x = i / 92,
-      z = j / 25
-    const t = x * 9 - 1.6 * z
-    const y =
-      0.58 +
-      0.28 * (z - 0.5) +
-      (0.15 * Math.sin(t) + 0.14 * Math.sin(t * 1.63 + z * 2.7)) *
-        (0.8 + 0.28 * z)
-    return [w * (x + 0.13 * (z - 0.5)), h * y]
+// Both sets of grid lines share the same vertices. The sine envelope pins
+// the two ends of the wave while its crests travel through the middle.
+const canvas = document.querySelector('.hero canvas')
+const ctx = canvas.getContext('2d')
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const cols = 92,
+  rows = 25
+const heights = new Float32Array((cols + 1) * (rows + 1))
+let phase = 0,
+  last = 0,
+  frame = 0,
+  visible = false
+
+function surface(time) {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight
+  const d = devicePixelRatio
+  if (!w || !h) return
+  const width = Math.round(w * d),
+    height = Math.round(h * d)
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width
+    canvas.height = height
+    ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
   }
-  for (let j = 0; j <= 25; j++) {
+  ctx.clearRect(0, 0, w, h)
+  for (let j = 0; j <= rows; j++) {
+    const z = j / rows
     ctx.beginPath()
-    for (let i = 0; i <= 92; i++) ctx.lineTo(...point(i, j))
-    ctx.strokeStyle = 'rgba(0,121,104,' + (0.34 + (0.5 * j) / 25) + ')'
+    for (let i = 0; i <= cols; i++) {
+      const x = i / cols
+      const envelope = reducedMotion.matches ? 0 : Math.sin(Math.PI * x)
+      const t = x * 9 - 1.6 * z
+      const drift = 0.46 * envelope * Math.sin(time - z * 1.4)
+      const ripple = 0.075 * envelope * Math.sin(8 * x - 2 * time - 1.7 * z)
+      const y =
+        0.49 +
+        0.28 * (z - 0.5) +
+        (0.15 * Math.sin(t - drift) +
+          0.14 * Math.sin(t * 1.63 + z * 2.7 + drift)) *
+          (0.8 + 0.28 * z) +
+        ripple
+      heights[j * (cols + 1) + i] = h * y
+      ctx.lineTo(w * (x + 0.13 * (z - 0.5)), h * y)
+    }
+    ctx.strokeStyle = 'rgba(0,121,104,' + (0.34 + 0.5 * z) + ')'
     ctx.lineWidth = 1
     ctx.stroke()
   }
-  for (let i = 0; i <= 92; i += 2) {
-    ctx.beginPath()
-    for (let j = 0; j <= 25; j++) ctx.lineTo(...point(i, j))
-    ctx.strokeStyle = 'rgba(0,121,104,.19)'
-    ctx.lineWidth = 0.85
-    ctx.stroke()
+  ctx.beginPath()
+  for (let i = 0; i <= cols; i += 2) {
+    for (let j = 0; j <= rows; j++) {
+      const x = w * (i / cols + 0.13 * (j / rows - 0.5))
+      const y = heights[j * (cols + 1) + i]
+      if (j === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
   }
+  ctx.strokeStyle = 'rgba(0,121,104,.19)'
+  ctx.lineWidth = 0.85
+  ctx.stroke()
 }
+
+function animate(now) {
+  if (last)
+    phase =
+      (phase + (Math.min(now - last, 50) * Math.PI) / 6500) % (2 * Math.PI)
+  last = now
+  surface(phase)
+  frame = requestAnimationFrame(animate)
+}
+function updateMotion() {
+  cancelAnimationFrame(frame)
+  last = 0
+  if (!visible || document.hidden) return
+  if (reducedMotion.matches) surface(0)
+  else frame = requestAnimationFrame(animate)
+}
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting
+  updateMotion()
+}).observe(canvas)
+new ResizeObserver(() => surface(reducedMotion.matches ? 0 : phase)).observe(
+  canvas,
+)
+document.addEventListener('visibilitychange', updateMotion)
+reducedMotion.addEventListener('change', updateMotion)
+
 $('version').textContent = 'nperf  /  v' + data.version
 options(
   'suite',
@@ -454,6 +506,5 @@ $('plot').onkeydown = (e) => {
   }
 }
 window.onhashchange = route
-window.onresize = surface
 chooseSuite()
 route()
