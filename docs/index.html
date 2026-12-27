@@ -105,13 +105,6 @@ canvas {
   width: 48%;
   height: 100%;
   z-index: -1;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 22%,
-    #000 85%,
-    transparent
-  );
 }
 .eyebrow,
 .unit,
@@ -960,20 +953,28 @@ function route() {
     $('detail').scrollIntoView()
   else window.scrollTo(0, 0)
 }
-// Both sets of grid lines share the same vertices. The sine envelope pins
-// the two ends of the wave while its crests travel through the middle.
 const canvas = document.querySelector('.hero canvas')
 const ctx = canvas.getContext('2d')
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const cols = 92,
-  rows = 25
-const heights = new Float32Array((cols + 1) * (rows + 1))
+// Highlight the row and column whose dot product fills each output cell.
+const size = 6
+const cells = Array.from({ length: size * size }, (_, i) => i)
+const left = cells.map(i => 0.5 + 0.5 * Math.sin(i * 2.4 + i * i))
+const right = cells.map(i => 0.5 + 0.5 * Math.cos(i * 3.8 + i * i))
+const product = cells.map(i => {
+  let sum = 0
+  for (let k = 0; k < size; k++)
+    sum += left[i - (i % size) + k] * right[k * size + (i % size)]
+  return sum
+})
+const peak = Math.max(...product)
+const matrices = [left, right, product.map(v => v / peak)]
 let phase = 0,
   last = 0,
   frame = 0,
   visible = false
 
-function surface(time) {
+function drawMatrices(time) {
   const w = canvas.clientWidth,
     h = canvas.clientHeight
   const d = devicePixelRatio
@@ -986,41 +987,44 @@ function surface(time) {
     ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
   }
   ctx.clearRect(0, 0, w, h)
-  for (let j = 0; j <= rows; j++) {
-    const z = j / rows
-    ctx.beginPath()
-    for (let i = 0; i <= cols; i++) {
-      const x = i / cols
-      const envelope = reducedMotion.matches ? 0 : Math.sin(Math.PI * x)
-      const t = x * 9 - 1.6 * z
-      const drift = 0.46 * envelope * Math.sin(time - z * 1.4)
-      const ripple = 0.075 * envelope * Math.sin(8 * x - 2 * time - 1.7 * z)
-      const y =
-        0.49 +
-        0.28 * (z - 0.5) +
-        (0.15 * Math.sin(t - drift) +
-          0.14 * Math.sin(t * 1.63 + z * 2.7 + drift)) *
-          (0.8 + 0.28 * z) +
-        ripple
-      heights[j * (cols + 1) + i] = h * y
-      ctx.lineTo(w * (x + 0.13 * (z - 0.5)), h * y)
+  const step = Math.min(w / 23, h / 8)
+  const cursor = (time / (2 * Math.PI)) * cells.length
+  const index = Math.floor(cursor)
+  const fade = Math.min(1, (cursor - index) * 2)
+  const previous = (index + cells.length - 1) % cells.length
+  ctx.save()
+  ctx.translate(w / 2, h / 2)
+  ctx.scale(step, step)
+  ctx.fillStyle = '#007968'
+  ctx.fillRect(3.55, -0.29, 0.9, 0.16)
+  ctx.fillRect(3.55, 0.13, 0.9, 0.16)
+  ctx.save()
+  ctx.translate(-4, 0)
+  ctx.rotate(Math.PI / 4)
+  ctx.fillRect(-0.55, -0.08, 1.1, 0.16)
+  ctx.fillRect(-0.08, -0.55, 0.16, 1.1)
+  ctx.restore()
+  for (const [m, values] of matrices.entries()) {
+    for (const i of cells) {
+      const row = Math.floor(i / size)
+      const col = i % size
+      const matches = n =>
+        m === 0 ? row === Math.floor(n / size) : m === 1 ? col === n % size : i === n
+      const active = (matches(previous) ? 1 - fade : 0) + (matches(index) ? fade : 0)
+      const x = (m - 1) * 8 + col - 2.5
+      const y = row - 2.5
+      const r = 0.39 + 0.07 * active
+      ctx.fillStyle = '#007968'
+      ctx.globalAlpha = 0.1 + values[i] * (m === 2 ? 0.78 : 0.42)
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
+      if (active) {
+        ctx.globalAlpha = active
+        ctx.fillStyle = m === 2 ? '#ee661c' : '#003e39'
+        ctx.fillRect(x - r, y - r, 2 * r, 2 * r)
+      }
     }
-    ctx.strokeStyle = 'rgba(0,121,104,' + (0.34 + 0.5 * z) + ')'
-    ctx.lineWidth = 1
-    ctx.stroke()
   }
-  ctx.beginPath()
-  for (let i = 0; i <= cols; i += 2) {
-    for (let j = 0; j <= rows; j++) {
-      const x = w * (i / cols + 0.13 * (j / rows - 0.5))
-      const y = heights[j * (cols + 1) + i]
-      if (j === 0) ctx.moveTo(x, y)
-      else ctx.lineTo(x, y)
-    }
-  }
-  ctx.strokeStyle = 'rgba(0,121,104,.19)'
-  ctx.lineWidth = 0.85
-  ctx.stroke()
+  ctx.restore()
 }
 
 function animate(now) {
@@ -1028,21 +1032,21 @@ function animate(now) {
     phase =
       (phase + (Math.min(now - last, 50) * Math.PI) / 6500) % (2 * Math.PI)
   last = now
-  surface(phase)
+  drawMatrices(phase)
   frame = requestAnimationFrame(animate)
 }
 function updateMotion() {
   cancelAnimationFrame(frame)
   last = 0
   if (!visible || document.hidden) return
-  if (reducedMotion.matches) surface(0)
+  if (reducedMotion.matches) drawMatrices(0)
   else frame = requestAnimationFrame(animate)
 }
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting
   updateMotion()
 }).observe(canvas)
-new ResizeObserver(() => surface(reducedMotion.matches ? 0 : phase)).observe(
+new ResizeObserver(() => drawMatrices(reducedMotion.matches ? 0 : phase)).observe(
   canvas,
 )
 document.addEventListener('visibilitychange', updateMotion)

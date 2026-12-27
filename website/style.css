@@ -100,13 +100,6 @@ canvas {
   width: 48%;
   height: 100%;
   z-index: -1;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 22%,
-    #000 85%,
-    transparent
-  );
 }
 .eyebrow,
 .unit,
