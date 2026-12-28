@@ -3,3 +3,4 @@
 !lapack.mjs
 !link.sh
 !worker.js
+!fix-abi.sh
