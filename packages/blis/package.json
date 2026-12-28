@@ -1,6 +1,6 @@
 {
   "name": "@nperf/blis",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -16,6 +16,6 @@
     "test": "node --test ../../test/provider.js"
   },
   "devDependencies": {
-    "@nperf/blas": "^0.3.0"
+    "@nperf/blas": "^0.4.0"
   }
 }

@@ -1,6 +1,6 @@
 # nperf
 
-Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.3.0 adds precision dispatch, column-major storage and [vector math](packages/math).
+Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.4.0 covers all 144 numerical CBLAS entry points and 1,046 LAPACKE routines, including complex operations.
 
 ```sh
 npm install @nperf/blas @nperf/openblas

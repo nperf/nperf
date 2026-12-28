@@ -1,6 +1,6 @@
 {
   "name": "@nperf/math",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -19,12 +19,12 @@
     "bindings.js"
   ],
   "dependencies": {
-    "@nperf/highway-wasm": "^0.3.0"
+    "@nperf/highway-wasm": "^0.4.0"
   },
   "peerDependencies": {
-    "@nperf/accelerate": "^0.3.0",
-    "@nperf/mkl": "^0.3.0",
-    "@nperf/aocl": "^0.3.0"
+    "@nperf/accelerate": "^0.4.0",
+    "@nperf/mkl": "^0.4.0",
+    "@nperf/aocl": "^0.4.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {
