@@ -33,5 +33,5 @@ export default [
         ? ['cblas', 'blas']
         : ['blas'],
   }),
-  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(lapack)] }),
+  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(import.meta.dirname, lapack)] }),
 ]

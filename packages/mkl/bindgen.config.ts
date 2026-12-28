@@ -36,7 +36,7 @@ export default [
     ...lapack,
     name: 'lapack',
     sources: ['lapack.c'],
-    plugins: [available({ ...lapack, sources: ['lapack.c'] })],
+    plugins: [available(import.meta.dirname, { ...lapack, sources: ['lapack.c'] })],
   }),
   defineLibrary({ ...options, ...fftLibrary }),
   defineLibrary({

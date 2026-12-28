@@ -17,7 +17,8 @@ interface Options {
 // Headers declare routines that some builds leave out, for example without
 // XBLAS. Link a small program to find the optional routines that exist. Any
 // other missing routine still fails the build.
-export function available(options: Options) {
+// Paths are relative to root, because the config can load from any directory.
+export function available(root: string, options: Options) {
   const names = new Set(lapacke.symbols.filter((name) => optional.test(name)))
   const dir = mkdtempSync(join(tmpdir(), 'nperf-'))
   try {
@@ -38,7 +39,7 @@ export function available(options: Options) {
           ...(options.link ?? []).map((l) => '-l' + l),
           '-lm', '-o', join(dir, 'probe'),
         ],
-        { input: source, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' }, maxBuffer: 1 << 26 },
+        { cwd: root, input: source, encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' }, maxBuffer: 1 << 26 },
       )
       if (error) throw error
       if (!status) break

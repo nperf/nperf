@@ -31,5 +31,5 @@ export default [
     headers: ['blas.h'],
     plugins: [cblas],
   }),
-  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(lapack)] }),
+  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(import.meta.dirname, lapack)] }),
 ]

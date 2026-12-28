@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
 import { available } from './lapack.ts'
@@ -26,7 +27,7 @@ export function vendor(name: 'aocl' | 'armpl') {
     return defineLibrary({
       ...library,
       name: kind,
-      plugins: [blas ? cblas : available(library)],
+      plugins: [blas ? cblas : available(join(import.meta.dirname, '../packages', name), library)],
     })
   })
 }
