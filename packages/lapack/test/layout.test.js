@@ -52,7 +52,9 @@ for (const T of [Float32Array, Float64Array]) {
         cgesv(RowMajor, 1, 1, T.of(1, 1), 1, new Int32Array(1), b, 1),
         0,
       )
-      assert.deepEqual([...b], [1, 1])
+      // A complex solve can round even when the exact solution is 1 + i.
+      const epsilon = T === Float32Array ? 2 ** -23 : Number.EPSILON
+      for (const component of b) assert.ok(Math.abs(component - 1) <= 4 * epsilon)
       const w = new T(2)
       assert.equal(
         cheev(ColMajor, 'N', 'U', 2, T.of(2, 0, 0, -1, 0, 1, 2, 0), 2, w),
