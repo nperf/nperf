@@ -7,6 +7,7 @@ export const providers = {
   fftw: ['fft'],
   mkl: ['blas', 'lapack', 'fft'],
   blis: ['blas'],
+  cuda: ['blas', 'lapack', 'fft'],
   netlib: ['blas', 'lapack'],
   aocl: ['blas', 'lapack'],
   armpl: ['blas', 'lapack'],
@@ -34,7 +35,7 @@ export function backend(
     throw Error('Accelerate requires macOS')
   const available = options.filter(
     (p) =>
-      (!name || name === p) &&
+      (name === undefined ? p !== 'cuda' : name === p) &&
       (p !== 'accelerate' || process.platform === 'darwin'),
   )
   for (const p of available) {
@@ -52,4 +53,20 @@ export function backend(
       ' for ' +
       kind,
   )
+}
+
+// Resolve the public exports once, retaining direct function identities.
+// A partial provider must never silently dispatch an unsupported call to another provider.
+export function surface(name: Backend, kind: Capability, api: object) {
+  if (name !== 'cuda') return api
+  return new Proxy(api, {
+    get(target, key) {
+      return (
+        Reflect.get(target, key) ??
+        (() => {
+          throw Error(name + ' does not implement ' + kind + '.' + String(key))
+        })
+      )
+    },
+  })
 }

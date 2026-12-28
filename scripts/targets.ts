@@ -10,6 +10,7 @@ export const targets: Record<Backend, string[]> = {
   netlib: portable,
   fftw: portable,
   mkl: ['linux-x64'],
+  cuda: ['linux-x64'],
   aocl: ['linux-x64'],
   armpl: ['linux-arm64'],
   'openblas-wasm': [],

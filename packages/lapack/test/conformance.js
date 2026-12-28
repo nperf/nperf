@@ -31,6 +31,7 @@ export function testLapack(api, abi) {
         assert.deepEqual([...b], [2, 3])
       },
     )
+    if (abi === null) continue
     test(prefix + 'gesdd reconstructs rectangular matrices', () => {
       for (const [m, n] of [
         [3, 2],
@@ -68,6 +69,7 @@ export function testLapack(api, abi) {
         assert.equal(a[5], 99)
       },
     )
+    if (abi === null) continue
     test(T.name + ' Cholesky solve and symmetric eigenvalues', () => {
       for (const uplo of ['U', 'L']) {
         const a = new T([3, 1, 1, 2]),
@@ -84,6 +86,7 @@ export function testLapack(api, abi) {
       }
     })
   }
+  if (abi === null) return
   // Independent reference multiplication for reconstruction checks.
   function matmul(a, b, k) {
     const n = b.length / k,

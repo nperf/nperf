@@ -19,6 +19,7 @@ console.log(cblas_ddot(2, x, 1, x, 1)) // 25
 | [FFTW](packages/fftw) | | | ✓ |
 | [Intel oneMKL](packages/mkl) · Linux x64 | ✓ | ✓ | ✓ |
 | [BLIS](packages/blis) | ✓ | | |
+| [CUDA](packages/cuda) · Linux x64, explicit selection | subset | solve | ✓ |
 | [Netlib](packages/netlib) | ✓ | ✓ | |
 | [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
 | [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |
@@ -84,7 +85,7 @@ Bundlers that honor the `browser` export condition select the corresponding Wasm
 
 See the [Chrome and Accelerate comparison](benchmarks/wasm/README.md).
 
-Each API selects the first installed compatible provider in table order. To choose explicitly, set `NPERF_BACKEND=mkl` or override individual APIs with `NPERF_BLAS=blis NPERF_LAPACK=netlib NPERF_FFT=fftw`. Explicit choices must support the requested operation. The API exports `backend` for inspection. You can also import from the provider directly.
+Each API selects the first installed compatible CPU provider in table order. CUDA is opt-in. See [GPU memory and supported operations](packages/cuda). To choose explicitly, set `NPERF_BACKEND=mkl` or override individual APIs with `NPERF_BLAS=blis NPERF_LAPACK=netlib NPERF_FFT=fftw`. Explicit choices must support the requested operation. The API exports `backend` for inspection. You can also import from the provider directly.
 
 ## Numerical coverage
 
@@ -121,6 +122,18 @@ NPERF_BLAS=blis npm test -w @nperf/blas
 
 `npm run test:all` repeats the tests without rebuilding. Each provider runs in its own process. FFT comparisons also load pairs in both orders. See [measurements](benchmarks).
 
+## GPU buffers
+
+For a compatible NVIDIA GPU use `NPERF_PROVIDERS=cuda npm test` with the CUDA toolkit installed. Use `NPERF_BACKEND=cuda` for automatic transfers or keep working data on the GPU.
+
+```js
+import { upload, download, blas } from '@nperf/cuda'
+using a = upload(new Float32Array([1, 2, 3, 4]))
+using b = upload(new Float32Array([1, 0, 0, 1]))
+using c = blas.matmul(a, b, 2)
+console.log(download(c))
+```
+
 ## Adding a provider
 
 Declare its capabilities in [shared/backend.ts](shared/backend.ts), add its native configuration, headers and package manifest in `packages/`, and add detection in [shared/native.ts](shared/native.ts) and a linkage check in [test/provider.js](test/provider.js). Run `npm run sync` to regenerate entry points, backend types and dependencies, then `npm install --package-lock-only`. The selector compiles into each API. Use `npm run sync -- blas packages/openblas/build/blas/index.d.ts` to refresh a changed public surface.
@@ -139,6 +152,7 @@ Source workspaces stay private. Each provider wrapper lists the exact version of
 | OpenBLAS, FFTW, BLIS, Netlib | yes | yes | yes |
 | MKL, AOCL | | | yes |
 | ArmPL | | yes | |
+| CUDA | | | separate GPU verification |
 
 The archives contain compiled addons. Vendor runtimes are external. Accelerate uses the system framework. For other macOS providers install the matching dylibs first. The native package's `postinstall` links the installed library filenames into its own `build/lib`. Set `OPENBLAS_PREFIX`, `BLIS_PREFIX`, `FFTW_PREFIX` or `NETLIB_PREFIX` for custom installations. For example, after moving OpenBLAS, run `OPENBLAS_PREFIX=/new/prefix npm rebuild @nperf/openblas-darwin-arm64`. If scripts are disabled, set the runtime loader path before starting Node or run the installed platform package's `link.mjs` manually. No build-machine paths are required. On Linux install compatible shared libraries on the loader path. Netlib needs the reference BLAS and LAPACK alternatives. See the individual provider READMEs for ABI requirements.
 
@@ -149,6 +163,8 @@ npm run release:assemble -- builds/darwin-arm64 builds/linux-arm64 builds/linux-
 ```
 
 Assembly verifies version, checksums, target coverage, platform selectors and matching wrappers. Use a fresh output directory for each assembly. Only `release/cpu/` contains the complete CPU set. Publish platform archives first, then wrappers and APIs. Do not glob the host staging directory.
+
+CUDA requires a Linux x64 NVIDIA device with the CUDA 12 toolkit. The manual Verify CUDA release workflow runs on a trusted runner labeled `cuda` on main. To reproduce it with a fresh staging directory, run `NPERF_PROVIDERS=cuda npm test`, `NPERF_PROVIDERS=cuda node scripts/run.ts package`, `NPERF_PROVIDERS=cuda npm run test:packages` and `npm run release:assemble -- --cuda release`. The output in `release/cuda/` contains only the two CUDA packages. Neither workflow publishes anything.
 
 ### Additional targets
 

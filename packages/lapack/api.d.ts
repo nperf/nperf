@@ -33503,4 +33503,4 @@ export declare function cggbak(layout: 101 | 102, job: "N" | "S", side: "L" | "R
 export declare function cggbak(layout: 101 | 102, job: "N" | "S", side: "L" | "R", n: number, ilo: number, ihi: number, lscale: Float64Array, rscale: Float64Array, m: number, v: Float64Array, ldv: number): number;
 
 
-export declare const backend: "accelerate" | "openblas" | "mkl" | "netlib" | "aocl" | "armpl" | "openblas-wasm"
+export declare const backend: "accelerate" | "openblas" | "mkl" | "cuda" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

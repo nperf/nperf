@@ -107,6 +107,22 @@ try {
       },
       [...pkg.files, 'README.md'],
     )
+  } else if (name === '@nperf/cuda') {
+    const { platform, arch } = process
+    const binary = name + '-' + platform + '-' + arch
+    pack(
+      { name: binary, os: [platform], cpu: [arch], exports: './dist/index.js' },
+      ['dist/index.js', 'build/gpu/bindings.node', 'build/gpu/index.js'],
+    )
+    pack(
+      {
+        name,
+        exports: { '.': { types: './dist/index.d.ts', default: './index.js' } },
+        optionalDependencies,
+      },
+      ['README.md', 'dist/index.d.ts', 'build/gpu/index.d.ts'],
+      "export * from '" + binary + "'\n",
+    )
   } else {
     const { platform, arch } = process
     const platformPackage = name + '-' + platform + '-' + arch

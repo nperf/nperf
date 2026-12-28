@@ -36,6 +36,7 @@
     "@nperf/openblas": "^0.4.0",
     "@nperf/mkl": "^0.4.0",
     "@nperf/blis": "^0.4.0",
+    "@nperf/cuda": "^0.1.0",
     "@nperf/netlib": "^0.4.0",
     "@nperf/aocl": "^0.4.0",
     "@nperf/armpl": "^0.4.0",
@@ -52,6 +53,9 @@
       "optional": true
     },
     "@nperf/blis": {
+      "optional": true
+    },
+    "@nperf/cuda": {
       "optional": true
     },
     "@nperf/netlib": {

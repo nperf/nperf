@@ -70,6 +70,7 @@ export function testBlas(api, abi) {
     assert.throws(() => api.cblas_ddot(1, x, 1, x, 1), TypeError)
   })
 
+  if (abi === null) return
 
   for (const [p, r, T] of [
     ['c', 's', Float32Array],

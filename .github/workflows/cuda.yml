@@ -1,0 +1,29 @@
+name: Verify CUDA release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64, cuda]
+    timeout-minutes: 30
+    env:
+      NPERF_PROVIDERS: cuda
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: nvidia-smi
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/run.ts package
+      - run: npm run test:packages
+      - run: npm run release:assemble -- --cuda release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-cuda
+          path: release/cuda/
+          if-no-files-found: error

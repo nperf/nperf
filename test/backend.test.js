@@ -50,3 +50,17 @@ test('providers are only selectable for their supported APIs', () => {
     }
   }
 })
+
+test('CUDA is opt-in even when installed', () => {
+  delete process.env.NPERF_BACKEND
+  const resolve = (id) => {
+    if (id === '@nperf/cuda') return id
+    throw Object.assign(Error(id), { code: 'ERR_MODULE_NOT_FOUND' })
+  }
+  for (const kind of ['blas', 'lapack', 'fft']) {
+    assert.throws(() => backend(kind, resolve), /Install/)
+    process.env.NPERF_BACKEND = 'cuda'
+    assert.equal(backend(kind, resolve), 'cuda')
+    delete process.env.NPERF_BACKEND
+  }
+})

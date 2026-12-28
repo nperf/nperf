@@ -25,21 +25,28 @@ test('binding rules and public declarations cover every operation', () => {
 
 const id = '@nperf/' + api.backend
 const provider = await import(id)
-const abi = JSON.parse(
-  readFileSync(new URL(import.meta.resolve(id + '/lapack/abi'))),
-)
+const abi =
+  api.backend === 'cuda'
+    ? null
+    : JSON.parse(readFileSync(new URL(import.meta.resolve(id + '/lapack/abi'))))
 test('direct provider and selected functions are identical', () => {
   assert.equal(
     api.backend,
     process.env.NPERF_LAPACK ?? process.env.NPERF_BACKEND ?? api.backend,
   )
-  assert.deepEqual(
-    Object.keys(api)
-      .filter((n) => n.startsWith('LAPACKE_'))
-      .sort(),
-    Object.keys(provider.lapack).sort(),
-  )
+  if (abi)
+    assert.deepEqual(
+      Object.keys(api)
+        .filter((n) => n.startsWith('LAPACKE_'))
+        .sort(),
+      Object.keys(provider.lapack).sort(),
+    )
   for (const [name, fn] of Object.entries(provider.lapack))
-    assert.equal(api[name], fn, name)
+    if (name.startsWith('LAPACKE_')) assert.equal(api[name], fn, name)
 })
 testLapack(api, abi)
+
+if (!abi)
+  test('unsupported operations fail explicitly', () => {
+    assert.throws(() => api.LAPACKE_dgesdd(), /cuda does not implement/)
+  })
