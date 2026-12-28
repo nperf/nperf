@@ -86,12 +86,73 @@ export const {
   cblas_cswap,
   cblas_zswap,
   cblas_cgemm,
-  cblas_zgemm
+  cblas_zgemm,
+  cblas_scasum,
+  cblas_dzasum,
+  cblas_scnrm2,
+  cblas_dznrm2,
+  cblas_icamax,
+  cblas_izamax,
+  cblas_csscal,
+  cblas_zdscal,
+  cblas_cgemv,
+  cblas_zgemv,
+  cblas_cgbmv,
+  cblas_zgbmv,
+  cblas_cgeru,
+  cblas_zgeru,
+  cblas_cgerc,
+  cblas_zgerc,
+  cblas_chemv,
+  cblas_zhemv,
+  cblas_chbmv,
+  cblas_zhbmv,
+  cblas_chpmv,
+  cblas_zhpmv,
+  cblas_cher,
+  cblas_zher,
+  cblas_chpr,
+  cblas_zhpr,
+  cblas_cher2,
+  cblas_zher2,
+  cblas_chpr2,
+  cblas_zhpr2,
+  cblas_ctrmv,
+  cblas_ztrmv,
+  cblas_ctrsv,
+  cblas_ztrsv,
+  cblas_ctbmv,
+  cblas_ztbmv,
+  cblas_ctbsv,
+  cblas_ztbsv,
+  cblas_ctpmv,
+  cblas_ztpmv,
+  cblas_ctpsv,
+  cblas_ztpsv,
+  cblas_ctrmm,
+  cblas_ztrmm,
+  cblas_ctrsm,
+  cblas_ztrsm,
+  cblas_csymm,
+  cblas_zsymm,
+  cblas_chemm,
+  cblas_zhemm,
+  cblas_csyrk,
+  cblas_zsyrk,
+  cblas_cherk,
+  cblas_zherk,
+  cblas_csyr2k,
+  cblas_zsyr2k,
+  cblas_cher2k,
+  cblas_zher2k,
+  cblas_scabs1,
+  cblas_dcabs1
 } = provider.blas
 export const RowMajor = 101
 export const ColMajor = 102
 export const NoTrans = 111
 export const Trans = 112
+export const ConjTrans = 113
 export const Upper = 121
 export const Lower = 122
 export const NonUnit = 131
@@ -222,4 +283,94 @@ export function cswap(n, x, incx, y, incy) {
 }
 export function cgemm(layout, transA, transB, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc) {
   return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cgemm : cblas_zgemm)(layout, transA, transB, m, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
+}
+export function casum(n, x, incx) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_scasum : cblas_dzasum)(n, x, incx)
+}
+export function cnrm2(n, x, incx) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_scnrm2 : cblas_dznrm2)(n, x, incx)
+}
+export function icamax(n, x, incx) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_icamax : cblas_izamax)(n, x, incx)
+}
+export function crscal(n, alpha, x, incx) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_csscal : cblas_zdscal)(n, alpha, x, incx)
+}
+export function cgemv(layout, transA, m, n, alpha, a, lda, x, incx, beta, y, incy) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cgemv : cblas_zgemv)(layout, transA, m, n, alpha, a, lda, x, incx, beta, y, incy)
+}
+export function cgbmv(layout, transA, m, n, kl, ku, alpha, a, lda, x, incx, beta, y, incy) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cgbmv : cblas_zgbmv)(layout, transA, m, n, kl, ku, alpha, a, lda, x, incx, beta, y, incy)
+}
+export function cgeru(layout, m, n, alpha, x, incx, y, incy, a, lda) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cgeru : cblas_zgeru)(layout, m, n, alpha, x, incx, y, incy, a, lda)
+}
+export function cgerc(layout, m, n, alpha, x, incx, y, incy, a, lda) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cgerc : cblas_zgerc)(layout, m, n, alpha, x, incx, y, incy, a, lda)
+}
+export function chemv(layout, uplo, n, alpha, a, lda, x, incx, beta, y, incy) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_chemv : cblas_zhemv)(layout, uplo, n, alpha, a, lda, x, incx, beta, y, incy)
+}
+export function chbmv(layout, uplo, n, k, alpha, a, lda, x, incx, beta, y, incy) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_chbmv : cblas_zhbmv)(layout, uplo, n, k, alpha, a, lda, x, incx, beta, y, incy)
+}
+export function chpmv(layout, uplo, n, alpha, ap, x, incx, beta, y, incy) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_chpmv : cblas_zhpmv)(layout, uplo, n, alpha, ap, x, incx, beta, y, incy)
+}
+export function cher(layout, uplo, n, alpha, x, incx, a, lda) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_cher : cblas_zher)(layout, uplo, n, alpha, x, incx, a, lda)
+}
+export function chpr(layout, uplo, n, alpha, x, incx, ap) {
+  return (x.BYTES_PER_ELEMENT === 4 ? cblas_chpr : cblas_zhpr)(layout, uplo, n, alpha, x, incx, ap)
+}
+export function cher2(layout, uplo, n, alpha, x, incx, y, incy, a, lda) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cher2 : cblas_zher2)(layout, uplo, n, alpha, x, incx, y, incy, a, lda)
+}
+export function chpr2(layout, uplo, n, alpha, x, incx, y, incy, ap) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_chpr2 : cblas_zhpr2)(layout, uplo, n, alpha, x, incx, y, incy, ap)
+}
+export function ctrmv(layout, uplo, transA, diag, n, a, lda, x, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? cblas_ctrmv : cblas_ztrmv)(layout, uplo, transA, diag, n, a, lda, x, incx)
+}
+export function ctrsv(layout, uplo, transA, diag, n, a, lda, x, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? cblas_ctrsv : cblas_ztrsv)(layout, uplo, transA, diag, n, a, lda, x, incx)
+}
+export function ctbmv(layout, uplo, transA, diag, n, k, a, lda, x, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? cblas_ctbmv : cblas_ztbmv)(layout, uplo, transA, diag, n, k, a, lda, x, incx)
+}
+export function ctbsv(layout, uplo, transA, diag, n, k, a, lda, x, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? cblas_ctbsv : cblas_ztbsv)(layout, uplo, transA, diag, n, k, a, lda, x, incx)
+}
+export function ctpmv(layout, uplo, transA, diag, n, ap, x, incx) {
+  return (ap.BYTES_PER_ELEMENT === 4 ? cblas_ctpmv : cblas_ztpmv)(layout, uplo, transA, diag, n, ap, x, incx)
+}
+export function ctpsv(layout, uplo, transA, diag, n, ap, x, incx) {
+  return (ap.BYTES_PER_ELEMENT === 4 ? cblas_ctpsv : cblas_ztpsv)(layout, uplo, transA, diag, n, ap, x, incx)
+}
+export function ctrmm(layout, side, uplo, transA, diag, m, n, alpha, a, lda, b, ldb) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_ctrmm : cblas_ztrmm)(layout, side, uplo, transA, diag, m, n, alpha, a, lda, b, ldb)
+}
+export function ctrsm(layout, side, uplo, transA, diag, m, n, alpha, a, lda, b, ldb) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_ctrsm : cblas_ztrsm)(layout, side, uplo, transA, diag, m, n, alpha, a, lda, b, ldb)
+}
+export function csymm(layout, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_csymm : cblas_zsymm)(layout, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc)
+}
+export function chemm(layout, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_chemm : cblas_zhemm)(layout, side, uplo, m, n, alpha, a, lda, b, ldb, beta, c, ldc)
+}
+export function csyrk(layout, uplo, transA, n, k, alpha, a, lda, beta, c, ldc) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_csyrk : cblas_zsyrk)(layout, uplo, transA, n, k, alpha, a, lda, beta, c, ldc)
+}
+export function cherk(layout, uplo, transA, n, k, alpha, a, lda, beta, c, ldc) {
+  return (a.BYTES_PER_ELEMENT === 4 ? cblas_cherk : cblas_zherk)(layout, uplo, transA, n, k, alpha, a, lda, beta, c, ldc)
+}
+export function csyr2k(layout, uplo, transA, n, k, alpha, a, lda, b, ldb, beta, c, ldc) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_csyr2k : cblas_zsyr2k)(layout, uplo, transA, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
+}
+export function cher2k(layout, uplo, transA, n, k, alpha, a, lda, b, ldb, beta, c, ldc) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? cblas_cher2k : cblas_zher2k)(layout, uplo, transA, n, k, alpha, a, lda, b, ldb, beta, c, ldc)
+}
+export function cabs1(z) {
+  return (z.BYTES_PER_ELEMENT === 4 ? cblas_scabs1 : cblas_dcabs1)(z)
 }

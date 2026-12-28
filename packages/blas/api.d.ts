@@ -1072,8 +1072,8 @@ export declare function cblas_zswap(n: number, x: Float64Array, incx: number, y:
 /**
  * Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.
  * @param layout - RowMajor (101) or ColMajor (102).
- * @param transA - Use 111 for A or 112 for Aᵀ.
- * @param transB - Use 111 for B or 112 for Bᵀ.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param transB - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
  * @param m - Rows of op(A) and C.
  * @param n - Columns of op(B) and C.
  * @param k - Columns of op(A) and rows of op(B).
@@ -1087,12 +1087,12 @@ export declare function cblas_zswap(n: number, x: Float64Array, incx: number, y:
  * @param ldc - Stride of C. Minimum n (row) or m (column). Count complex pairs as one element.
  * @see [Netlib reference](https://netlib.org/lapack/explore-html/dd/d09/group__gemm_gaf19371a55b05930b3e88fe52833cb4b3.html)
  */
-export declare function cblas_cgemm(layout: 101 | 102, transA: 111 | 112, transB: 111 | 112, m: number, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+export declare function cblas_cgemm(layout: 101 | 102, transA: 111 | 112 | 113, transB: 111 | 112 | 113, m: number, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
 /**
  * Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.
  * @param layout - RowMajor (101) or ColMajor (102).
- * @param transA - Use 111 for A or 112 for Aᵀ.
- * @param transB - Use 111 for B or 112 for Bᵀ.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param transB - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
  * @param m - Rows of op(A) and C.
  * @param n - Columns of op(B) and C.
  * @param k - Columns of op(A) and rows of op(B).
@@ -1106,12 +1106,879 @@ export declare function cblas_cgemm(layout: 101 | 102, transA: 111 | 112, transB
  * @param ldc - Stride of C. Minimum n (row) or m (column). Count complex pairs as one element.
  * @see [Netlib reference](https://netlib.org/lapack/explore-html/dd/d09/group__gemm_ga6c04c90bf399ae5d66a5f7a237bb43e4.html)
  */
-export declare function cblas_zgemm(layout: 101 | 102, transA: 111 | 112, transB: 111 | 112, m: number, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+export declare function cblas_zgemm(layout: 101 | 102, transA: 111 | 112 | 113, transB: 111 | 112 | 113, m: number, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Sum the absolute values of the selected elements of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The sum of magnitudes.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scasum.f)
+ */
+export declare function cblas_scasum(n: number, x: Float32Array, incx: number): number;
+/**
+ * Sum the absolute values of the selected elements of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The sum of magnitudes.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dzasum.f)
+ */
+export declare function cblas_dzasum(n: number, x: Float64Array, incx: number): number;
+/**
+ * Compute the Euclidean length of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The Euclidean norm.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scnrm2.f)
+ */
+export declare function cblas_scnrm2(n: number, x: Float32Array, incx: number): number;
+/**
+ * Compute the Euclidean length of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The Euclidean norm.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dznrm2.f)
+ */
+export declare function cblas_dznrm2(n: number, x: Float64Array, incx: number): number;
+/**
+ * Find the first element of x with the largest absolute value. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns Zero-based logical index, before multiplying by incx.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/icamax.f)
+ */
+export declare function cblas_icamax(n: number, x: Float32Array, incx: number): number;
+/**
+ * Find the first element of x with the largest absolute value. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns Zero-based logical index, before multiplying by incx.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/izamax.f)
+ */
+export declare function cblas_izamax(n: number, x: Float64Array, incx: number): number;
+/**
+ * Scale x in place by α. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csscal.f)
+ */
+export declare function cblas_csscal(n: number, alpha: number, x: Float32Array, incx: number): void;
+/**
+ * Scale x in place by α. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zdscal.f)
+ */
+export declare function cblas_zdscal(n: number, alpha: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply a dense matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgemv.f)
+ */
+export declare function cblas_cgemv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a dense matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgemv.f)
+ */
+export declare function cblas_zgemv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a band matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgbmv.f)
+ */
+export declare function cblas_cgbmv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, kl: number, ku: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a band matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgbmv.f)
+ */
+export declare function cblas_zgbmv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, kl: number, ku: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Update A with an unconjugated outer product. A ← A + αxyᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgeru.f)
+ */
+export declare function cblas_cgeru(layout: 101 | 102, m: number, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Update A with an unconjugated outer product. A ← A + αxyᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgeru.f)
+ */
+export declare function cblas_zgeru(layout: 101 | 102, m: number, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Update A with a conjugated outer product. A ← A + αxyᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgerc.f)
+ */
+export declare function cblas_cgerc(layout: 101 | 102, m: number, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Update A with a conjugated outer product. A ← A + αxyᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgerc.f)
+ */
+export declare function cblas_zgerc(layout: 101 | 102, m: number, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Multiply a Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chemv.f)
+ */
+export declare function cblas_chemv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhemv.f)
+ */
+export declare function cblas_zhemv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a Hermitian band matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chbmv.f)
+ */
+export declare function cblas_chbmv(layout: 101 | 102, uplo: 121 | 122, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a Hermitian band matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhbmv.f)
+ */
+export declare function cblas_zhbmv(layout: 101 | 102, uplo: 121 | 122, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a packed Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpmv.f)
+ */
+export declare function cblas_chpmv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, ap: Float32Array, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a packed Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpmv.f)
+ */
+export declare function cblas_zhpmv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, ap: Float64Array, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Update a Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher.f)
+ */
+export declare function cblas_cher(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float32Array, incx: number, a: Float32Array, lda: number): void;
+/**
+ * Update a Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher.f)
+ */
+export declare function cblas_zher(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float64Array, incx: number, a: Float64Array, lda: number): void;
+/**
+ * Update a packed Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpr.f)
+ */
+export declare function cblas_chpr(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float32Array, incx: number, ap: Float32Array): void;
+/**
+ * Update a packed Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpr.f)
+ */
+export declare function cblas_zhpr(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float64Array, incx: number, ap: Float64Array): void;
+/**
+ * Hermitian rank-two update. A ← A + αxyᴴ + conj(α)yxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher2.f)
+ */
+export declare function cblas_cher2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Hermitian rank-two update. A ← A + αxyᴴ + conj(α)yxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher2.f)
+ */
+export declare function cblas_zher2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Apply a Hermitian rank-two update in packed storage. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpr2.f)
+ */
+export declare function cblas_chpr2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, ap: Float32Array): void;
+/**
+ * Apply a Hermitian rank-two update in packed storage. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpr2.f)
+ */
+export declare function cblas_zhpr2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, ap: Float64Array): void;
+/**
+ * Multiply x by a triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrmv.f)
+ */
+export declare function cblas_ctrmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrmv.f)
+ */
+export declare function cblas_ztrmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Solve a triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrsv.f)
+ */
+export declare function cblas_ctrsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Solve a triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrsv.f)
+ */
+export declare function cblas_ztrsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply x by a triangular band matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctbmv.f)
+ */
+export declare function cblas_ctbmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a triangular band matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztbmv.f)
+ */
+export declare function cblas_ztbmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Solve a triangular band system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctbsv.f)
+ */
+export declare function cblas_ctbsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Solve a triangular band system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztbsv.f)
+ */
+export declare function cblas_ztbsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply x by a packed triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctpmv.f)
+ */
+export declare function cblas_ctpmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float32Array, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a packed triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztpmv.f)
+ */
+export declare function cblas_ztpmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float64Array, x: Float64Array, incx: number): void;
+/**
+ * Solve a packed triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctpsv.f)
+ */
+export declare function cblas_ctpsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float32Array, x: Float32Array, incx: number): void;
+/**
+ * Solve a packed triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztpsv.f)
+ */
+export declare function cblas_ztpsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float64Array, x: Float64Array, incx: number): void;
+/**
+ * Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A). Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrmm.f)
+ */
+export declare function cblas_ctrmm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number): void;
+/**
+ * Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A). Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrmm.f)
+ */
+export declare function cblas_ztrmm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number): void;
+/**
+ * Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrsm.f)
+ */
+export declare function cblas_ctrsm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number): void;
+/**
+ * Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrsm.f)
+ */
+export declare function cblas_ztrsm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number): void;
+/**
+ * Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csymm.f)
+ */
+export declare function cblas_csymm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsymm.f)
+ */
+export declare function cblas_zsymm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Multiply by a Hermitian matrix from the left or right. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chemm.f)
+ */
+export declare function cblas_chemm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Multiply by a Hermitian matrix from the left or right. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhemm.f)
+ */
+export declare function cblas_zhemm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α op(A) op(A)ᵀ + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csyrk.f)
+ */
+export declare function cblas_csyrk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α op(A) op(A)ᵀ + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsyrk.f)
+ */
+export declare function cblas_zsyrk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Hermitian rank-k update using A or its conjugate transpose. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Real scalar multiplier.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cherk.f)
+ */
+export declare function cblas_cherk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: number, a: Float32Array, lda: number, beta: number, c: Float32Array, ldc: number): void;
+/**
+ * Hermitian rank-k update using A or its conjugate transpose. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Real scalar multiplier.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zherk.f)
+ */
+export declare function cblas_zherk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: number, a: Float64Array, lda: number, beta: number, c: Float64Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csyr2k.f)
+ */
+export declare function cblas_csyr2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsyr2k.f)
+ */
+export declare function cblas_zsyr2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Hermitian rank-2k update using A and B. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher2k.f)
+ */
+export declare function cblas_cher2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: number, c: Float32Array, ldc: number): void;
+/**
+ * Hermitian rank-2k update using A and B. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher2k.f)
+ */
+export declare function cblas_zher2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: number, c: Float64Array, ldc: number): void;
+/**
+ * Sum the absolute values of the real and imaginary parts. Store complex values as interleaved real and imaginary pairs.
+ * @param z - One complex number as a real and imaginary pair.
+ * @returns The sum of the two absolute values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scabs1.f)
+ */
+export declare function cblas_scabs1(z: Float32Array): number;
+/**
+ * Sum the absolute values of the real and imaginary parts. Store complex values as interleaved real and imaginary pairs.
+ * @param z - One complex number as a real and imaginary pair.
+ * @returns The sum of the two absolute values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dcabs1.f)
+ */
+export declare function cblas_dcabs1(z: Float64Array): number;
 // Precision-independent API
 export declare const RowMajor: 101
 export declare const ColMajor: 102
 export declare const NoTrans: 111
 export declare const Trans: 112
+export declare const ConjTrans: 113
 export declare const Upper: 121
 export declare const Lower: 122
 export declare const NonUnit: 131
@@ -2192,8 +3059,8 @@ export declare function cswap(n: number, x: Float64Array, incx: number, y: Float
 /**
  * Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.
  * @param layout - RowMajor (101) or ColMajor (102).
- * @param transA - Use 111 for A or 112 for Aᵀ.
- * @param transB - Use 111 for B or 112 for Bᵀ.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param transB - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
  * @param m - Rows of op(A) and C.
  * @param n - Columns of op(B) and C.
  * @param k - Columns of op(A) and rows of op(B).
@@ -2207,12 +3074,12 @@ export declare function cswap(n: number, x: Float64Array, incx: number, y: Float
  * @param ldc - Stride of C. Minimum n (row) or m (column). Count complex pairs as one element.
  * @see [Netlib reference](https://netlib.org/lapack/explore-html/dd/d09/group__gemm_gaf19371a55b05930b3e88fe52833cb4b3.html)
  */
-export declare function cgemm(layout: 101 | 102, transA: 111 | 112, transB: 111 | 112, m: number, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+export declare function cgemm(layout: 101 | 102, transA: 111 | 112 | 113, transB: 111 | 112 | 113, m: number, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
 /**
  * Multiply two dense matrices and update C. C ← α op(A) op(B) + βC. Store complex values as interleaved real and imaginary pairs.
  * @param layout - RowMajor (101) or ColMajor (102).
- * @param transA - Use 111 for A or 112 for Aᵀ.
- * @param transB - Use 111 for B or 112 for Bᵀ.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param transB - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
  * @param m - Rows of op(A) and C.
  * @param n - Columns of op(B) and C.
  * @param k - Columns of op(A) and rows of op(B).
@@ -2226,7 +3093,873 @@ export declare function cgemm(layout: 101 | 102, transA: 111 | 112, transB: 111 
  * @param ldc - Stride of C. Minimum n (row) or m (column). Count complex pairs as one element.
  * @see [Netlib reference](https://netlib.org/lapack/explore-html/dd/d09/group__gemm_ga6c04c90bf399ae5d66a5f7a237bb43e4.html)
  */
-export declare function cgemm(layout: 101 | 102, transA: 111 | 112, transB: 111 | 112, m: number, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+export declare function cgemm(layout: 101 | 102, transA: 111 | 112 | 113, transB: 111 | 112 | 113, m: number, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Sum the absolute values of the selected elements of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The sum of magnitudes.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scasum.f)
+ */
+export declare function casum(n: number, x: Float32Array, incx: number): number;
+/**
+ * Sum the absolute values of the selected elements of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The sum of magnitudes.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dzasum.f)
+ */
+export declare function casum(n: number, x: Float64Array, incx: number): number;
+/**
+ * Compute the Euclidean length of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The Euclidean norm.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scnrm2.f)
+ */
+export declare function cnrm2(n: number, x: Float32Array, incx: number): number;
+/**
+ * Compute the Euclidean length of x. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns The Euclidean norm.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dznrm2.f)
+ */
+export declare function cnrm2(n: number, x: Float64Array, incx: number): number;
+/**
+ * Find the first element of x with the largest absolute value. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns Zero-based logical index, before multiplying by incx.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/icamax.f)
+ */
+export declare function icamax(n: number, x: Float32Array, incx: number): number;
+/**
+ * Find the first element of x with the largest absolute value. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @returns Zero-based logical index, before multiplying by incx.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/izamax.f)
+ */
+export declare function icamax(n: number, x: Float64Array, incx: number): number;
+/**
+ * Scale x in place by α. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csscal.f)
+ */
+export declare function crscal(n: number, alpha: number, x: Float32Array, incx: number): void;
+/**
+ * Scale x in place by α. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Number of vector elements.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zdscal.f)
+ */
+export declare function crscal(n: number, alpha: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply a dense matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgemv.f)
+ */
+export declare function cgemv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a dense matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgemv.f)
+ */
+export declare function cgemv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a band matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgbmv.f)
+ */
+export declare function cgbmv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, kl: number, ku: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a band matrix by a vector. y ← α op(A)x + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Input of length n, or m when transposed.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Output of length m, or n when transposed.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgbmv.f)
+ */
+export declare function cgbmv(layout: 101 | 102, transA: 111 | 112 | 113, m: number, n: number, kl: number, ku: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Update A with an unconjugated outer product. A ← A + αxyᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgeru.f)
+ */
+export declare function cgeru(layout: 101 | 102, m: number, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Update A with an unconjugated outer product. A ← A + αxyᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgeru.f)
+ */
+export declare function cgeru(layout: 101 | 102, m: number, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Update A with a conjugated outer product. A ← A + αxyᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cgerc.f)
+ */
+export declare function cgerc(layout: 101 | 102, m: number, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Update A with a conjugated outer product. A ← A + αxyᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zgerc.f)
+ */
+export declare function cgerc(layout: 101 | 102, m: number, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Multiply a Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chemv.f)
+ */
+export declare function chemv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhemv.f)
+ */
+export declare function chemv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a Hermitian band matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chbmv.f)
+ */
+export declare function chbmv(layout: 101 | 102, uplo: 121 | 122, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a Hermitian band matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhbmv.f)
+ */
+export declare function chbmv(layout: 101 | 102, uplo: 121 | 122, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Multiply a packed Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpmv.f)
+ */
+export declare function chpmv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, ap: Float32Array, x: Float32Array, incx: number, beta: Float32Array, y: Float32Array, incy: number): void;
+/**
+ * Multiply a packed Hermitian matrix by a vector. y ← αAx + βy. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpmv.f)
+ */
+export declare function chpmv(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, ap: Float64Array, x: Float64Array, incx: number, beta: Float64Array, y: Float64Array, incy: number): void;
+/**
+ * Update a Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher.f)
+ */
+export declare function cher(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float32Array, incx: number, a: Float32Array, lda: number): void;
+/**
+ * Update a Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher.f)
+ */
+export declare function cher(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float64Array, incx: number, a: Float64Array, lda: number): void;
+/**
+ * Update a packed Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpr.f)
+ */
+export declare function chpr(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float32Array, incx: number, ap: Float32Array): void;
+/**
+ * Update a packed Hermitian matrix. A ← A + αxxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Real scalar multiplier.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpr.f)
+ */
+export declare function chpr(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: number, x: Float64Array, incx: number, ap: Float64Array): void;
+/**
+ * Hermitian rank-two update. A ← A + αxyᴴ + conj(α)yxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher2.f)
+ */
+export declare function cher2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, a: Float32Array, lda: number): void;
+/**
+ * Hermitian rank-two update. A ← A + αxyᴴ + conj(α)yxᴴ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher2.f)
+ */
+export declare function cher2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, a: Float64Array, lda: number): void;
+/**
+ * Apply a Hermitian rank-two update in packed storage. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chpr2.f)
+ */
+export declare function chpr2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float32Array, x: Float32Array, incx: number, y: Float32Array, incy: number, ap: Float32Array): void;
+/**
+ * Apply a Hermitian rank-two update in packed storage. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param y - Vector y.
+ * @param incy - Positive stride between elements of y.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhpr2.f)
+ */
+export declare function chpr2(layout: 101 | 102, uplo: 121 | 122, n: number, alpha: Float64Array, x: Float64Array, incx: number, y: Float64Array, incy: number, ap: Float64Array): void;
+/**
+ * Multiply x by a triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrmv.f)
+ */
+export declare function ctrmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrmv.f)
+ */
+export declare function ctrmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Solve a triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrsv.f)
+ */
+export declare function ctrsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Solve a triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrsv.f)
+ */
+export declare function ctrsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply x by a triangular band matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctbmv.f)
+ */
+export declare function ctbmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a triangular band matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztbmv.f)
+ */
+export declare function ctbmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Solve a triangular band system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctbsv.f)
+ */
+export declare function ctbsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float32Array, lda: number, x: Float32Array, incx: number): void;
+/**
+ * Solve a triangular band system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param a - Band storage with one compact block per storage row or column.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztbsv.f)
+ */
+export declare function ctbsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, k: number, a: Float64Array, lda: number, x: Float64Array, incx: number): void;
+/**
+ * Multiply x by a packed triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctpmv.f)
+ */
+export declare function ctpmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float32Array, x: Float32Array, incx: number): void;
+/**
+ * Multiply x by a packed triangular matrix in place. x ← op(A)x. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztpmv.f)
+ */
+export declare function ctpmv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float64Array, x: Float64Array, incx: number): void;
+/**
+ * Solve a packed triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctpsv.f)
+ */
+export declare function ctpsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float32Array, x: Float32Array, incx: number): void;
+/**
+ * Solve a packed triangular system op(A)z = x. Overwrites x with z. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param n - Order of the square matrix.
+ * @param ap - Selected triangle packed in the selected storage order in n(n + 1)/2 elements.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztpsv.f)
+ */
+export declare function ctpsv(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, n: number, ap: Float64Array, x: Float64Array, incx: number): void;
+/**
+ * Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A). Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrmm.f)
+ */
+export declare function ctrmm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number): void;
+/**
+ * Multiply B in place by a triangular matrix. B ← α op(A)B or αB op(A). Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrmm.f)
+ */
+export declare function ctrmm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number): void;
+/**
+ * Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ctrsm.f)
+ */
+export declare function ctrsm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number): void;
+/**
+ * Solve op(A)X = αB or X op(A) = αB for triangular A. Overwrites B with X. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose. 112 for transpose.
+ * @param diag - Read the diagonal (131) or assume unit diagonal (132).
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/ztrsm.f)
+ */
+export declare function ctrsm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, transA: 111 | 112 | 113, diag: 131 | 132, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number): void;
+/**
+ * Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csymm.f)
+ */
+export declare function csymm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Multiply by a symmetric matrix. C ← αAB + βC or αBA + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of B.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Square matrix of order m for left multiplication or n for right multiplication.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsymm.f)
+ */
+export declare function csymm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Multiply by a Hermitian matrix from the left or right. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/chemm.f)
+ */
+export declare function chemm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Multiply by a Hermitian matrix from the left or right. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - Place A on the left (141) or right (142).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zhemm.f)
+ */
+export declare function chemm(layout: 101 | 102, side: 141 | 142, uplo: 121 | 122, m: number, n: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α op(A) op(A)ᵀ + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csyrk.f)
+ */
+export declare function csyrk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α op(A) op(A)ᵀ + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsyrk.f)
+ */
+export declare function csyrk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Hermitian rank-k update using A or its conjugate transpose. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Real scalar multiplier.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cherk.f)
+ */
+export declare function cherk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: number, a: Float32Array, lda: number, beta: number, c: Float32Array, ldc: number): void;
+/**
+ * Hermitian rank-k update using A or its conjugate transpose. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Real scalar multiplier.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zherk.f)
+ */
+export declare function cherk(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: number, a: Float64Array, lda: number, beta: number, c: Float64Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/csyr2k.f)
+ */
+export declare function csyr2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: Float32Array, c: Float32Array, ldc: number): void;
+/**
+ * Update one triangle of C. C ← α(op(A) op(B)ᵀ + op(B) op(A)ᵀ) + βC. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - Use 111 for untransposed operands or 112 to transpose them.
+ * @param n - Order of C and rows of op(A).
+ * @param k - Columns of op(A).
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zsyr2k.f)
+ */
+export declare function csyr2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 112, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: Float64Array, c: Float64Array, ldc: number): void;
+/**
+ * Hermitian rank-2k update using A and B. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/cher2k.f)
+ */
+export declare function cher2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: Float32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, beta: number, c: Float32Array, ldc: number): void;
+/**
+ * Hermitian rank-2k update using A and B. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use the upper (121) or lower (122) triangle.
+ * @param transA - 111 for no transpose, 113 for conjugate transpose.
+ * @param n - Order of the square matrix.
+ * @param k - Number of off-diagonals in the stored triangle.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param beta - Real scalar multiplier.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/zher2k.f)
+ */
+export declare function cher2k(layout: 101 | 102, uplo: 121 | 122, transA: 111 | 113, n: number, k: number, alpha: Float64Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, beta: number, c: Float64Array, ldc: number): void;
+/**
+ * Sum the absolute values of the real and imaginary parts. Store complex values as interleaved real and imaginary pairs.
+ * @param z - One complex number as a real and imaginary pair.
+ * @returns The sum of the two absolute values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/scabs1.f)
+ */
+export declare function cabs1(z: Float32Array): number;
+/**
+ * Sum the absolute values of the real and imaginary parts. Store complex values as interleaved real and imaginary pairs.
+ * @param z - One complex number as a real and imaginary pair.
+ * @returns The sum of the two absolute values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/BLAS/SRC/dcabs1.f)
+ */
+export declare function cabs1(z: Float64Array): number;
 
 
 export declare const backend: "accelerate" | "openblas" | "mkl" | "blis" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

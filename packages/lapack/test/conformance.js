@@ -153,11 +153,306 @@ export function testLapack(api, abi) {
       assert.throws(() => lapack('getri')(101, 2, a, 2, p))
     })
   }
+  for (const [prefix, T] of [
+    ['c', Float32Array],
+    ['z', Float64Array],
+  ]) {
+    const call = (op, ...args) => api['LAPACKE_' + prefix + op](...args)
+    const close = (values, expected) =>
+      expected.forEach((value, i) =>
+        assert.ok(
+          Math.abs(value - values[i]) < 2e-5,
+          prefix + ' index ' + i + ' expected ' + value + ' got ' + values[i],
+        ),
+      )
+    for (const layout of [101, 102]) {
+      test(
+        prefix +
+          ' complex LU, eigenvalues, SVD and least squares in layout ' +
+          layout,
+        () => {
+          const a = T.of(1, 1, 0, 0, 0, 0, 2, -1)
+          const piv = new Int32Array(2)
+          assert.equal(call('getrf', layout, 2, 2, a, 2, piv), 0)
+          const b = T.of(0, 2, 5, 0)
+          assert.equal(
+            call(
+              'getrs',
+              layout,
+              'N',
+              2,
+              1,
+              a,
+              2,
+              piv,
+              b,
+              layout === 101 ? 1 : 2,
+            ),
+            0,
+          )
+          close(b, [1, 1, 2, 1])
+          assert.throws(
+            () => call('getrs', layout, 'N', 2, 1, a, 2, piv, new T(3), 2),
+            TypeError,
+          )
+          assert.throws(
+            () =>
+              call('getrs', layout, 'N', 2, 1, a, 2, Int32Array.of(0, 2), b, 2),
+            TypeError,
+          )
+          const h =
+            layout === 101
+              ? T.of(2, 0, 0, 1, 0, -1, 2, 0)
+              : T.of(2, 0, 0, -1, 0, 1, 2, 0)
+          const w = new T(2)
+          assert.equal(call('heevd', layout, 'N', 'U', 2, h, 2, w), 0)
+          close(w, [1, 3])
+          const tall =
+            layout === 101
+              ? T.of(3, 4, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0)
+              : T.of(3, 4, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0)
+          const lda = layout === 101 ? 2 : 3
+          for (const job of ['S', 'N', 'A']) {
+            const u = new T(job === 'N' ? 2 : job === 'A' ? 18 : 12)
+            const vt = new T(job === 'N' ? 2 : 8)
+            assert.equal(
+              call(
+                'gesdd',
+                layout,
+                job,
+                3,
+                2,
+                tall.slice(),
+                lda,
+                w,
+                u,
+                job === 'N' ? 1 : job === 'A' ? 3 : lda,
+                vt,
+                2,
+              ),
+              0,
+            )
+            close(w, [5, 2])
+          }
+          const rhs = T.of(3, 4, 0, 4, 0, 0)
+          const rank = new Int32Array(1)
+          assert.equal(
+            call(
+              'gelsd',
+              layout,
+              3,
+              2,
+              1,
+              tall,
+              lda,
+              rhs,
+              layout === 101 ? 1 : 3,
+              w,
+              -1,
+              rank,
+            ),
+            0,
+          )
+          close(rhs, [1, 0, 2, 0])
+          assert.equal(rank[0], 2)
+          assert.throws(
+            () =>
+              call(
+                'gels',
+                layout,
+                'N',
+                2,
+                3,
+                1,
+                tall,
+                3,
+                new T(4),
+                layout === 101 ? 1 : 3,
+              ),
+            TypeError,
+          )
+        },
+      )
+    }
+  }
+  test('selected eigenpairs, packed storage and banded solves', () => {
+    const w = new Float64Array(2),
+      count = new Int32Array(1)
+    assert.equal(
+      api.LAPACKE_dsyevr(
+        101,
+        'V',
+        'I',
+        'L',
+        2,
+        Float64Array.of(3, 0, 0, 5),
+        2,
+        0,
+        0,
+        2,
+        2,
+        0,
+        count,
+        w,
+        new Float64Array(4),
+        2,
+        new Int32Array(4),
+      ),
+      0,
+    )
+    assert.equal(count[0], 1)
+    assert.equal(w[0], 5)
+    const ap = new Float64Array(6)
+    assert.equal(
+      api.LAPACKE_dtrttp(
+        101,
+        'U',
+        3,
+        Float64Array.of(1, 2, 3, 0, 4, 5, 0, 0, 6),
+        3,
+        ap,
+      ),
+      0,
+    )
+    assert.deepEqual([...ap], [1, 2, 3, 4, 5, 6])
+    const b = Float64Array.of(5, 5)
+    assert.equal(
+      api.LAPACKE_dgbsv(
+        101,
+        2,
+        1,
+        1,
+        1,
+        Float64Array.of(0, 0, 0, 1, 2, 3, 1, 0),
+        2,
+        new Int32Array(2),
+        b,
+        1,
+      ),
+      0,
+    )
+    assert.deepEqual([...b], [2, 1])
+  })
+  test('signed pivot pairs solve indefinite systems and invalid indices fail before mutation', () => {
+    for (const layout of [101, 102])
+      for (const uplo of ['U', 'L']) {
+        const a = Float64Array.of(0, 2, 2, 0),
+          ipiv = new Int32Array(2),
+          b = Float64Array.of(4, 6)
+        assert.equal(api.LAPACKE_dsytrf(layout, uplo, 2, a, 2, ipiv), 0)
+        assert.ok(ipiv[0] < 0 && ipiv[0] === ipiv[1])
+        const solve = (p) =>
+          api.LAPACKE_dsytrs(
+            layout,
+            uplo,
+            2,
+            1,
+            a,
+            2,
+            p,
+            b,
+            layout === 101 ? 1 : 2,
+          )
+        for (const bad of [
+          [0, 2],
+          [-1, 2],
+          [-1, -2],
+          [-3, -3],
+          [1, 3],
+          [-2147483648, 1],
+        ])
+          assert.throws(() => solve(Int32Array.from(bad)), TypeError)
+        assert.equal(solve(ipiv), 0)
+        assert.deepEqual([...b], [3, 2])
+      }
+    const a = Float64Array.of(1, 2, 3, 4)
+    assert.throws(
+      () => api.LAPACKE_dlapmt(101, 1, 2, 2, a, 2, Int32Array.of(2, 2)),
+      TypeError,
+    )
+    assert.equal(api.LAPACKE_dlapmt(101, 1, 2, 2, a, 2, Int32Array.of(2, 1)), 0)
+    assert.deepEqual([...a], [2, 1, 4, 3])
+    assert.throws(
+      () => api.LAPACKE_dlarnv(1, new Int32Array(4), 4, a),
+      TypeError,
+    )
+  })
+  test('rectangular full packed conversion preserves both triangles for odd and even orders', () => {
+    for (const n of [3, 4])
+      for (const layout of [101, 102])
+        for (const trans of ['N', 'T'])
+          for (const uplo of ['U', 'L']) {
+            const a = Float64Array.from({ length: n * n }, (_, i) => i + 1),
+              arf = new Float64Array((n * (n + 1)) / 2),
+              out = new Float64Array(n * n)
+            assert.equal(
+              api.LAPACKE_dtrttf(layout, trans, uplo, n, a, n, arf),
+              0,
+            )
+            assert.equal(
+              api.LAPACKE_dtfttr(layout, trans, uplo, n, arf, out, n),
+              0,
+            )
+            for (let i = 0; i < n; i++)
+              for (let j = 0; j < n; j++) {
+                if (uplo === 'U' ? i > j : i < j) continue
+                const k = layout === 101 ? i * n + j : j * n + i
+                assert.equal(out[k], a[k])
+              }
+          }
+  })
+  test('expert driver returns solution, equilibration flag and condition estimate', () => {
+    for (const layout of [101, 102]) {
+      const x = new Float64Array(2),
+        flag = new Uint8Array(1),
+        rcond = new Float64Array(1),
+        ld = layout === 101 ? 1 : 2
+      assert.equal(
+        api.LAPACKE_dposvx(
+          layout,
+          'N',
+          'U',
+          2,
+          1,
+          Float64Array.of(4, 0, 0, 2),
+          2,
+          new Float64Array(4),
+          2,
+          flag,
+          new Float64Array(2),
+          Float64Array.of(4, 6),
+          ld,
+          x,
+          ld,
+          rcond,
+          new Float64Array(1),
+          new Float64Array(1),
+        ),
+        0,
+      )
+      close(x, [1, 3])
+      assert.equal(flag[0], 78)
+      assert.ok(Math.abs(rcond[0] - 0.5) < 1e-10)
+    }
+  })
   test('every generated preset accepts a minimal problem and checks each buffer', async () => {
-    assert.equal(abi.length, 22)
+    assert.ok(abi.length > 0)
     for (const fn of abi) {
+      const bandDriver = /^[sh]bgvd$/.test(fn.family)
       const args = fn.args.map((arg) => {
-        if (arg.array) return new globalThis[arg.ts](5).fill(1)
+        if (arg.array) {
+          const view = new globalThis[arg.ts](16)
+          view[0] = fn.family === 'tgsyl' && arg.id === 'a' ? 2 : 1
+          if (arg.id === 'iseed') view[3] = 1
+          if (bandDriver && arg.id === 'bb')
+            view[arg.extent.components ?? 1] = 1
+          return view
+        }
+        if (arg.id === 'mb1' || (fn.family === 'bdsvdx' && arg.id === 'ldz'))
+          return 2
+        if (arg.id === 'tsize') return 6
+        if (bandDriver && (arg.id === 'n' || arg.id.startsWith('ld'))) return 2
+        if (['kd', 'kl', 'ku', 'ka', 'kb'].includes(arg.id)) return 0
         if (arg.role === 'c') return JSON.parse(arg.ts.split(' | ')[0])
         if (arg.ts !== 'number') return Number(arg.ts.split(' | ')[0])
         return 1
@@ -173,7 +468,7 @@ export function testLapack(api, abi) {
         )
       }
       const result = api[fn.name](...args)
-      if (fn.name.startsWith('LAPACKE_')) assert.equal(result, 0, fn.name)
+      if (fn.result === 'Int32') assert.equal(result, 0, fn.name)
       else if (fn.result !== 'void') assert.ok(Number.isFinite(result), fn.name)
     }
   })

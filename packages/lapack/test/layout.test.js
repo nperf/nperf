@@ -40,3 +40,65 @@ for (const T of [Float32Array, Float64Array]) {
     },
   )
 }
+
+import { cgesv, cheev, RowMajor, syev, gesvd, sbgvd } from '@nperf/lapack'
+for (const T of [Float32Array, Float64Array]) {
+  test(
+    T.name + ' complex dispatch, eigenvalues only and full SVD',
+    { skip: backend === 'cuda' },
+    () => {
+      const b = T.of(0, 2)
+      assert.equal(
+        cgesv(RowMajor, 1, 1, T.of(1, 1), 1, new Int32Array(1), b, 1),
+        0,
+      )
+      assert.deepEqual([...b], [1, 1])
+      const w = new T(2)
+      assert.equal(
+        cheev(ColMajor, 'N', 'U', 2, T.of(2, 0, 0, -1, 0, 1, 2, 0), 2, w),
+        0,
+      )
+      assert.ok(Math.abs(w[0] - 1) < 1e-5 && Math.abs(w[1] - 3) < 1e-5)
+      assert.equal(syev(ColMajor, 'N', 'U', 2, T.of(3, 0, 0, 6), 2, w), 0)
+      assert.deepEqual([...w], [3, 6])
+      const full = (u) =>
+        gesvd(
+          RowMajor,
+          'A',
+          'N',
+          3,
+          2,
+          T.of(3, 0, 0, 2, 0, 0),
+          2,
+          w,
+          u,
+          3,
+          new T(1),
+          2,
+          new T(2),
+        )
+      assert.throws(() => full(new T(8)), TypeError)
+      assert.equal(full(new T(9)), 0)
+      assert.deepEqual([...w], [3, 2])
+      assert.throws(
+        () =>
+          sbgvd(
+            RowMajor,
+            'V',
+            'U',
+            1,
+            0,
+            0,
+            T.of(1),
+            1,
+            T.of(1),
+            1,
+            w,
+            new T(1),
+            1,
+          ),
+        TypeError,
+      )
+    },
+  )
+}

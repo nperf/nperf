@@ -3,6 +3,7 @@ const constants = {
   ColMajor: 102,
   NoTrans: 111,
   Trans: 112,
+  ConjTrans: 113,
   Upper: 121,
   Lower: 122,
   NonUnit: 131,
@@ -14,6 +15,9 @@ const constants = {
 export function shortName(name: string) {
   const id = name.replace(/^(cblas_|LAPACKE_)/, '')
   if (id === 'dsdot' || id === 'sdsdot') return id
+  if (/^i[cz]amax$/.test(id)) return 'icamax'
+  if (/^(sc|dz)(asum|nrm2)$/.test(id)) return 'c' + id.slice(2)
+  if (id === 'csscal' || id === 'zdscal') return 'crscal'
   if (/^i[sd]amax$/.test(id)) return 'iamax'
   if (/^[cz]/.test(id)) return 'c' + id.slice(1).replace('_sub', '')
   return id.slice(1)
@@ -47,6 +51,7 @@ export function dispatch(kind: string, types: string) {
     pairs.set(name, pair)
   }
   for (const [name, pair] of pairs) {
+    if (pair.length > 2) throw Error('Ambiguous precision dispatch for ' + name)
     const [first, second] = pair
     if (!second) {
       if (!['dsdot', 'sdsdot'].includes(name))

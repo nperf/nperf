@@ -86,6 +86,21 @@ See the [Chrome and Accelerate comparison](benchmarks/wasm/README.md).
 
 Each API selects the first installed compatible provider in table order. To choose explicitly, set `NPERF_BACKEND=mkl` or override individual APIs with `NPERF_BLAS=blis NPERF_LAPACK=netlib NPERF_FFT=fftw`. Explicit choices must support the requested operation. The API exports `backend` for inspection. You can also import from the provider directly.
 
+## Numerical coverage
+
+The reference is the `lapack-netlib` tree at the OpenBLAS revision pinned in [the Wasm build](packages/openblas-wasm/Dockerfile). Run `node scripts/coverage.ts path/to/lapack-netlib --missing` after building the plugins to compare the exports with the headers. Omit `--missing` for totals or use `--csv coverage.csv` for one row per symbol.
+
+| Interface | Implemented | Reference | Scope |
+| --- | ---: | ---: | --- |
+| CBLAS | 144 | 144 | Numerical entry points, excluding the variadic error handler |
+| LAPACKE | 1046 | 1265 | Numerical routines, excluding explicit `_work` and administrative APIs |
+
+The two CABS1 adapters use a one-element complex ASUM. Other CBLAS operations bind the provider directly. The LAPACKE count includes each precision separately. Some modes are restricted, and complex arrays use adjacent real and imaginary values. See [BLAS](packages/blas/README.md) and [LAPACK](packages/lapack/README.md).
+
+Bindgen 0.1.2 checks dimensions, flags and input values before calling native or Wasm routines. For provider availability, append `--symbols provider=path-to-nm-output` for each library and optionally `--accelerate path-to-sdk-lapack.h`. Use defined text symbols from `nm`. The CSV separates declared coverage from symbol availability. An exported symbol alone cannot establish compatibility.
+
+To extend the supported set, add a shape and its allowed flags in the API plugin and update the routine documentation in `scripts/reference.ts`. Build the plugins and OpenBLAS. Refresh declarations with `npm run sync -- lapack packages/openblas/build/lapack/index.d.ts` or the corresponding BLAS command. On macOS, regenerate the Accelerate declarations and layout adapters with `node scripts/accelerate.ts` before rebuilding the providers. The generator reads the OpenBLAS ABI and the Apple SDK to obtain argument order and workspace queries. Review the workspace rules for each new routine. The conformance suites exercise every generated binding and reject undersized arrays.
+
 ## Development
 
 Use Node 24, npm and Clang. On macOS install the Xcode command line tools and run `brew install openblas fftw blis`. On Debian or Ubuntu install `clang libopenblas-dev liblapacke-dev libfftw3-dev`. See the provider links above for additional libraries. The generator is a separate npm dependency, `@nperf/bindgen`.

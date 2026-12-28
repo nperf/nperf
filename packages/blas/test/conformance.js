@@ -71,8 +71,35 @@ export function testBlas(api, abi) {
   })
 
 
+  for (const [p, r, T] of [
+    ['c', 's', Float32Array],
+    ['z', 'd', Float64Array],
+  ]) {
+    test(p + ' complex norms and conjugate transpose', () => {
+      const vec = T.of(-3, 4, 0, 0)
+      assert.equal(api['cblas_' + r + 'cabs1'](vec), 7)
+      assert.equal(api['cblas_' + r + p + 'nrm2'](2, vec, 1), 5)
+      assert.equal(api['cblas_i' + p + 'amax'](2, vec, 1), 0)
+      assert.throws(() => api['cblas_' + r + 'cabs1'](new T(1)), TypeError)
+      const out = new T(4)
+      api['cblas_' + p + 'gemv'](
+        101,
+        113,
+        1,
+        2,
+        T.of(1, 0),
+        T.of(1, 2, 3, 4),
+        2,
+        T.of(0, 1),
+        1,
+        T.of(0, 0),
+        out,
+        1,
+      )
+      assert.deepEqual([...out], [2, 1, 4, 3])
+    })
+  }
   test('every generated preset accepts a minimal problem and checks each buffer', async () => {
-    assert.equal(abi.length, 84)
     for (const fn of abi) {
       const args = fn.args.map((arg) => {
         if (arg.array) return new globalThis[arg.ts](5).fill(1)
@@ -80,7 +107,15 @@ export function testBlas(api, abi) {
         if (arg.ts !== 'number') return Number(arg.ts.split(' | ')[0])
         if (
           ['kl', 'ku'].includes(arg.id) ||
-          (arg.id === 'k' && ['tbmv', 'tbsv', 'sbmv'].includes(fn.family))
+          (arg.id === 'k' &&
+            [
+              'tbmv',
+              'tbsv',
+              'sbmv',
+              'complex_tbmv',
+              'complex_tbsv',
+              'complex_hbmv',
+            ].includes(fn.family))
         )
           return 0
         return 1

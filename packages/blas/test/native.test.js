@@ -10,7 +10,7 @@ test('binding rules and public declarations cover every operation', () => {
   const symbols = [
     ...types.matchAll(/^export declare function (cblas_\w+)\(/gm),
   ].map((m) => m[1])
-  assert.deepEqual(symbols, cblas.symbols)
+  assert.deepEqual(symbols, [...cblas.symbols, 'cblas_scabs1', 'cblas_dcabs1'])
   assert.deepEqual(
     Object.keys(api).sort(),
     [
@@ -39,6 +39,7 @@ test('direct provider and selected functions are identical', () => {
       .sort(),
     Object.keys(provider.blas).sort(),
   )
+  assert.equal(abi.length, cblas.symbols.length)
   for (const [name, fn] of Object.entries(provider.blas))
     assert.equal(api[name], fn, name)
 })

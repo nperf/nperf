@@ -324,7 +324,7 @@ function reference(name) {
       ? `<p>Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
       : r.module
         ? `<p>Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
-        : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).split('_')[1].toUpperCase() : 'FFT guide'} ↗</a>`)
+        : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).replace(/^(cblas_|LAPACKE_)/, '').toUpperCase() : 'FFT guide'} ↗</a>`)
   $('copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(importLine)

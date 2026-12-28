@@ -112,3 +112,43 @@ export function comparisons(op: string): FunctionRule['comparisons'] {
     ]
   if (['sbmv', 'tbmv', 'tbsv'].includes(op)) return [['k', '<', 'n']]
 }
+
+// Complex and real operations share the same logical dimensions. Scalar
+// factors are pointers only when the C interface takes a complex value.
+const shapes: Record<string, string> = {
+  asum: 'asum',
+  nrm2: 'nrm2',
+  iamax: 'iamax',
+  real_scal: 'scal',
+  gemv: 'gemv',
+  gbmv: 'gbmv',
+  geru: 'ger',
+  gerc: 'ger',
+  hemv: 'symv',
+  hbmv: 'sbmv',
+  hpmv: 'spmv',
+  her: 'syr',
+  hpr: 'spr',
+  her2: 'syr2',
+  hpr2: 'spr2',
+  trmv: 'trmv',
+  trsv: 'trsv',
+  tbmv: 'tbmv',
+  tbsv: 'tbsv',
+  tpmv: 'tpmv',
+  tpsv: 'tpsv',
+  trmm: 'trmm',
+  trsm: 'trsm',
+  symm: 'symm',
+  hemm: 'symm',
+  syrk: 'syrk',
+  herk: 'syrk',
+  syr2k: 'syr2k',
+  her2k: 'syr2k',
+}
+for (const [op, base] of Object.entries(shapes)) {
+  const shape = complex(buffers[base])
+  // A complex beta is a pointer. Keep the destination readable on Wasm.
+  for (const extent of Object.values(shape)) delete extent.overwrite
+  buffers['complex_' + op] = shape
+}

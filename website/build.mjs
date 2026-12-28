@@ -155,7 +155,10 @@ for (const v of vectors) {
 api.sort(
   (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
 )
-if (api.length !== 112 + vectors.length + 54 + math.length)
+const expected = ['blas','lapack'].reduce((total, pkg) => total + new Set(
+  Array.from(read('packages/' + pkg + '/api.d.ts').matchAll(/export declare function (\w+)\(/g), m => m[1])
+).size, 0)
+if (api.length !== expected + vectors.length + 6 + math.length)
   throw Error('Check reference coverage: ' + api.length)
 const suites = []
 function suite(title, source, notes) {

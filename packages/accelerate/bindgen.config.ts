@@ -21,6 +21,7 @@ export default [
     ...options,
     name: 'lapack',
     headers: ['lapack.h'],
+    sources: ['lapack.c'],
     plugins: [lapacke],
   }),
   defineLibrary({ ...fftLibrary, ...options }),

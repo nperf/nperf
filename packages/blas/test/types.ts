@@ -19,3 +19,8 @@ dot(4, y, 1, y, 1)
 // @ts-expect-error mixed precision
 dot(4, x, 1, y, 1)
 gemv(ColMajor, NoTrans, 2, 2, 1, x, 2, x, 1, 0, x, 1)
+import { cgemv, ConjTrans, cabs1 } from '@nperf/blas'
+cgemv(ColMajor, ConjTrans, 1, 1, x, x, 1, x, 1, x, x, 1)
+cabs1(y)
+// @ts-expect-error complex alpha is an interleaved pair
+cgemv(ColMajor, ConjTrans, 1, 1, 1, x, 1, x, 1, x, x, 1)

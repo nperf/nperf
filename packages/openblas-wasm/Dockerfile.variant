@@ -3,6 +3,8 @@ WORKDIR /ob
 RUN git init -q && git fetch --depth=1 https://github.com/OpenMathLib/OpenBLAS.git 4309a0b4440b84ffaa347f812c4eb998d85609a7 && git checkout --detach FETCH_HEAD
 ARG T=1
 ARG RELAX=0
+COPY fix-abi.sh /fix-abi.sh
+RUN sh /fix-abi.sh
 # OpenBLAS's thread server needs two additional headers on Wasm.
 RUN set -e; \
     cc=emcc; thread=0; \

@@ -102,3 +102,30 @@ for (const T of [Float32Array, Float64Array]) {
     },
   )
 }
+
+import { cgemv, ConjTrans, cabs1 } from '@nperf/blas'
+for (const T of [Float32Array, Float64Array]) {
+  test(
+    T.name + ' complex conjugate dispatch',
+    { skip: backend === 'cuda' },
+    () => {
+      const out = new T(2)
+      cgemv(
+        RowMajor,
+        ConjTrans,
+        1,
+        1,
+        T.of(1, 0),
+        T.of(3, 4),
+        1,
+        T.of(0, 1),
+        1,
+        T.of(0, 0),
+        out,
+        1,
+      )
+      assert.deepEqual([...out], [4, 3])
+      assert.equal(cabs1(out), 7)
+    },
+  )
+}

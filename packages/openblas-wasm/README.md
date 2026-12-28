@@ -12,7 +12,7 @@ console.log(c) // [7, 10, 15, 22]
 
 For direct access, `import { blas } from '@nperf/openblas-wasm'` also works.
 
-The 84 CBLAS and 22 LAPACKE routines use the same names and arguments as the native provider. Inputs are copied into Wasm memory and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. Importing only `@nperf/blas` avoids initializing LAPACK.
+The 144 CBLAS and 1046 LAPACKE routines use the same names and arguments as the native provider. Inputs are copied into Wasm memory and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. Importing only `@nperf/blas` avoids initializing LAPACK.
 
 ## Automatic selection
 
@@ -28,6 +28,8 @@ Cross-Origin-Embedder-Policy: require-corp
 If workers are unavailable the loader tries single-threaded relaxed SIMD where supported, then standard SIMD128. Each variant embeds its own binary. Enable dynamic import splitting in your bundler to avoid downloading unused variants.
 
 ## Development
+
+The build corrects two inconsistent subroutine return types in the pinned C translation before compiling LAPACK. See [the ABI patch](fix-abi.sh).
 
 Build from the monorepo with Node 24, Docker and a Wasm-capable `@nperf/bindgen`. Emscripten compiles pinned OpenBLAS and bindgen reads the same checkout’s C headers using the standard BLAS and LAPACK plugins. The build is independent of native OpenBLAS. To test an unreleased generator, set `BINDGEN_DIST` to the absolute path of its compiled `dist` directory before running the commands below.
 

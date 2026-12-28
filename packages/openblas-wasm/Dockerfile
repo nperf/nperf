@@ -3,7 +3,9 @@ WORKDIR /ob
 RUN git init -q && git fetch --depth=1 https://github.com/OpenMathLib/OpenBLAS.git 4309a0b4440b84ffaa347f812c4eb998d85609a7 && git checkout --detach FETCH_HEAD
 
 FROM upstream AS lapack
-RUN make -j8 TARGET=WASM128_GENERIC HOSTCC=gcc CC=emcc AR=emar RANLIB=emranlib USE_THREAD=0 NOFORTRAN=1 NO_SHARED=1 BUILD_COMPLEX=0 BUILD_COMPLEX16=0 libs netlib
+COPY fix-abi.sh /fix-abi.sh
+RUN sh /fix-abi.sh
+RUN make -j8 TARGET=WASM128_GENERIC HOSTCC=gcc CC=emcc AR=emar RANLIB=emranlib USE_THREAD=0 NOFORTRAN=1 NO_SHARED=1 libs netlib
 COPY --from=generator / /tool/dist/
 COPY --from=lapackplugin / /tool/lapack/
 COPY lapack.mjs /tool/
