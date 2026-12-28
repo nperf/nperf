@@ -44,14 +44,14 @@ footer,
   gap: 64px;
 }
 .brand {
-  font-size: 26px;
-  letter-spacing: -1.3px;
-  gap: 8px;
-  font-weight: 720;
   color: var(--ink);
 }
 .brand svg {
-  color: var(--teal);
+  height: 32px;
+  fill: currentColor;
+}
+.brand .cells {
+  fill: var(--teal);
 }
 a {
   color: var(--teal);
@@ -469,12 +469,8 @@ dd {
     gap: 20px;
     justify-content: space-between;
   }
-  .brand {
-    font-size: 22px;
-    gap: 4px;
-  }
   .brand svg {
-    width: 28px;
+    height: 27px;
   }
   nav {
     gap: 15px;
