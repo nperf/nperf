@@ -1,6 +1,6 @@
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { lapacke } from '@nperf/lapack/bindgen'
+import { available } from '../../shared/lapack.ts'
 import { netlib, triplet } from '../../shared/native.ts'
 import { existsSync } from 'node:fs'
 
@@ -17,6 +17,11 @@ const options = {
     lib,
   ].filter((dir) => existsSync(dir)),
 }
+const lapack = {
+  ...options,
+  headers: ['lapack.h'],
+  link: ['lapacke', 'lapack', 'blas'],
+}
 export default [
   defineLibrary({
     ...options,
@@ -28,11 +33,5 @@ export default [
         ? ['cblas', 'blas']
         : ['blas'],
   }),
-  defineLibrary({
-    ...options,
-    name: 'lapack',
-    headers: ['lapack.h'],
-    plugins: [lapacke],
-    link: ['lapacke', 'lapack', 'blas'],
-  }),
+  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(lapack)] }),
 ]

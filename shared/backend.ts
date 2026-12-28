@@ -53,3 +53,18 @@ export function backend(
       kind,
   )
 }
+
+// Resolve the public exports once, retaining direct function identities.
+// A partial provider must never silently dispatch an unsupported call to another provider.
+export function surface(name: Backend, kind: Capability, api: object) {
+  return new Proxy(api, {
+    get(target, key) {
+      return (
+        Reflect.get(target, key) ??
+        (() => {
+          throw Error(name + ' does not implement ' + kind + '.' + String(key))
+        })
+      )
+    },
+  })
+}

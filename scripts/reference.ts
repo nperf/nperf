@@ -1,4 +1,6 @@
+import { extraPrecise, optional, recent } from '../packages/lapack/src/index.ts'
 import { readFileSync } from 'node:fs'
+import { parameters } from './dispatch.ts'
 
 // Per-routine links from Netlib's Doxygen function index. Building docs is offline.
 const links: Record<string, string> = JSON.parse(
@@ -372,6 +374,19 @@ const params: Record<string, Record<string, string>> = {
     c: 'Destination matrix with m rows and n columns.',
   },
   gesv: { a: 'Square coefficient matrix overwritten with the LU factors.' },
+  tfsm: {
+    a: 'Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.',
+    b: 'Right-hand sides, m × n. Replaced with the solution.',
+    m: 'Number of rows of B. Must equal n for row-major left application.',
+    n: 'Number of columns of B.',
+  },
+  larfx: {
+    v: 'Reflector vector, length m for left or n for right application.',
+    tau: 'Scalar reflector coefficient τ.',
+    m: 'Number of rows of C.',
+    n: 'Number of columns of C.',
+    work: 'Workspace, length n for left or m for right application.',
+  },
   getri: {
     a: 'LU factors overwritten with the inverse.',
     ipiv: 'One-based pivot indices from GETRF.',
@@ -427,6 +442,8 @@ const failure: Record<string, string> = {
   gesdd: 'A positive value means the SVD failed to converge.',
   geev: 'A positive value means the QR iteration failed to converge.',
   syev: 'A positive value means the eigenvalue iteration failed to converge.',
+  lag2s: 'A value of 1 means an entry overflows single precision.',
+  lag2c: 'A value of 1 means an entry overflows single precision.',
 }
 
 Object.assign(description, {
@@ -499,6 +516,7 @@ Object.assign(description, {
   sfrk: 'Update a symmetric matrix in rectangular full packed storage by a rank-k product.',
   hfrk: 'Update a Hermitian matrix in rectangular full packed storage by a rank-k product.',
   gbbrd: 'Reduce a general band matrix to bidiagonal form.',
+  larfx: 'Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix.',
   larfb: 'Apply a block reflector to a rectangular matrix.',
   tpmqrt: 'Apply the Q factor of a triangular-pentagonal QR factorization.',
   tprfb: 'Apply a triangular-pentagonal block reflector.',
@@ -619,6 +637,387 @@ for (const [s, h, g, o, kind] of [
       kind +
       (id.includes('b') ? ' band' : '') +
       ' matrix using two-stage reduction. Only job N is supported.'
+}
+const signs = 'O makes the lower-left block nonpositive and D the upper-right block.'
+const partition = {
+  m: 'Order of the partitioned unitary matrix.',
+  p: 'Number of rows in the upper blocks.',
+  q: 'Number of columns in the left blocks.',
+  x11: 'Upper-left block, p × q. Overwritten.',
+  x12: 'Upper-right block, p × (m − q). Overwritten.',
+  x21: 'Lower-left block, (m − p) × q. Overwritten.',
+  x22: 'Lower-right block, (m − p) × (m − q). Overwritten.',
+  theta: 'Output angles in radians.',
+  phi: 'Angles between the bidiagonal blocks. Reserve q entries.',
+  trans: 'T stores the blocks and factors by row and N by column. Row-major layout always stores by row.',
+  signs,
+  jobu1: 'Y computes U1 and N skips it.',
+  jobu2: 'Y computes U2 and N skips it.',
+  jobv1t: 'Y computes V1ᴴ and N skips it.',
+  jobv2t: 'Y computes V2ᴴ and N skips it.',
+  u1: 'Unitary factor U1, p × p.',
+  u2: 'Unitary factor U2, (m − p) × (m − p).',
+  v1t: 'Unitary factor V1ᴴ, q × q.',
+  v2t: 'Unitary factor V2ᴴ, (m − q) × (m − q).',
+}
+const schur = {
+  a: 'Input matrix A, overwritten with its Schur form.',
+  b: 'Input matrix B, overwritten with its triangular Schur factor.',
+  sort: 'S moves the selected eigenvalues to the leading block and N keeps the computed order.',
+  sdim: 'One-element output for the number of selected eigenvalues.',
+  jobvs: 'V computes the Schur vectors and N skips them.',
+  jobvsl: 'V computes the left Schur vectors and N skips them.',
+  jobvsr: 'V computes the right Schur vectors and N skips them.',
+  vs: 'Schur vectors in columns.',
+  vsl: 'Left Schur vectors in columns.',
+  vsr: 'Right Schur vectors in columns.',
+  sense:
+    'Select reciprocal condition estimates. E, V and B need sort S.',
+  select:
+    'Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.',
+  selctg:
+    'Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.',
+  rconde: 'Reciprocal condition estimates for the selected eigenvalue cluster.',
+  rcondv: 'Reciprocal condition estimates for the selected invariant subspace.',
+  alpha: 'Generalized eigenvalue numerators.',
+  beta: 'Generalized eigenvalue denominators.',
+}
+const jacobi = {
+  sva: 'Scaled singular values in descending order. Multiply by the scaling in stat.',
+  jobr: 'R restricts the range of computed singular values and N does not.',
+  jobt: 'Only N is supported.',
+  jobp: 'P perturbs denormalized entries and N does not.',
+  v: 'Right singular vectors in columns.',
+}
+const lower = {
+  sa: 'Matrix in the other precision, m × n.',
+  a: 'Input matrix, m × n.',
+}
+const refined = {
+  a: 'Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.',
+  b: 'Right-hand sides, n × nrhs. Not modified.',
+  x: 'Output solution, n × nrhs.',
+  iter: 'Number of refinement steps. A negative value means that the solver fell back to double precision.',
+}
+const tallSkinny = {
+  mb: 'Row block size, greater than n.',
+  t: 'Triangular block reflector factors, one nb × n block for each row block.',
+}
+// These texts take precedence over the shared parameter descriptions.
+const expert: Record<string, Record<string, string>> = {
+  gees: schur,
+  geesx: schur,
+  gges: schur,
+  gges3: schur,
+  ggesx: { ...schur, rconde: 'Two condition estimates for the selected eigenvalue cluster.', rcondv: 'Two condition estimates for the selected deflating subspaces.' },
+  gejsv: {
+    ...jacobi,
+    joba: 'Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.',
+    jobu: 'U computes n left vectors, F all m and N none.',
+    jobv: 'V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.',
+    u: 'Left singular vectors in columns.',
+    stat: 'Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].',
+    istat: 'Three output integers for the numerical rank and warnings.',
+  },
+  gesvj: {
+    ...jacobi,
+    a: 'Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.',
+    joba: 'G for a general matrix, U for upper or L for lower triangular.',
+    jobu: 'U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.',
+    jobv: 'V computes right vectors, A applies the rotations to V and N skips both.',
+    mv: 'Number of rows of V for jobv A.',
+    v: 'Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.',
+    stat: 'Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.',
+  },
+  gesvdq: {
+    joba: 'Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.',
+    jobp: 'P pivots rows by magnitude and N does not.',
+    jobr: 'T transposes the triangular factor and N does not.',
+    jobu: 'S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.',
+    jobv: 'A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.',
+    v: 'Adjoint of the right singular vectors. Needs n × n entries with joba E.',
+    numrank: 'One-element output for the numerical rank.',
+  },
+  gemqr: { t: 'Block factors from GEQR, with both block sizes in the header.' },
+  gemlq: { t: 'Block factors from GELQ, with both block sizes in the header.' },
+  hsein: {
+    job: 'R for right eigenvectors, L for left or B for both.',
+    eigsrc: 'Q when the eigenvalues come from HSEQR and N otherwise.',
+    initv: 'U supplies starting vectors in column-major layout and N does not.',
+    wi: 'Imaginary parts of eigenvalues. Keep conjugate pairs adjacent.',
+    mm: 'Column capacity for vectors. Each selected conjugate pair needs two columns.',
+    m: 'One-element output for the number of columns used.',
+    ifaill: 'Indices of left eigenvectors that failed to converge.',
+    ifailr: 'Indices of right eigenvectors that failed to converge.',
+  },
+  stein: {
+    n: 'Order of the tridiagonal matrix.',
+    m: 'Number of eigenvectors to compute.',
+    w: 'Eigenvalues grouped by block and ascending within each block, padded to n entries.',
+    iblock: 'One-based block of each eigenvalue, padded to n entries.',
+    isplit: 'Last index of each diagonal block, padded to n entries.',
+    z: 'Eigenvectors in columns, n × m.',
+    ifailv: 'Indices of eigenvectors that failed to converge.',
+  },
+  tgsja: {
+    m: 'Number of rows of A.',
+    p: 'Number of rows of B.',
+    n: 'Number of columns of A and B.',
+    k: 'Size of the leading block found by GGSVP3.',
+    l: 'Rank of B found by GGSVP3.',
+    b: 'Second matrix, p × n.',
+    alpha: 'Generalized singular value numerators, length n.',
+    beta: 'Generalized singular value denominators, length n.',
+    jobu: 'U updates U, I initializes it and N skips it.',
+    jobv: 'V updates V, I initializes it and N skips it.',
+    jobq: 'Q updates Q, I initializes it and N skips it.',
+    u: 'Matrix U, m × m.',
+    v: 'Matrix V, p × p.',
+    q: 'Matrix Q, n × n.',
+    ncycle: 'One-element output for the number of cycles.',
+  },
+  sgesv: refined,
+  cgesv: refined,
+  sposv: refined,
+  cposv: refined,
+  lag2s: lower,
+  lag2d: lower,
+  lag2c: lower,
+  lag2z: lower,
+  trsyl3: {
+    m: 'Order of A and number of rows of C.',
+    n: 'Order of B and number of columns of C.',
+    a: 'Upper triangular matrix in Schur form, m × m.',
+    b: 'Upper triangular matrix in Schur form, n × n.',
+    c: 'Right-hand side, overwritten with the solution.',
+    scale: 'One-element output for the factor applied to C to prevent overflow.',
+  },
+  lamch: { cmach: 'E for relative precision, S for the safe minimum, B for the base, P for E times B, N for mantissa digits, R for rounding, M and L for exponent limits, U and O for underflow and overflow thresholds.' },
+  lapy2: { x: 'First value.', y: 'Second value.' },
+  lapy3: { x: 'First value.', y: 'Second value.', z: 'Third value.' },
+  lacn2: {
+    n: 'Order of the matrix.',
+    v: 'Workspace that holds the estimating vector, length n.',
+    x: 'Vector to multiply between calls, length n.',
+    isgn: 'Integer workspace, length n.',
+    est: 'One-element norm estimate.',
+    kase: 'Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.',
+    isave: 'Three integers that hold state between calls.',
+  },
+  laswp: {
+    n: 'Number of columns of A.',
+    a: 'Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.',
+    k1: 'First one-based index of the interchanges.',
+    k2: 'Last one-based index of the interchanges.',
+    ipiv: 'One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.',
+    incx: 'Positive stride between pivot entries.',
+  },
+  orgtsqr_row: tallSkinny,
+  ungtsqr_row: tallSkinny,
+  bbcsd: { ...partition, theta: 'Angles from the bidiagonal reduction, overwritten with the CSD angles.', ...Object.fromEntries(['11', '12', '21', '22'].flatMap((id) => [['b' + id + 'd', 'Diagonal of the transformed block B' + id + '.'], ['b' + id + 'e', 'Off-diagonal of the transformed block B' + id + '. Reserve q entries.']])) },
+}
+for (const form of ['or', 'un']) {
+  expert[form + 'bdb'] = { ...partition, taup1: 'Reflector coefficients for P1, length p.', taup2: 'Reflector coefficients for P2, length m − p.', tauq1: 'Reflector coefficients for Q1, length q.', tauq2: 'Reflector coefficients for Q2, length m − q.' }
+  expert[form + 'csd'] = partition
+  expert[form + 'csd2by1'] = { ...partition, m: 'Number of rows in the stacked matrix.', x11: 'Upper block, p × q. Not modified.', x21: 'Lower block, (m − p) × q. Not modified.' }
+  description[form + 'bdb'] = 'Reduce the four blocks of a partitioned unitary matrix to bidiagonal form.'
+  description[form + 'csd'] = 'Compute the CS decomposition of a partitioned unitary matrix.'
+  description[form + 'csd2by1'] = 'Compute the CS decomposition of two stacked blocks with orthonormal columns.'
+  description[form + 'gtsqr_row'] = 'Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported.'
+}
+Object.assign(description, {
+  gees: 'Compute the Schur form and optionally select and order eigenvalues.',
+  geesx: 'Compute an ordered Schur form with condition estimates.',
+  gges: 'Compute the generalized Schur form and optionally select and order eigenvalues.',
+  gges3: 'Compute the generalized Schur form using blocked reduction.',
+  ggesx: 'Compute an ordered generalized Schur form with condition estimates.',
+  gejsv: 'Compute the SVD of a tall matrix by preconditioned Jacobi iteration.',
+  gesvj: 'Compute the SVD of a tall matrix by one-sided Jacobi iteration.',
+  gesvdq: 'Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported.',
+  gemqr: 'Apply Q from GEQR to C.',
+  gemlq: 'Apply Q from GELQ to C.',
+  hsein: 'Compute selected eigenvectors of a Hessenberg matrix by inverse iteration.',
+  stein: 'Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration.',
+  tgsja: 'Compute the generalized SVD of the triangular pair from GGSVP3.',
+  bbcsd: 'Compute the CS decomposition of a unitary matrix in bidiagonal-block form.',
+  sgesv: 'Solve a linear system in double precision by refining a single-precision LU solution.',
+  cgesv: 'Solve a linear system in double precision by refining a single-precision LU solution.',
+  sposv: 'Solve a positive definite system in double precision by refining a single-precision Cholesky solution.',
+  cposv: 'Solve a positive definite system in double precision by refining a single-precision Cholesky solution.',
+  lag2s: 'Convert a double-precision matrix to single precision.',
+  lag2d: 'Convert a single-precision matrix to double precision.',
+  lag2c: 'Convert a double-precision complex matrix to single precision.',
+  lag2z: 'Convert a single-precision complex matrix to double precision.',
+  trsyl3: 'Solve a scaled Sylvester equation using blocked updates.',
+  lamch: 'Return a machine parameter for the floating-point type.',
+  lapy2: 'Compute √(x² + y²) without unnecessary overflow.',
+  lapy3: 'Compute √(x² + y² + z²) without unnecessary overflow.',
+  lacn2: 'Estimate the one-norm of a matrix from products supplied by the caller.',
+  laswp: 'Apply a sequence of row interchanges to a matrix.',
+})
+// Routines that only some providers include.
+const seeds = {
+  iseed: 'Four integers from 0 to 4095. The last must be odd. Updated for the next call.',
+  d: 'Singular values or eigenvalues of the generated matrix.',
+  a: 'Generated matrix.',
+  kl: 'Number of nonzero subdiagonals.',
+  ku: 'Number of nonzero superdiagonals.',
+  k: 'Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.',
+}
+const selected = {
+  ns: 'One-element output for the number of singular values found.',
+  s: 'Selected singular values in descending order. Reserve space for all values.',
+  vl: 'Lower endpoint of the value interval, at least 0.',
+  vu: 'Upper endpoint of the value interval, greater than vl.',
+  il: 'First one-based index to compute.',
+  iu: 'Last one-based index to compute.',
+}
+const bounded = {
+  a: 'Square matrix of order n. Replaced when it is scaled.',
+  af: 'Factors of A.',
+  ab: 'Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.',
+  afb: 'Factors in band storage with 2kl + ku + 1 rows.',
+  b: 'Right-hand sides, n × nrhs. Replaced when the system is scaled.',
+  x: 'Solutions, n × nrhs.',
+  r: 'Row scaling factors, length n.',
+  c: 'Column scaling factors, length n.',
+  s: 'Scaling factors, length n.',
+  ipiv: 'One-based pivot indices, length n.',
+  rcond: 'One-element output for the reciprocal scaled condition number.',
+  rpvgrw: 'One-element output for the reciprocal pivot growth.',
+  berr: 'Componentwise backward error of each solution, length nrhs.',
+  n_err_bnds: 'Number of error values for each solution, 2 or 3.',
+  err_bnds_norm: 'Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.',
+  err_bnds_comp: 'Componentwise error values in the same layout as err_bnds_norm.',
+  nparams: 'Number of algorithm parameters, from 0 to 3.',
+  params: 'Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.',
+}
+for (const [prefix, kind] of [
+  ['ge', 'general'],
+  ['gb', 'general band'],
+  ['po', 'positive definite'],
+  ['sy', 'symmetric'],
+  ['he', 'Hermitian'],
+]) {
+  const note = ' using extra-precise refinement.'
+  expert[prefix + 'svxx'] = { ...bounded, equed: 'One-byte output for the scaling that was applied.' }
+  expert[prefix + 'rfsx'] = {
+    ...bounded,
+    equed: 'Scaling applied to A before factorization.',
+    x: 'Initial solutions, n × nrhs. Replaced with the refined solutions.',
+  }
+  description[prefix + 'svxx'] =
+    'Solve a ' + kind + ' system with error bounds' + note +
+    (prefix === 'gb' ? ' Transposed row-major systems need kl equal to ku.' : '')
+  description[prefix + 'rfsx'] =
+    'Refine the solution of a ' + kind + ' system' + note + ' Only column-major layout is supported.'
+  failure[prefix + 'svxx'] =
+    'A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.'
+  failure[prefix + 'rfsx'] = 'n + j means that solution j has no guaranteed error bound.'
+}
+for (const form of ['or', 'un']) {
+  expert[form + 'hr_col'] = {
+    a: 'On entry, a matrix with orthonormal columns. On exit, Householder vectors.',
+    nb: 'Block size, from 1 to n.',
+    t: 'Block reflector factors, nb × n.',
+    d: 'Signs that restore the original columns, length n.',
+  }
+  description[form + 'hr_col'] = 'Reconstruct Householder vectors from a matrix with orthonormal columns.'
+}
+Object.assign(expert, {
+  lassq: {
+    n: 'Number of vector elements.',
+    x: 'Input vector.',
+    incx: 'Positive stride between elements.',
+    scale: 'One-element scale, updated in place.',
+    sumsq: 'One-element scaled sum of squares, updated in place.',
+  },
+  geqpf: { jpvt: 'On entry, nonzero values move columns to the front. On exit, one-based column indices.' },
+  lagge: { ...seeds, d: 'Singular values, length min(m, n).' },
+  lagsy: seeds,
+  laghe: seeds,
+  latms: {
+    ...seeds,
+    dist: 'Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.',
+    sym: 'N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.',
+    d: 'Input values when mode is 0. Otherwise the generated singular values or eigenvalues.',
+    mode: 'Distribution of the values in d, from −6 to 6. 0 uses d as given.',
+    cond: 'Ratio of the largest to smallest value, at least 1.',
+    dmax: 'Largest value when mode is not 0.',
+    pack: 'Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.',
+    a: 'Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.',
+  },
+  gecxx: {
+    fact: 'P selects columns only, C also returns C, and X also returns its QR factors and X.',
+    usesd: 'N ignores both selection arrays, R uses rows, C uses columns and A uses both.',
+    desel_rows: 'Set to −1 to exclude a row from the selection, length m.',
+    sel_desel_cols: 'Set to 1 to preselect a column or −1 to exclude it, length n.',
+    kmaxfree: 'Maximum number of columns to add to the preselected columns.',
+    abstol: 'Absolute residual tolerance. Negative values disable it.',
+    reltol: 'Relative residual tolerance. Negative values disable it.',
+    k: 'One-element output for the number of selected columns.',
+    maxc2nrmk: 'One-element output for the largest residual column norm.',
+    relmaxc2nrmk: 'One-element output for the relative residual column norm.',
+    fnrmk: 'One-element output for the Frobenius norm of the residual.',
+    ipiv: 'One-based row indices, length m.',
+    jpiv: 'One-based column indices, length n. The first k are the selected columns.',
+    tau: 'Householder coefficients, length min(m, n).',
+    c: 'Selected columns of A. Reserve m × n entries, or one entry when fact is P.',
+    qrc: 'QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.',
+    x: 'Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.',
+  },
+  gesvdmr3: { ...selected, superb: 'Integer workspace, length 12 × min(m, n).' },
+  bdsvdmr3: {
+    ...selected,
+    d: 'Diagonal of the bidiagonal matrix.',
+    e: 'Off-diagonal of the bidiagonal matrix. Reserve n entries.',
+    z: 'Left vectors in the first n rows and right vectors in the last n rows. Reserve 2n × (n + 1) entries.',
+  },
+  stebr: { d: 'Diagonal, replaced with ascending eigenvalues.', e: 'Off-diagonal, overwritten. Reserve n entries.' },
+  steds: {
+    d: 'Diagonal, replaced with all eigenvalues in ascending order.',
+    e: 'Off-diagonal, overwritten. Reserve n entries.',
+    m: 'Number of eigenvectors to compute.',
+    isel: 'Strictly increasing one-based eigenvector indices, length m.',
+    z: 'Selected eigenvectors in columns, n × m.',
+  },
+})
+Object.assign(description, {
+  lassq: 'Add the squares of a vector to a scaled sum without unnecessary overflow.',
+  geqpf: 'Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3.',
+  ggsvd: 'Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3.',
+  ggsvp: 'Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V.',
+  lagge: 'Generate a random band matrix with given singular values.',
+  lagsy: 'Generate a random symmetric band matrix with given eigenvalues.',
+  laghe: 'Generate a random Hermitian band matrix with given eigenvalues.',
+  latms: 'Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result.',
+  gecxx: 'Approximate a matrix using a subset of its own columns.',
+  gesvdmr3: 'Compute selected singular values and vectors using relatively robust representations.',
+  bdsvdmr3: 'Compute selected singular values and vectors of a bidiagonal matrix using relatively robust representations.',
+  stebr: 'Compute all eigenvalues of a symmetric tridiagonal matrix.',
+  steds: 'Compute all eigenvalues and selected eigenvectors of a symmetric tridiagonal matrix by divide and conquer.',
+})
+for (const [s, h, kind] of [
+  ['sy', 'sb', 'symmetric'],
+  ['he', 'hb', 'Hermitian'],
+]) {
+  const aasen = {
+    tb: 'Factors of the band matrix from the first stage. The first entry holds the block size.',
+    ltb: 'Number of elements in TB, at least 4n.',
+    ipiv: 'One-based pivot indices from the first stage.',
+    ipiv2: 'One-based pivot indices from the band factorization.',
+  }
+  const note = ' using two-stage Aasen factorization. Only column-major layout is supported.'
+  description[s + 'trf_aa_2stage'] = 'Factor a ' + kind + ' indefinite matrix' + note
+  description[s + 'trs_aa_2stage'] = 'Solve a ' + kind + ' indefinite system' + note
+  description[s + 'sv_aa_2stage'] = 'Factor and solve a ' + kind + ' indefinite system' + note
+  for (const op of ['trf', 'trs', 'sv']) expert[s + op + '_aa_2stage'] = aasen
+  description[s + 'tri2x'] = 'Invert a ' + kind + ' indefinite matrix from its pivoted factors using blocks.'
+  expert[s + 'tri2x'] = {
+    ipiv: 'Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.',
+    nb: 'Block size, from 1 to n.',
+  }
+  description[h + 'evx_2stage'] = 'Compute selected eigenvalues of a ' + kind + ' band matrix using two-stage reduction. Only job N is supported.'
 }
 const formats: Record<string, string> = {
   tf: 'rectangular full packed',
@@ -794,9 +1193,12 @@ export function routine(name: string, signature: string) {
     if (op === 'ptcon' || op === 'gtcon')
       fields.anorm = 'One-norm of the original matrix.'
     if (op === 'laset') {
-      fields.alpha = 'Off-diagonal value.'
-      fields.beta = 'Diagonal value.'
+      const pair = complex ? ' as a real and imaginary pair.' : '.'
+      fields.alpha = 'Off-diagonal value' + pair
+      fields.beta = 'Diagonal value' + pair
     }
+    if (op === 'larfx' && complex)
+      fields.tau = 'Complex reflector coefficient τ as a real and imaginary pair.'
     if (/^(trsna|tgsna|trsen)$/.test(op))
       fields.job = 'Select condition estimates using the supported flags.'
     if (/^(gesvdx|bdsvdx)$/.test(op))
@@ -852,8 +1254,8 @@ export function routine(name: string, signature: string) {
     if (/^p[obp]equ/.test(op)) fields.s = 'Diagonal scaling factors.'
     if (/^(ge|gb)equ/.test(op)) fields.c = 'Column scaling factors.'
   }
-  const args = signature.split(', ').map((pair) => {
-    const [arg, type] = pair.split(': ')
+  Object.assign(fields, expert[op])
+  const args = parameters(signature).map(({ arg, type }) => {
     let text = fields[arg]
     if (
       complex &&
@@ -884,12 +1286,23 @@ export function routine(name: string, signature: string) {
       : description[op]) +
     (complex
       ? ' Store complex values as interleaved real and imaginary pairs.'
-      : '')
+      : '') +
+    (extraPrecise.test(name)
+      ? ' Available in LAPACK builds with XBLAS, such as MKL.'
+      : recent.test(name)
+        ? ' Available in recent LAPACK sources, such as openblas-wasm.'
+        : optional.test(name)
+          ? ' Not available from every provider.'
+          : '')
   const returns =
     op === 'cabs1'
       ? 'The sum of the two absolute values.'
       : lapack && op.startsWith('lan')
         ? 'The selected norm.'
+        : lapack && op === 'lamch'
+          ? 'The machine parameter.'
+          : lapack && op.startsWith('lapy')
+            ? 'The Euclidean norm of the values.'
         : lapack
           ? (
               'Zero on success. A negative status indicates an argument or interface error. ' +
@@ -899,9 +1312,15 @@ export function routine(name: string, signature: string) {
   const url = links[id]
     ? 'https://netlib.org/lapack/explore-html/' + links[id]
     : 'https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/' +
-      (lapack ? 'SRC/' : 'BLAS/SRC/') +
+      (/^(lag(ge|sy|he)|latms)$/.test(op) && lapack
+        ? 'TESTING/MATGEN/'
+        : /^(geqpf|ggsv[dp])$/.test(op)
+          ? 'SRC/DEPRECATED/'
+          : lapack
+            ? 'SRC/'
+            : 'BLAS/SRC/') +
       id +
-      '.f'
+      (op === 'lassq' ? '.f90' : '.f')
   return { name, group, args, summary, returns, url }
 }
 
@@ -912,7 +1331,7 @@ export function documentBindings(types: string) {
       '',
     )
     .replace(
-      /^export declare function ((?:cblas_|LAPACKE_)\w+)\(([^)]*)\).*$/gm,
+      /^export declare function ((?:cblas_|LAPACKE_)\w+)\((.*)\): [^()]*$/gm,
       (line, name, args) => {
         const r = routine(name, args)
         const doc = [

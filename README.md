@@ -1,6 +1,6 @@
 # nperf
 
-Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.4.0 covers all 144 numerical CBLAS entry points and 1,046 LAPACKE routines, including complex operations.
+Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.4.0 covers all 144 numerical CBLAS entry points and all 1,265 numerical LAPACKE routines, including complex operations. OpenBLAS, Netlib, Accelerate, MKL and openblas-wasm each have at least 1,181 of the LAPACKE routines. See [provider availability](packages/lapack/README.md#provider-availability).
 
 ```sh
 npm install @nperf/blas @nperf/openblas
@@ -93,13 +93,13 @@ The reference is the `lapack-netlib` tree at the OpenBLAS revision pinned in [th
 | Interface | Implemented | Reference | Scope |
 | --- | ---: | ---: | --- |
 | CBLAS | 144 | 144 | Numerical entry points, excluding the variadic error handler |
-| LAPACKE | 1046 | 1265 | Numerical routines, excluding explicit `_work` and administrative APIs |
+| LAPACKE | 1265 | 1265 | Numerical routines, excluding explicit `_work` and administrative APIs |
 
 The two CABS1 adapters use a one-element complex ASUM. Other CBLAS operations bind the provider directly. The LAPACKE count includes each precision separately. Some modes are restricted, and complex arrays use adjacent real and imaginary values. See [BLAS](packages/blas/README.md) and [LAPACK](packages/lapack/README.md).
 
-Bindgen 0.1.2 checks dimensions, flags and input values before calling native or Wasm routines. For provider availability, append `--symbols provider=path-to-nm-output` for each library and optionally `--accelerate path-to-sdk-lapack.h`. Use defined text symbols from `nm`. The CSV separates declared coverage from symbol availability. An exported symbol alone cannot establish compatibility.
+Bindgen 0.1.3 checks dimensions, flags and input values before calling native or Wasm routines. For provider availability, append `--symbols provider=path-to-nm-output` for each library and optionally `--accelerate path-to-sdk-lapack.h`. Use defined text symbols from `nm`. The CSV separates declared coverage from symbol availability. An exported symbol alone cannot establish compatibility.
 
-To extend the supported set, add a shape and its allowed flags in the API plugin and update the routine documentation in `scripts/reference.ts`. Build the plugins and OpenBLAS. Refresh declarations with `npm run sync -- lapack packages/openblas/build/lapack/index.d.ts` or the corresponding BLAS command. On macOS, regenerate the Accelerate declarations and layout adapters with `node scripts/accelerate.ts` before rebuilding the providers. The generator reads the OpenBLAS ABI and the Apple SDK to obtain argument order and workspace queries. Review the workspace rules for each new routine. The conformance suites exercise every generated binding and reject undersized arrays.
+To extend the supported set, add a shape and its allowed flags in the API plugin and update the routine documentation in `scripts/reference.ts`. Build the plugins and OpenBLAS. Refresh BLAS declarations with `npm run sync -- blas packages/openblas/build/blas/index.d.ts`. LAPACK declarations combine several providers. See [packages/lapack](packages/lapack/README.md). On macOS, regenerate the Accelerate declarations and layout adapters with `node scripts/accelerate.ts` before rebuilding the providers. The generator reads the OpenBLAS ABI and the Apple SDK to obtain argument order and workspace queries. Review the workspace rules for each new routine. The conformance suites exercise every generated binding and reject undersized arrays.
 
 ## Development
 

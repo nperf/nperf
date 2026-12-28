@@ -11,12 +11,10 @@ import {
   dot,
   iamax,
   cgemm,
-  backend,
 } from '@nperf/blas'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' layout, padding, transposition and dispatch',
-    { skip: backend === 'cuda' },
     () => {
       const a = T.of(1, 4, 99, 2, 5, 99, 3, 6)
       const b = T.of(1, 2, 3, 99, 4, 5, 6)
@@ -107,7 +105,6 @@ import { cgemv, ConjTrans, cabs1 } from '@nperf/blas'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' complex conjugate dispatch',
-    { skip: backend === 'cuda' },
     () => {
       const out = new T(2)
       cgemv(

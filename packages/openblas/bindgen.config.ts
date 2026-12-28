@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { lapacke } from '@nperf/lapack/bindgen'
+import { available } from '../../shared/lapack.ts'
 
 const prefix =
   process.env.OPENBLAS_PREFIX ??
@@ -18,6 +18,12 @@ const options = {
   link: ['openblas'],
 }
 
+const lapack = {
+  ...options,
+  headers: ['lapack.h'],
+  link: process.platform === 'darwin' ? options.link : ['lapacke', 'openblas'],
+}
+
 export default [
   defineLibrary({
     ...options,
@@ -25,12 +31,5 @@ export default [
     headers: ['blas.h'],
     plugins: [cblas],
   }),
-  defineLibrary({
-    ...options,
-    name: 'lapack',
-    headers: ['lapack.h'],
-    plugins: [lapacke],
-    link:
-      process.platform === 'darwin' ? options.link : ['lapacke', 'openblas'],
-  }),
+  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(lapack)] }),
 ]

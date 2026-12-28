@@ -1,4 +1,4 @@
-import { shortName } from '../scripts/dispatch.ts'
+import { shortName, single } from '../scripts/dispatch.ts'
 import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -9,13 +9,13 @@ const api = []
 for (const pkg of ['blas', 'lapack']) {
   for (const [, name, params, type] of read(
     'packages/' + pkg + '/api.d.ts',
-  ).matchAll(/export declare function (\w+)\(([^)]*)\): (\w+);/g)) {
+  ).matchAll(/export declare function (\w+)\((.*)\): (\w+);/g)) {
     if (!/^(cblas_|LAPACKE_)/.test(name)) continue
     const raw = { ...routine(name, params), pkg, type }
     api.push(raw)
     const short = shortName(name)
     if (!api.some((r) => r.name === short)) {
-      const mixed = ['dsdot', 'sdsdot'].includes(short)
+      const mixed = single.test(short)
       api.push({
         ...raw,
         name: short,

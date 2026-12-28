@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { lapacke } from '@nperf/lapack/bindgen'
+import { available } from './lapack.ts'
 
 // Use the standard LP64 C declarations. Link directly to the vendor DSOs.
 export function vendor(name: 'aocl' | 'armpl') {
@@ -18,12 +18,15 @@ export function vendor(name: 'aocl' | 'armpl') {
     const lib = amd ? (blas ? 'blis' : 'flame') : 'armpl_lp64'
     if (!existsSync(dir + '/lib' + lib + '.so'))
       throw Error('Missing ' + lib + ' in ' + dir)
-    return defineLibrary({
-      name: kind,
+    const library = {
       headers: [kind + '.h'],
-      plugins: [blas ? cblas : lapacke],
       libraryDirs: [dir],
       link: [lib],
+    }
+    return defineLibrary({
+      ...library,
+      name: kind,
+      plugins: [blas ? cblas : available(library)],
     })
   })
 }

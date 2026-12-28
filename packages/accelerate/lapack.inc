@@ -4193,6 +4193,22 @@ int LAPACKE_dlaset(int layout, char uplo, int m, int n, double alpha, double bet
     return info;
 }
 
+int LAPACKE_claset(int layout, char uplo, int m, int n, __LAPACK_float_complex alpha, __LAPACK_float_complex beta, __LAPACK_float_complex * a, int lda){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    int info=0;
+    claset_(&uplo,&m,&n,&alpha,&beta,a,&lda);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zlaset(int layout, char uplo, int m, int n, __LAPACK_double_complex alpha, __LAPACK_double_complex beta, __LAPACK_double_complex * a, int lda){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    int info=0;
+    zlaset_(&uplo,&m,&n,&alpha,&beta,a,&lda);
+    RESTORE(a);
+    return info;
+}
+
 int LAPACKE_slascl(int layout, char type, int kl, int ku, float cfrom, float cto, int m, int n, float * a, int lda){
     DENSE(float,a,lda,m,n);
     int info=0;
@@ -13339,6 +13355,76 @@ int LAPACKE_dtfsm(int layout, char transr, char side, char uplo, char trans, cha
     return info;
 }
 
+int LAPACKE_ctfsm(int layout, char transr, char side, char uplo, char trans, char diag, int m, int n, __LAPACK_float_complex alpha, const __LAPACK_float_complex * a, __LAPACK_float_complex * b, int ldb){
+    int dim=(side=='L'?m:n), tall=dim|1, shortSide=(dim+1)/2;
+    int rows=transr=='N'?tall:shortSide, cols=transr=='N'?shortSide:tall, stride=cols;
+    DENSE(__LAPACK_float_complex,a,stride,rows,cols);
+    DENSE(__LAPACK_float_complex,b,ldb,m,n);
+    int info=0;
+    ctfsm_(&transr,&side,&uplo,&trans,&diag,&m,&n,&alpha,a,b,&ldb);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_ztfsm(int layout, char transr, char side, char uplo, char trans, char diag, int m, int n, __LAPACK_double_complex alpha, const __LAPACK_double_complex * a, __LAPACK_double_complex * b, int ldb){
+    int dim=(side=='L'?m:n), tall=dim|1, shortSide=(dim+1)/2;
+    int rows=transr=='N'?tall:shortSide, cols=transr=='N'?shortSide:tall, stride=cols;
+    DENSE(__LAPACK_double_complex,a,stride,rows,cols);
+    DENSE(__LAPACK_double_complex,b,ldb,m,n);
+    int info=0;
+    ztfsm_(&transr,&side,&uplo,&trans,&diag,&m,&n,&alpha,a,b,&ldb);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_csyr(int layout, char uplo, int n, __LAPACK_float_complex alpha, const __LAPACK_float_complex * x, int incx, __LAPACK_float_complex * a, int lda){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    int info=0;
+    csyr_(&uplo,&n,&alpha,x,&incx,a,&lda);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zsyr(int layout, char uplo, int n, __LAPACK_double_complex alpha, const __LAPACK_double_complex * x, int incx, __LAPACK_double_complex * a, int lda){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    int info=0;
+    zsyr_(&uplo,&n,&alpha,x,&incx,a,&lda);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_slarfx(int layout, char side, int m, int n, const float * v, float tau, float * c, int ldc, float * work){
+    DENSE(float,c,ldc,m,n);
+    int info=0;
+    slarfx_(&side,&m,&n,v,&tau,c,&ldc,work);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_dlarfx(int layout, char side, int m, int n, const double * v, double tau, double * c, int ldc, double * work){
+    DENSE(double,c,ldc,m,n);
+    int info=0;
+    dlarfx_(&side,&m,&n,v,&tau,c,&ldc,work);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_clarfx(int layout, char side, int m, int n, const __LAPACK_float_complex * v, __LAPACK_float_complex tau, __LAPACK_float_complex * c, int ldc, __LAPACK_float_complex * work){
+    DENSE(__LAPACK_float_complex,c,ldc,m,n);
+    int info=0;
+    clarfx_(&side,&m,&n,v,&tau,c,&ldc,work);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_zlarfx(int layout, char side, int m, int n, const __LAPACK_double_complex * v, __LAPACK_double_complex tau, __LAPACK_double_complex * c, int ldc, __LAPACK_double_complex * work){
+    DENSE(__LAPACK_double_complex,c,ldc,m,n);
+    int info=0;
+    zlarfx_(&side,&m,&n,v,&tau,c,&ldc,work);
+    RESTORE(c);
+    return info;
+}
+
 int LAPACKE_sgbbrd(int layout, char vect, int m, int n, int ncc, int kl, int ku, float * ab, int ldab, float * d, float * e, float * q, int ldq, float * pt, int ldpt, float * c, int ldc){
     DENSE(float,ab,ldab,((kl+ku)+1),n);
     DENSE(float,q,ldq,m,m);
@@ -13998,5 +14084,2505 @@ int LAPACKE_zggbak(int layout, char job, char side, int n, int ilo, int ihi, con
     int info=0;
     zggbak_(&job,&side,&n,&ilo,&ihi,lscale,rscale,&m,v,&ldv,&info);
     RESTORE(v);
+    return info;
+}
+
+int LAPACKE_sgees(int layout, char jobvs, char sort, int (*select)(const float *,const float *), int n, float * a, int lda, int * sdim, float * wr, float * wi, float * vs, int ldvs){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    sgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,wr,wi,vs,&ldvs,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    sgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,wr,wi,vs,&ldvs,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_dgees(int layout, char jobvs, char sort, int (*select)(const double *,const double *), int n, double * a, int lda, int * sdim, double * wr, double * wi, double * vs, int ldvs){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    dgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,wr,wi,vs,&ldvs,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    dgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,wr,wi,vs,&ldvs,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_sgeesx(int layout, char jobvs, char sort, int (*select)(const float *,const float *), char sense, int n, float * a, int lda, int * sdim, float * wr, float * wi, float * vs, int ldvs, float * rconde, float * rcondv){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    sgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,wr,wi,vs,&ldvs,rconde,rcondv,&qwork,&lwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    sgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,wr,wi,vs,&ldvs,rconde,rcondv,work,&lwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_dgeesx(int layout, char jobvs, char sort, int (*select)(const double *,const double *), char sense, int n, double * a, int lda, int * sdim, double * wr, double * wi, double * vs, int ldvs, double * rconde, double * rcondv){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    dgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,wr,wi,vs,&ldvs,rconde,rcondv,&qwork,&lwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    dgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,wr,wi,vs,&ldvs,rconde,rcondv,work,&lwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_sgges(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const float *,const float *,const float *), int n, float * a, int lda, float * b, int ldb, int * sdim, float * alphar, float * alphai, float * beta, float * vsl, int ldvsl, float * vsr, int ldvsr){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,b,ldb,n,n);
+    DENSE(float,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(float,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    sgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    sgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_dgges(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const double *,const double *,const double *), int n, double * a, int lda, double * b, int ldb, int * sdim, double * alphar, double * alphai, double * beta, double * vsl, int ldvsl, double * vsr, int ldvsr){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,n);
+    DENSE(double,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(double,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    dgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    dgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_sgges3(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const float *,const float *,const float *), int n, float * a, int lda, float * b, int ldb, int * sdim, float * alphar, float * alphai, float * beta, float * vsl, int ldvsl, float * vsr, int ldvsr){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,b,ldb,n,n);
+    DENSE(float,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(float,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    sgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    sgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_dgges3(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const double *,const double *,const double *), int n, double * a, int lda, double * b, int ldb, int * sdim, double * alphar, double * alphai, double * beta, double * vsl, int ldvsl, double * vsr, int ldvsr){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,n);
+    DENSE(double,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(double,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qbwork={0};
+    dgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    TEMP(int,bwork,8ULL*n);
+    dgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_sggesx(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const float *,const float *,const float *), char sense, int n, float * a, int lda, float * b, int ldb, int * sdim, float * alphar, float * alphai, float * beta, float * vsl, int ldvsl, float * vsr, int ldvsr, float * rconde, float * rcondv){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,b,ldb,n,n);
+    DENSE(float,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(float,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    sggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,&qwork,&lwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    sggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,work,&lwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_dggesx(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const double *,const double *,const double *), char sense, int n, double * a, int lda, double * b, int ldb, int * sdim, double * alphar, double * alphai, double * beta, double * vsl, int ldvsl, double * vsr, int ldvsr, double * rconde, double * rcondv){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,n);
+    DENSE(double,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(double,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    dggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,&qwork,&lwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    dggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alphar,alphai,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,work,&lwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_cgees(int layout, char jobvs, char sort, int (*select)(const _Complex float *), int n, __LAPACK_float_complex * a, int lda, int * sdim, __LAPACK_float_complex * w, __LAPACK_float_complex * vs, int ldvs){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qbwork={0};
+    cgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,w,vs,&ldvs,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    cgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,w,vs,&ldvs,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_zgees(int layout, char jobvs, char sort, int (*select)(const _Complex double *), int n, __LAPACK_double_complex * a, int lda, int * sdim, __LAPACK_double_complex * w, __LAPACK_double_complex * vs, int ldvs){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qbwork={0};
+    zgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,w,vs,&ldvs,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    zgees_(&jobvs,&sort,(void *)select,&n,a,&lda,sdim,w,vs,&ldvs,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_cgeesx(int layout, char jobvs, char sort, int (*select)(const _Complex float *), char sense, int n, __LAPACK_float_complex * a, int lda, int * sdim, __LAPACK_float_complex * w, __LAPACK_float_complex * vs, int ldvs, float * rconde, float * rcondv){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qbwork={0};
+    cgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,w,vs,&ldvs,rconde,rcondv,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    cgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,w,vs,&ldvs,rconde,rcondv,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_zgeesx(int layout, char jobvs, char sort, int (*select)(const _Complex double *), char sense, int n, __LAPACK_double_complex * a, int lda, int * sdim, __LAPACK_double_complex * w, __LAPACK_double_complex * vs, int ldvs, double * rconde, double * rcondv){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,vs,ldvs,(jobvs=='V'?n:1),(jobvs=='V'?n:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qbwork={0};
+    zgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,w,vs,&ldvs,rconde,rcondv,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    zgeesx_(&jobvs,&sort,(void *)select,&sense,&n,a,&lda,sdim,w,vs,&ldvs,rconde,rcondv,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(vs);
+    return info;
+}
+
+int LAPACKE_cgges(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex float *,const _Complex float *), int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, int * sdim, __LAPACK_float_complex * alpha, __LAPACK_float_complex * beta, __LAPACK_float_complex * vsl, int ldvsl, __LAPACK_float_complex * vsr, int ldvsr){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,n);
+    DENSE(__LAPACK_float_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_float_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qbwork={0};
+    cgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    cgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_zgges(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex double *,const _Complex double *), int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, int * sdim, __LAPACK_double_complex * alpha, __LAPACK_double_complex * beta, __LAPACK_double_complex * vsl, int ldvsl, __LAPACK_double_complex * vsr, int ldvsr){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,n);
+    DENSE(__LAPACK_double_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_double_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qbwork={0};
+    zgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    zgges_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_cgges3(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex float *,const _Complex float *), int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, int * sdim, __LAPACK_float_complex * alpha, __LAPACK_float_complex * beta, __LAPACK_float_complex * vsl, int ldvsl, __LAPACK_float_complex * vsr, int ldvsr){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,n);
+    DENSE(__LAPACK_float_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_float_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qbwork={0};
+    cgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    cgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_zgges3(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex double *,const _Complex double *), int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, int * sdim, __LAPACK_double_complex * alpha, __LAPACK_double_complex * beta, __LAPACK_double_complex * vsl, int ldvsl, __LAPACK_double_complex * vsr, int ldvsr){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,n);
+    DENSE(__LAPACK_double_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_double_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qbwork={0};
+    zgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,&qwork,&lwork,&qrwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n);
+    TEMP(int,bwork,8ULL*n);
+    zgges3_(&jobvsl,&jobvsr,&sort,(void *)selctg,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,work,&lwork,rwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_cggesx(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex float *,const _Complex float *), char sense, int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, int * sdim, __LAPACK_float_complex * alpha, __LAPACK_float_complex * beta, __LAPACK_float_complex * vsl, int ldvsl, __LAPACK_float_complex * vsr, int ldvsr, float * rconde, float * rcondv){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,n);
+    DENSE(__LAPACK_float_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_float_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    cggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,&qwork,&lwork,&qrwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    cggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,work,&lwork,rwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_zggesx(int layout, char jobvsl, char jobvsr, char sort, int (*selctg)(const _Complex double *,const _Complex double *), char sense, int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, int * sdim, __LAPACK_double_complex * alpha, __LAPACK_double_complex * beta, __LAPACK_double_complex * vsl, int ldvsl, __LAPACK_double_complex * vsr, int ldvsr, double * rconde, double * rcondv){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,n);
+    DENSE(__LAPACK_double_complex,vsl,ldvsl,(jobvsl=='V'?n:1),(jobvsl=='V'?n:1));
+    DENSE(__LAPACK_double_complex,vsr,ldvsr,(jobvsr=='V'?n:1),(jobvsr=='V'?n:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qiwork={0};
+    int liwork=-1;
+    int qbwork={0};
+    zggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,&qwork,&lwork,&qrwork,&qiwork,&liwork,&qbwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n);
+    int niwork; memcpy(&niwork,&qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    TEMP(int,bwork,8ULL*n);
+    zggesx_(&jobvsl,&jobvsr,&sort,(void *)selctg,&sense,&n,a,&lda,b,&ldb,sdim,alpha,beta,vsl,&ldvsl,vsr,&ldvsr,rconde,rcondv,work,&lwork,rwork,iwork,&liwork,bwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(vsl);
+    RESTORE(vsr);
+    return info;
+}
+
+int LAPACKE_sgejsv(int layout, char joba, char jobu, char jobv, char jobr, char jobt, char jobp, int m, int n, float * a, int lda, float * sva, float * u, int ldu, float * v, int ldv, float * stat, int * istat){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,u,ldu,(jobu=='N'?1:m),(jobu=='N'?1:(jobu=='F'?m:n)));
+    DENSE(float,v,ldv,(jobv=='N'?1:n),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+2ULL*n*n+7ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(float,work,2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(int,iwork,m+3ULL*n+4);
+    sgejsv_(&joba,&jobu,&jobv,&jobr,&jobt,&jobp,&m,&n,a,&lda,sva,u,&ldu,v,&ldv,work,&lwork,iwork,&info);
+    memcpy(stat,work,7*sizeof(*stat));
+    memcpy(istat,iwork,3*sizeof(int));
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_dgejsv(int layout, char joba, char jobu, char jobv, char jobr, char jobt, char jobp, int m, int n, double * a, int lda, double * sva, double * u, int ldu, double * v, int ldv, double * stat, int * istat){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,u,ldu,(jobu=='N'?1:m),(jobu=='N'?1:(jobu=='F'?m:n)));
+    DENSE(double,v,ldv,(jobv=='N'?1:n),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+2ULL*n*n+7ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(double,work,2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(int,iwork,m+3ULL*n+4);
+    dgejsv_(&joba,&jobu,&jobv,&jobr,&jobt,&jobp,&m,&n,a,&lda,sva,u,&ldu,v,&ldv,work,&lwork,iwork,&info);
+    memcpy(stat,work,7*sizeof(*stat));
+    memcpy(istat,iwork,3*sizeof(int));
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_cgejsv(int layout, char joba, char jobu, char jobv, char jobr, char jobt, char jobp, int m, int n, __LAPACK_float_complex * a, int lda, float * sva, __LAPACK_float_complex * u, int ldu, __LAPACK_float_complex * v, int ldv, float * stat, int * istat){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,u,ldu,(jobu=='N'?1:m),(jobu=='N'?1:(jobu=='F'?m:n)));
+    DENSE(__LAPACK_float_complex,v,ldv,(jobv=='N'?1:n),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+2ULL*n*n+7ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+2ULL*n*n+7ULL*n+7);
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lrwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(__LAPACK_float_complex,cwork,2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(float,rwork,2ULL*m+3ULL*n+7);
+    TEMP(int,iwork,m+3ULL*n+4);
+    cgejsv_(&joba,&jobu,&jobv,&jobr,&jobt,&jobp,&m,&n,a,&lda,sva,u,&ldu,v,&ldv,cwork,&lwork,rwork,&lrwork,iwork,&info);
+    memcpy(stat,rwork,7*sizeof(*stat));
+    memcpy(istat,iwork,3*sizeof(int));
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_zgejsv(int layout, char joba, char jobu, char jobv, char jobr, char jobt, char jobp, int m, int n, __LAPACK_double_complex * a, int lda, double * sva, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, double * stat, int * istat){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,u,ldu,(jobu=='N'?1:m),(jobu=='N'?1:(jobu=='F'?m:n)));
+    DENSE(__LAPACK_double_complex,v,ldv,(jobv=='N'?1:n),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+2ULL*n*n+7ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+2ULL*n*n+7ULL*n+7);
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lrwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(__LAPACK_double_complex,cwork,2ULL*m+2ULL*n*n+7ULL*n+7);
+    TEMP(double,rwork,2ULL*m+3ULL*n+7);
+    TEMP(int,iwork,m+3ULL*n+4);
+    zgejsv_(&joba,&jobu,&jobv,&jobr,&jobt,&jobp,&m,&n,a,&lda,sva,u,&ldu,v,&ldv,cwork,&lwork,rwork,&lrwork,iwork,&info);
+    memcpy(stat,rwork,7*sizeof(*stat));
+    memcpy(istat,iwork,3*sizeof(int));
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_sgesvj(int layout, char joba, char jobu, char jobv, int m, int n, float * a, int lda, float * sva, int mv, float * v, int ldv, float * stat){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,v,ldv,(jobv=='V'?n:(jobv=='A'?mv:1)),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(float,work,2ULL*m+3ULL*n+7);
+    work[0]=stat[0];
+    sgesvj_(&joba,&jobu,&jobv,&m,&n,a,&lda,sva,&mv,v,&ldv,work,&lwork,&info);
+    memcpy(stat,work,6*sizeof(*stat));
+    RESTORE(a);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_dgesvj(int layout, char joba, char jobu, char jobv, int m, int n, double * a, int lda, double * sva, int mv, double * v, int ldv, double * stat){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,v,ldv,(jobv=='V'?n:(jobv=='A'?mv:1)),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(double,work,2ULL*m+3ULL*n+7);
+    work[0]=stat[0];
+    dgesvj_(&joba,&jobu,&jobv,&m,&n,a,&lda,sva,&mv,v,&ldv,work,&lwork,&info);
+    memcpy(stat,work,6*sizeof(*stat));
+    RESTORE(a);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_cgesvj(int layout, char joba, char jobu, char jobv, int m, int n, __LAPACK_float_complex * a, int lda, float * sva, int mv, __LAPACK_float_complex * v, int ldv, float * stat){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,v,ldv,(jobv=='V'?n:(jobv=='A'?mv:1)),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+3ULL*n+7);
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lrwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(__LAPACK_float_complex,cwork,2ULL*m+3ULL*n+7);
+    TEMP(float,rwork,2ULL*m+3ULL*n+7);
+    rwork[0]=stat[0];
+    cgesvj_(&joba,&jobu,&jobv,&m,&n,a,&lda,sva,&mv,v,&ldv,cwork,&lwork,rwork,&lrwork,&info);
+    memcpy(stat,rwork,6*sizeof(*stat));
+    RESTORE(a);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_zgesvj(int layout, char joba, char jobu, char jobv, int m, int n, __LAPACK_double_complex * a, int lda, double * sva, int mv, __LAPACK_double_complex * v, int ldv, double * stat){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,v,ldv,(jobv=='V'?n:(jobv=='A'?mv:1)),(jobv=='N'?1:n));
+    int info=0;
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lwork=(int)(2ULL*m+3ULL*n+7);
+    if(2ULL*m+3ULL*n+7>INT_MAX) return -1010;
+    int lrwork=(int)(2ULL*m+3ULL*n+7);
+    TEMP(__LAPACK_double_complex,cwork,2ULL*m+3ULL*n+7);
+    TEMP(double,rwork,2ULL*m+3ULL*n+7);
+    rwork[0]=stat[0];
+    zgesvj_(&joba,&jobu,&jobv,&m,&n,a,&lda,sva,&mv,v,&ldv,cwork,&lwork,rwork,&lrwork,&info);
+    memcpy(stat,rwork,6*sizeof(*stat));
+    RESTORE(a);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_sgesvdq(int layout, char joba, char jobp, char jobr, char jobu, char jobv, int m, int n, float * a, int lda, float * s, float * u, int ldu, float * v, int ldv, int * numrank){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,u,ldu,(jobu=='N'?1:(jobu=='F'?n:m)),(jobu=='N'?1:(jobu=='A'?m:n)));
+    DENSE(float,v,ldv,(joba=='E'?n:(jobv=='N'?1:n)),(joba=='E'?n:(jobv=='N'?1:n)));
+    int info=0;
+    float qwork[2]={0};
+    int lwork=-1;
+    float qrwork[2]={0};
+    int lrwork=-1;
+    int qiwork[2]={0};
+    int liwork=-1;
+    sgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,qiwork,&liwork,qwork,&lwork,qrwork,&lrwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    float nrwork; memcpy(&nrwork,qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    lrwork=MAXIMUM(2,lrwork);
+    TEMP(float,rwork,lrwork);
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    sgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,iwork,&liwork,work,&lwork,rwork,&lrwork,&info);
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_dgesvdq(int layout, char joba, char jobp, char jobr, char jobu, char jobv, int m, int n, double * a, int lda, double * s, double * u, int ldu, double * v, int ldv, int * numrank){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,u,ldu,(jobu=='N'?1:(jobu=='F'?n:m)),(jobu=='N'?1:(jobu=='A'?m:n)));
+    DENSE(double,v,ldv,(joba=='E'?n:(jobv=='N'?1:n)),(joba=='E'?n:(jobv=='N'?1:n)));
+    int info=0;
+    double qwork[2]={0};
+    int lwork=-1;
+    double qrwork[2]={0};
+    int lrwork=-1;
+    int qiwork[2]={0};
+    int liwork=-1;
+    dgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,qiwork,&liwork,qwork,&lwork,qrwork,&lrwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    double nrwork; memcpy(&nrwork,qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    lrwork=MAXIMUM(2,lrwork);
+    TEMP(double,rwork,lrwork);
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    dgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,iwork,&liwork,work,&lwork,rwork,&lrwork,&info);
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_cgesvdq(int layout, char joba, char jobp, char jobr, char jobu, char jobv, int m, int n, __LAPACK_float_complex * a, int lda, float * s, __LAPACK_float_complex * u, int ldu, __LAPACK_float_complex * v, int ldv, int * numrank){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,u,ldu,(jobu=='N'?1:(jobu=='F'?n:m)),(jobu=='N'?1:(jobu=='A'?m:n)));
+    DENSE(__LAPACK_float_complex,v,ldv,(joba=='E'?n:(jobv=='N'?1:n)),(joba=='E'?n:(jobv=='N'?1:n)));
+    int info=0;
+    __LAPACK_float_complex qcwork[2]={0};
+    int lcwork=-1;
+    float qrwork[2]={0};
+    int lrwork=-1;
+    int qiwork[2]={0};
+    int liwork=-1;
+    cgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,qiwork,&liwork,qcwork,&lcwork,qrwork,&lrwork,&info);
+    if(info) return info;
+    float ncwork; memcpy(&ncwork,qcwork,sizeof(ncwork));
+    if(!(ncwork>=1 && (double)ncwork<=INT_MAX)) return -1010;
+    lcwork=(int)ncwork;
+    TEMP(__LAPACK_float_complex,cwork,lcwork);
+    float nrwork; memcpy(&nrwork,qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    lrwork=MAXIMUM(2,lrwork);
+    TEMP(float,rwork,lrwork);
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    cgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,iwork,&liwork,cwork,&lcwork,rwork,&lrwork,&info);
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_zgesvdq(int layout, char joba, char jobp, char jobr, char jobu, char jobv, int m, int n, __LAPACK_double_complex * a, int lda, double * s, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, int * numrank){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,u,ldu,(jobu=='N'?1:(jobu=='F'?n:m)),(jobu=='N'?1:(jobu=='A'?m:n)));
+    DENSE(__LAPACK_double_complex,v,ldv,(joba=='E'?n:(jobv=='N'?1:n)),(joba=='E'?n:(jobv=='N'?1:n)));
+    int info=0;
+    __LAPACK_double_complex qcwork[2]={0};
+    int lcwork=-1;
+    double qrwork[2]={0};
+    int lrwork=-1;
+    int qiwork[2]={0};
+    int liwork=-1;
+    zgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,qiwork,&liwork,qcwork,&lcwork,qrwork,&lrwork,&info);
+    if(info) return info;
+    double ncwork; memcpy(&ncwork,qcwork,sizeof(ncwork));
+    if(!(ncwork>=1 && (double)ncwork<=INT_MAX)) return -1010;
+    lcwork=(int)ncwork;
+    TEMP(__LAPACK_double_complex,cwork,lcwork);
+    double nrwork; memcpy(&nrwork,qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    lrwork=MAXIMUM(2,lrwork);
+    TEMP(double,rwork,lrwork);
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    zgesvdq_(&joba,&jobp,&jobr,&jobu,&jobv,&m,&n,a,&lda,s,u,&ldu,v,&ldv,numrank,iwork,&liwork,cwork,&lcwork,rwork,&lrwork,&info);
+    RESTORE(a);
+    RESTORE(u);
+    RESTORE(v);
+    return info;
+}
+
+int LAPACKE_sgemqr(int layout, char side, char trans, int m, int n, int k, const float * a, int lda, const float * t, int tsize, float * c, int ldc){
+    DENSE(float,a,lda,(side=='L'?m:n),k);
+    DENSE(float,c,ldc,m,n);
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    sgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    sgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_dgemqr(int layout, char side, char trans, int m, int n, int k, const double * a, int lda, const double * t, int tsize, double * c, int ldc){
+    DENSE(double,a,lda,(side=='L'?m:n),k);
+    DENSE(double,c,ldc,m,n);
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_cgemqr(int layout, char side, char trans, int m, int n, int k, const __LAPACK_float_complex * a, int lda, const __LAPACK_float_complex * t, int tsize, __LAPACK_float_complex * c, int ldc){
+    DENSE(__LAPACK_float_complex,a,lda,(side=='L'?m:n),k);
+    DENSE(__LAPACK_float_complex,c,ldc,m,n);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    cgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    cgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_zgemqr(int layout, char side, char trans, int m, int n, int k, const __LAPACK_double_complex * a, int lda, const __LAPACK_double_complex * t, int tsize, __LAPACK_double_complex * c, int ldc){
+    DENSE(__LAPACK_double_complex,a,lda,(side=='L'?m:n),k);
+    DENSE(__LAPACK_double_complex,c,ldc,m,n);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zgemqr_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_sgemlq(int layout, char side, char trans, int m, int n, int k, const float * a, int lda, const float * t, int tsize, float * c, int ldc){
+    DENSE(float,a,lda,k,(side=='L'?m:n));
+    DENSE(float,c,ldc,m,n);
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    sgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    sgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_dgemlq(int layout, char side, char trans, int m, int n, int k, const double * a, int lda, const double * t, int tsize, double * c, int ldc){
+    DENSE(double,a,lda,k,(side=='L'?m:n));
+    DENSE(double,c,ldc,m,n);
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_cgemlq(int layout, char side, char trans, int m, int n, int k, const __LAPACK_float_complex * a, int lda, const __LAPACK_float_complex * t, int tsize, __LAPACK_float_complex * c, int ldc){
+    DENSE(__LAPACK_float_complex,a,lda,k,(side=='L'?m:n));
+    DENSE(__LAPACK_float_complex,c,ldc,m,n);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    cgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    cgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_zgemlq(int layout, char side, char trans, int m, int n, int k, const __LAPACK_double_complex * a, int lda, const __LAPACK_double_complex * t, int tsize, __LAPACK_double_complex * c, int ldc){
+    DENSE(__LAPACK_double_complex,a,lda,k,(side=='L'?m:n));
+    DENSE(__LAPACK_double_complex,c,ldc,m,n);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zgemlq_(&side,&trans,&m,&n,&k,a,&lda,t,&tsize,c,&ldc,work,&lwork,&info);
+    RESTORE(c);
+    return info;
+}
+
+int LAPACKE_sorgtsqr_row(int layout, int m, int n, int mb, int nb, float * a, int lda, const float * t, int ldt){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,t,ldt,nb,(n*MAXIMUM(1,(((m-n)+((mb-n)-1))/(mb-n)))));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    sorgtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    sorgtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_dorgtsqr_row(int layout, int m, int n, int mb, int nb, double * a, int lda, const double * t, int ldt){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,t,ldt,nb,(n*MAXIMUM(1,(((m-n)+((mb-n)-1))/(mb-n)))));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dorgtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dorgtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_cungtsqr_row(int layout, int m, int n, int mb, int nb, __LAPACK_float_complex * a, int lda, const __LAPACK_float_complex * t, int ldt){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,t,ldt,nb,(n*MAXIMUM(1,(((m-n)+((mb-n)-1))/(mb-n)))));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    cungtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    cungtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zungtsqr_row(int layout, int m, int n, int mb, int nb, __LAPACK_double_complex * a, int lda, const __LAPACK_double_complex * t, int ldt){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,t,ldt,nb,(n*MAXIMUM(1,(((m-n)+((mb-n)-1))/(mb-n)))));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zungtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zungtsqr_row_(&m,&n,&mb,&nb,a,&lda,t,&ldt,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_shsein(int layout, char job, char eigsrc, char initv, int * select, int n, const float * h, int ldh, float * wr, const float * wi, float * vl, int ldvl, float * vr, int ldvr, int mm, int * m, int * ifaill, int * ifailr){
+    DENSE(float,h,ldh,n,n);
+    DENSE(float,vl,ldvl,n,mm);
+    DENSE(float,vr,ldvr,n,mm);
+    int info=0;
+    TEMP(float,work,(size_t)n*(n+2ULL));
+    shsein_(&job,&eigsrc,&initv,select,&n,h,&ldh,wr,wi,vl,&ldvl,vr,&ldvr,&mm,m,work,ifaill,ifailr,&info);
+    RESTORE(vl);
+    RESTORE(vr);
+    return info;
+}
+
+int LAPACKE_dhsein(int layout, char job, char eigsrc, char initv, int * select, int n, const double * h, int ldh, double * wr, const double * wi, double * vl, int ldvl, double * vr, int ldvr, int mm, int * m, int * ifaill, int * ifailr){
+    DENSE(double,h,ldh,n,n);
+    DENSE(double,vl,ldvl,n,mm);
+    DENSE(double,vr,ldvr,n,mm);
+    int info=0;
+    TEMP(double,work,(size_t)n*(n+2ULL));
+    dhsein_(&job,&eigsrc,&initv,select,&n,h,&ldh,wr,wi,vl,&ldvl,vr,&ldvr,&mm,m,work,ifaill,ifailr,&info);
+    RESTORE(vl);
+    RESTORE(vr);
+    return info;
+}
+
+int LAPACKE_chsein(int layout, char job, char eigsrc, char initv, const int * select, int n, const __LAPACK_float_complex * h, int ldh, __LAPACK_float_complex * w, __LAPACK_float_complex * vl, int ldvl, __LAPACK_float_complex * vr, int ldvr, int mm, int * m, int * ifaill, int * ifailr){
+    DENSE(__LAPACK_float_complex,h,ldh,n,n);
+    DENSE(__LAPACK_float_complex,vl,ldvl,n,mm);
+    DENSE(__LAPACK_float_complex,vr,ldvr,n,mm);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,(size_t)n*(n+2ULL));
+    TEMP(float,rwork,n);
+    chsein_(&job,&eigsrc,&initv,select,&n,h,&ldh,w,vl,&ldvl,vr,&ldvr,&mm,m,work,rwork,ifaill,ifailr,&info);
+    RESTORE(vl);
+    RESTORE(vr);
+    return info;
+}
+
+int LAPACKE_zhsein(int layout, char job, char eigsrc, char initv, const int * select, int n, const __LAPACK_double_complex * h, int ldh, __LAPACK_double_complex * w, __LAPACK_double_complex * vl, int ldvl, __LAPACK_double_complex * vr, int ldvr, int mm, int * m, int * ifaill, int * ifailr){
+    DENSE(__LAPACK_double_complex,h,ldh,n,n);
+    DENSE(__LAPACK_double_complex,vl,ldvl,n,mm);
+    DENSE(__LAPACK_double_complex,vr,ldvr,n,mm);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,(size_t)n*(n+2ULL));
+    TEMP(double,rwork,n);
+    zhsein_(&job,&eigsrc,&initv,select,&n,h,&ldh,w,vl,&ldvl,vr,&ldvr,&mm,m,work,rwork,ifaill,ifailr,&info);
+    RESTORE(vl);
+    RESTORE(vr);
+    return info;
+}
+
+int LAPACKE_sstein(int layout, int n, const float * d, const float * e, int m, const float * w, const int * iblock, const int * isplit, float * z, int ldz, int * ifailv){
+    DENSE(float,z,ldz,n,m);
+    int info=0;
+    TEMP(float,work,5ULL*n);
+    TEMP(int,iwork,5ULL*n);
+    sstein_(&n,d,e,&m,w,iblock,isplit,z,&ldz,work,iwork,ifailv,&info);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_dstein(int layout, int n, const double * d, const double * e, int m, const double * w, const int * iblock, const int * isplit, double * z, int ldz, int * ifailv){
+    DENSE(double,z,ldz,n,m);
+    int info=0;
+    TEMP(double,work,5ULL*n);
+    TEMP(int,iwork,5ULL*n);
+    dstein_(&n,d,e,&m,w,iblock,isplit,z,&ldz,work,iwork,ifailv,&info);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_cstein(int layout, int n, const float * d, const float * e, int m, const float * w, const int * iblock, const int * isplit, __LAPACK_float_complex * z, int ldz, int * ifailv){
+    DENSE(__LAPACK_float_complex,z,ldz,n,m);
+    int info=0;
+    TEMP(float,work,5ULL*n);
+    TEMP(int,iwork,5ULL*n);
+    cstein_(&n,d,e,&m,w,iblock,isplit,z,&ldz,work,iwork,ifailv,&info);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_zstein(int layout, int n, const double * d, const double * e, int m, const double * w, const int * iblock, const int * isplit, __LAPACK_double_complex * z, int ldz, int * ifailv){
+    DENSE(__LAPACK_double_complex,z,ldz,n,m);
+    int info=0;
+    TEMP(double,work,5ULL*n);
+    TEMP(int,iwork,5ULL*n);
+    zstein_(&n,d,e,&m,w,iblock,isplit,z,&ldz,work,iwork,ifailv,&info);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_stgsja(int layout, char jobu, char jobv, char jobq, int m, int p, int n, int k, int l, float * a, int lda, float * b, int ldb, float tola, float tolb, float * alpha, float * beta, float * u, int ldu, float * v, int ldv, float * q, int ldq, int * ncycle){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,b,ldb,p,n);
+    DENSE(float,u,ldu,m,m);
+    DENSE(float,v,ldv,p,p);
+    DENSE(float,q,ldq,n,n);
+    int info=0;
+    TEMP(float,work,2ULL*n);
+    stgsja_(&jobu,&jobv,&jobq,&m,&p,&n,&k,&l,a,&lda,b,&ldb,&tola,&tolb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,ncycle,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_dtgsja(int layout, char jobu, char jobv, char jobq, int m, int p, int n, int k, int l, double * a, int lda, double * b, int ldb, double tola, double tolb, double * alpha, double * beta, double * u, int ldu, double * v, int ldv, double * q, int ldq, int * ncycle){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,b,ldb,p,n);
+    DENSE(double,u,ldu,m,m);
+    DENSE(double,v,ldv,p,p);
+    DENSE(double,q,ldq,n,n);
+    int info=0;
+    TEMP(double,work,2ULL*n);
+    dtgsja_(&jobu,&jobv,&jobq,&m,&p,&n,&k,&l,a,&lda,b,&ldb,&tola,&tolb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,ncycle,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_ctgsja(int layout, char jobu, char jobv, char jobq, int m, int p, int n, int k, int l, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, float tola, float tolb, float * alpha, float * beta, __LAPACK_float_complex * u, int ldu, __LAPACK_float_complex * v, int ldv, __LAPACK_float_complex * q, int ldq, int * ncycle){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,b,ldb,p,n);
+    DENSE(__LAPACK_float_complex,u,ldu,m,m);
+    DENSE(__LAPACK_float_complex,v,ldv,p,p);
+    DENSE(__LAPACK_float_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,2ULL*n);
+    ctgsja_(&jobu,&jobv,&jobq,&m,&p,&n,&k,&l,a,&lda,b,&ldb,&tola,&tolb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,ncycle,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_ztgsja(int layout, char jobu, char jobv, char jobq, int m, int p, int n, int k, int l, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, double tola, double tolb, double * alpha, double * beta, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, __LAPACK_double_complex * q, int ldq, int * ncycle){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,b,ldb,p,n);
+    DENSE(__LAPACK_double_complex,u,ldu,m,m);
+    DENSE(__LAPACK_double_complex,v,ldv,p,p);
+    DENSE(__LAPACK_double_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,2ULL*n);
+    ztgsja_(&jobu,&jobv,&jobq,&m,&p,&n,&k,&l,a,&lda,b,&ldb,&tola,&tolb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,ncycle,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_dsgesv(int layout, int n, int nrhs, double * a, int lda, int * ipiv, double * b, int ldb, double * x, int ldx, int * iter){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,nrhs);
+    DENSE(double,x,ldx,n,nrhs);
+    int info=0;
+    TEMP(double,work,(size_t)n*nrhs);
+    TEMP(float,swork,(size_t)n*((size_t)n+nrhs));
+    dsgesv_(&n,&nrhs,a,&lda,ipiv,b,&ldb,x,&ldx,work,swork,iter,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(x);
+    return info;
+}
+
+int LAPACKE_zcgesv(int layout, int n, int nrhs, __LAPACK_double_complex * a, int lda, int * ipiv, __LAPACK_double_complex * b, int ldb, __LAPACK_double_complex * x, int ldx, int * iter){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    DENSE(__LAPACK_double_complex,x,ldx,n,nrhs);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,(size_t)n*nrhs);
+    TEMP(double,rwork,(size_t)n*nrhs);
+    TEMP(__LAPACK_float_complex,swork,(size_t)n*((size_t)n+nrhs));
+    zcgesv_(&n,&nrhs,a,&lda,ipiv,b,&ldb,x,&ldx,work,swork,rwork,iter,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(x);
+    return info;
+}
+
+int LAPACKE_dsposv(int layout, char uplo, int n, int nrhs, double * a, int lda, double * b, int ldb, double * x, int ldx, int * iter){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,nrhs);
+    DENSE(double,x,ldx,n,nrhs);
+    int info=0;
+    TEMP(double,work,(size_t)n*nrhs);
+    TEMP(float,swork,(size_t)n*((size_t)n+nrhs));
+    dsposv_(&uplo,&n,&nrhs,a,&lda,b,&ldb,x,&ldx,work,swork,iter,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(x);
+    return info;
+}
+
+int LAPACKE_zcposv(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, __LAPACK_double_complex * x, int ldx, int * iter){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    DENSE(__LAPACK_double_complex,x,ldx,n,nrhs);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,(size_t)n*nrhs);
+    TEMP(double,rwork,(size_t)n*nrhs);
+    TEMP(__LAPACK_float_complex,swork,(size_t)n*((size_t)n+nrhs));
+    zcposv_(&uplo,&n,&nrhs,a,&lda,b,&ldb,x,&ldx,work,swork,rwork,iter,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(x);
+    return info;
+}
+
+int LAPACKE_dlag2s(int layout, int m, int n, const double * a, int lda, float * sa, int ldsa){
+    DENSE(double,a,lda,m,n);
+    DENSE(float,sa,ldsa,m,n);
+    int info=0;
+    dlag2s_(&m,&n,a,&lda,sa,&ldsa,&info);
+    RESTORE(sa);
+    return info;
+}
+
+int LAPACKE_slag2d(int layout, int m, int n, const float * sa, int ldsa, double * a, int lda){
+    DENSE(float,sa,ldsa,m,n);
+    DENSE(double,a,lda,m,n);
+    int info=0;
+    slag2d_(&m,&n,sa,&ldsa,a,&lda,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zlag2c(int layout, int m, int n, const __LAPACK_double_complex * a, int lda, __LAPACK_float_complex * sa, int ldsa){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,sa,ldsa,m,n);
+    int info=0;
+    zlag2c_(&m,&n,a,&lda,sa,&ldsa,&info);
+    RESTORE(sa);
+    return info;
+}
+
+int LAPACKE_clag2z(int layout, int m, int n, const __LAPACK_float_complex * sa, int ldsa, __LAPACK_double_complex * a, int lda){
+    DENSE(__LAPACK_float_complex,sa,ldsa,m,n);
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    int info=0;
+    clag2z_(&m,&n,sa,&ldsa,a,&lda,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_strsyl3(int layout, char trana, char tranb, int isgn, int m, int n, const float * a, int lda, const float * b, int ldb, float * c, int ldc, float * scale){
+    if(__builtin_available(macOS 15.0,*)) {
+    DENSE(float,a,lda,m,m);
+    DENSE(float,b,ldb,n,n);
+    DENSE(float,c,ldc,m,n);
+    int info=0;
+    int qiwork[2]={0};
+    int liwork=-1;
+    float qswork[2]={0};
+    int ldswork=-1;
+    strsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,qiwork,&liwork,qswork,&ldswork,&info);
+    if(info) return info;
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    ldswork=(int)qswork[0];
+    if(ldswork<1) ldswork=1;
+    TEMP(float,swork,(size_t)ldswork*MAXIMUM(1,(size_t)qswork[1]));
+    strsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,iwork,&liwork,swork,&ldswork,&info);
+    RESTORE(c);
+    return info;
+    }
+    return -1010;
+}
+
+int LAPACKE_dtrsyl3(int layout, char trana, char tranb, int isgn, int m, int n, const double * a, int lda, const double * b, int ldb, double * c, int ldc, double * scale){
+    if(__builtin_available(macOS 15.0,*)) {
+    DENSE(double,a,lda,m,m);
+    DENSE(double,b,ldb,n,n);
+    DENSE(double,c,ldc,m,n);
+    int info=0;
+    int qiwork[2]={0};
+    int liwork=-1;
+    double qswork[2]={0};
+    int ldswork=-1;
+    dtrsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,qiwork,&liwork,qswork,&ldswork,&info);
+    if(info) return info;
+    int niwork; memcpy(&niwork,qiwork,sizeof(niwork));
+    if(!(niwork>=1 && (double)niwork<=INT_MAX)) return -1010;
+    liwork=(int)niwork;
+    TEMP(int,iwork,liwork);
+    ldswork=(int)qswork[0];
+    if(ldswork<1) ldswork=1;
+    TEMP(double,swork,(size_t)ldswork*MAXIMUM(1,(size_t)qswork[1]));
+    dtrsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,iwork,&liwork,swork,&ldswork,&info);
+    RESTORE(c);
+    return info;
+    }
+    return -1010;
+}
+
+int LAPACKE_ztrsyl3(int layout, char trana, char tranb, int isgn, int m, int n, const __LAPACK_double_complex * a, int lda, const __LAPACK_double_complex * b, int ldb, __LAPACK_double_complex * c, int ldc, double * scale){
+    if(__builtin_available(macOS 15.0,*)) {
+    DENSE(__LAPACK_double_complex,a,lda,m,m);
+    DENSE(__LAPACK_double_complex,b,ldb,n,n);
+    DENSE(__LAPACK_double_complex,c,ldc,m,n);
+    int info=0;
+    double qswork[2]={0};
+    int ldswork=-1;
+    ztrsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,qswork,&ldswork,&info);
+    if(info) return info;
+    ldswork=(int)qswork[0];
+    if(ldswork<1) ldswork=1;
+    TEMP(double,swork,(size_t)ldswork*MAXIMUM(1,(size_t)qswork[1]));
+    ztrsyl3_(&trana,&tranb,&isgn,&m,&n,a,&lda,b,&ldb,c,&ldc,scale,swork,&ldswork,&info);
+    RESTORE(c);
+    return info;
+    }
+    return -1010;
+}
+
+float LAPACKE_slamch(char cmach){
+    return slamch_(&cmach);
+}
+
+double LAPACKE_dlamch(char cmach){
+    return dlamch_(&cmach);
+}
+
+float LAPACKE_slapy2(float x, float y){
+    return slapy2_(&x,&y);
+}
+
+double LAPACKE_dlapy2(double x, double y){
+    return dlapy2_(&x,&y);
+}
+
+float LAPACKE_slapy3(float x, float y, float z){
+    return slapy3_(&x,&y,&z);
+}
+
+double LAPACKE_dlapy3(double x, double y, double z){
+    return dlapy3_(&x,&y,&z);
+}
+
+int LAPACKE_slacn2(int n, float * v, float * x, int * isgn, float * est, int * kase, int * isave){
+    int info=0;
+    slacn2_(&n,v,x,isgn,est,kase,isave);
+    return info;
+}
+
+int LAPACKE_dlacn2(int n, double * v, double * x, int * isgn, double * est, int * kase, int * isave){
+    int info=0;
+    dlacn2_(&n,v,x,isgn,est,kase,isave);
+    return info;
+}
+
+int LAPACKE_clacn2(int n, __LAPACK_float_complex * v, __LAPACK_float_complex * x, float * est, int * kase, int * isave){
+    int info=0;
+    clacn2_(&n,v,x,est,kase,isave);
+    return info;
+}
+
+int LAPACKE_zlacn2(int n, __LAPACK_double_complex * v, __LAPACK_double_complex * x, double * est, int * kase, int * isave){
+    int info=0;
+    zlacn2_(&n,v,x,est,kase,isave);
+    return info;
+}
+
+int LAPACKE_slaswp(int layout, int n, float * a, int lda, int k1, int k2, const int * ipiv, int incx){
+    DENSE(float,a,lda,k2,n);
+    int info=0;
+    slaswp_(&n,a,&lda,&k1,&k2,ipiv,&incx);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_dlaswp(int layout, int n, double * a, int lda, int k1, int k2, const int * ipiv, int incx){
+    DENSE(double,a,lda,k2,n);
+    int info=0;
+    dlaswp_(&n,a,&lda,&k1,&k2,ipiv,&incx);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_claswp(int layout, int n, __LAPACK_float_complex * a, int lda, int k1, int k2, const int * ipiv, int incx){
+    DENSE(__LAPACK_float_complex,a,lda,k2,n);
+    int info=0;
+    claswp_(&n,a,&lda,&k1,&k2,ipiv,&incx);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zlaswp(int layout, int n, __LAPACK_double_complex * a, int lda, int k1, int k2, const int * ipiv, int incx){
+    DENSE(__LAPACK_double_complex,a,lda,k2,n);
+    int info=0;
+    zlaswp_(&n,a,&lda,&k1,&k2,ipiv,&incx);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_ssytrf_aa_2stage(int layout, char uplo, int n, float * a, int lda, float * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(float,a,lda,n,n);
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    ssytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    ssytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_dsytrf_aa_2stage(int layout, char uplo, int n, double * a, int lda, double * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(double,a,lda,n,n);
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dsytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dsytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_csytrf_aa_2stage(int layout, char uplo, int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    csytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    csytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zsytrf_aa_2stage(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zsytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zsytrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_ssysv_aa_2stage(int layout, char uplo, int n, int nrhs, float * a, int lda, float * tb, int ltb, int * ipiv, int * ipiv2, float * b, int ldb){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,b,ldb,n,nrhs);
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    ssysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    ssysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_dsysv_aa_2stage(int layout, char uplo, int n, int nrhs, double * a, int lda, double * tb, int ltb, int * ipiv, int * ipiv2, double * b, int ldb){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,nrhs);
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dsysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dsysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_csysv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,nrhs);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    csysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    csysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_zsysv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zsysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zsysv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_ssytrs_aa_2stage(int layout, char uplo, int n, int nrhs, float * a, int lda, float * tb, int ltb, int * ipiv, int * ipiv2, float * b, int ldb){
+    DENSE(float,a,lda,n,n);
+    DENSE(float,b,ldb,n,nrhs);
+    int info=0;
+    ssytrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_dsytrs_aa_2stage(int layout, char uplo, int n, int nrhs, double * a, int lda, double * tb, int ltb, int * ipiv, int * ipiv2, double * b, int ldb){
+    DENSE(double,a,lda,n,n);
+    DENSE(double,b,ldb,n,nrhs);
+    int info=0;
+    dsytrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_csytrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,nrhs);
+    int info=0;
+    csytrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_zsytrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    int info=0;
+    zsytrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_ssytri2x(int layout, char uplo, int n, float * a, int lda, const int * ipiv, int nb){
+    DENSE(float,a,lda,n,n);
+    int info=0;
+    TEMP(float,work,((size_t)n+nb+1)*((size_t)nb+3));
+    ssytri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_dsytri2x(int layout, char uplo, int n, double * a, int lda, const int * ipiv, int nb){
+    DENSE(double,a,lda,n,n);
+    int info=0;
+    TEMP(double,work,((size_t)n+nb+1)*((size_t)nb+3));
+    dsytri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_csytri2x(int layout, char uplo, int n, __LAPACK_float_complex * a, int lda, const int * ipiv, int nb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,((size_t)n+nb+1)*((size_t)nb+3));
+    csytri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zsytri2x(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, const int * ipiv, int nb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,((size_t)n+nb+1)*((size_t)nb+3));
+    zsytri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_ssbevx_2stage(int layout, char job, char range, char uplo, int n, int kd, float * ab, int ldab, float * q, int ldq, float vl, float vu, int il, int iu, float abstol, int * m, float * w, float * z, int ldz, int * ifail){
+    DENSE(float,ab,ldab,(kd+1),n);
+    DENSE(float,q,ldq,n,n);
+    DENSE(float,z,ldz,n,n);
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    ssbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,&qwork,&lwork,&qiwork,ifail,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    if(lwork>INT_MAX-7LL*n) return -1010;
+    lwork+=7*n;
+    TEMP(float,work,lwork);
+    TEMP(int,iwork,8ULL*n+8);
+    ssbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,work,&lwork,iwork,ifail,&info);
+    RESTORE(ab);
+    RESTORE(q);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_dsbevx_2stage(int layout, char job, char range, char uplo, int n, int kd, double * ab, int ldab, double * q, int ldq, double vl, double vu, int il, int iu, double abstol, int * m, double * w, double * z, int ldz, int * ifail){
+    DENSE(double,ab,ldab,(kd+1),n);
+    DENSE(double,q,ldq,n,n);
+    DENSE(double,z,ldz,n,n);
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    dsbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,&qwork,&lwork,&qiwork,ifail,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    if(lwork>INT_MAX-7LL*n) return -1010;
+    lwork+=7*n;
+    TEMP(double,work,lwork);
+    TEMP(int,iwork,8ULL*n+8);
+    dsbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,work,&lwork,iwork,ifail,&info);
+    RESTORE(ab);
+    RESTORE(q);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_chetrf_aa_2stage(int layout, char uplo, int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    chetrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    chetrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zhetrf_aa_2stage(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zhetrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zhetrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_chesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,nrhs);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    chesv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    chesv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_zhesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zhesv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zhesv_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,work,&lwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_chetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    DENSE(__LAPACK_float_complex,b,ldb,n,nrhs);
+    int info=0;
+    chetrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_zhetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
+    int info=0;
+    zhetrs_aa_2stage_(&uplo,&n,&nrhs,a,&lda,tb,&ltb,ipiv,ipiv2,b,&ldb,&info);
+    RESTORE(a);
+    RESTORE(b);
+    return info;
+}
+
+int LAPACKE_chetri2x(int layout, char uplo, int n, __LAPACK_float_complex * a, int lda, const int * ipiv, int nb){
+    DENSE(__LAPACK_float_complex,a,lda,n,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,((size_t)n+nb+1)*((size_t)nb+3));
+    chetri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zhetri2x(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, const int * ipiv, int nb){
+    DENSE(__LAPACK_double_complex,a,lda,n,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,((size_t)n+nb+1)*((size_t)nb+3));
+    zhetri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_chbevx_2stage(int layout, char job, char range, char uplo, int n, int kd, __LAPACK_float_complex * ab, int ldab, __LAPACK_float_complex * q, int ldq, float vl, float vu, int il, int iu, float abstol, int * m, float * w, __LAPACK_float_complex * z, int ldz, int * ifail){
+    DENSE(__LAPACK_float_complex,ab,ldab,(kd+1),n);
+    DENSE(__LAPACK_float_complex,q,ldq,n,n);
+    DENSE(__LAPACK_float_complex,z,ldz,n,n);
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int qiwork={0};
+    chbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,&qwork,&lwork,&qrwork,&qiwork,ifail,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    if(lwork>INT_MAX-7LL*n) return -1010;
+    lwork+=7*n;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    TEMP(float,rwork,8ULL*n+8);
+    TEMP(int,iwork,8ULL*n+8);
+    chbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,work,&lwork,rwork,iwork,ifail,&info);
+    RESTORE(ab);
+    RESTORE(q);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_zhbevx_2stage(int layout, char job, char range, char uplo, int n, int kd, __LAPACK_double_complex * ab, int ldab, __LAPACK_double_complex * q, int ldq, double vl, double vu, int il, int iu, double abstol, int * m, double * w, __LAPACK_double_complex * z, int ldz, int * ifail){
+    DENSE(__LAPACK_double_complex,ab,ldab,(kd+1),n);
+    DENSE(__LAPACK_double_complex,q,ldq,n,n);
+    DENSE(__LAPACK_double_complex,z,ldz,n,n);
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int qiwork={0};
+    zhbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,&qwork,&lwork,&qrwork,&qiwork,ifail,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    if(lwork>INT_MAX-7LL*n) return -1010;
+    lwork+=7*n;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    TEMP(double,rwork,8ULL*n+8);
+    TEMP(int,iwork,8ULL*n+8);
+    zhbevx_2stage_(&job,&range,&uplo,&n,&kd,ab,&ldab,q,&ldq,&vl,&vu,&il,&iu,&abstol,m,w,z,&ldz,work,&lwork,rwork,iwork,ifail,&info);
+    RESTORE(ab);
+    RESTORE(q);
+    RESTORE(z);
+    return info;
+}
+
+int LAPACKE_sbbcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, int m, int p, int q, float * theta, float * phi, float * u1, int ldu1, float * u2, int ldu2, float * v1t, int ldv1t, float * v2t, int ldv2t, float * b11d, float * b11e, float * b12d, float * b12e, float * b21d, float * b21e, float * b22d, float * b22e){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(float,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(float,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(float,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(float,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    sbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    sbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,work,&lwork,&info);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_dbbcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, int m, int p, int q, double * theta, double * phi, double * u1, int ldu1, double * u2, int ldu2, double * v1t, int ldv1t, double * v2t, int ldv2t, double * b11d, double * b11e, double * b12d, double * b12e, double * b21d, double * b21e, double * b22d, double * b22e){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(double,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(double,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(double,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(double,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,work,&lwork,&info);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_cbbcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, int m, int p, int q, float * theta, float * phi, __LAPACK_float_complex * u1, int ldu1, __LAPACK_float_complex * u2, int ldu2, __LAPACK_float_complex * v1t, int ldv1t, __LAPACK_float_complex * v2t, int ldv2t, float * b11d, float * b11e, float * b12d, float * b12e, float * b21d, float * b21e, float * b22d, float * b22e){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_float_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_float_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_float_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(__LAPACK_float_complex,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    float qrwork={0};
+    int lrwork=-1;
+    cbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,&qrwork,&lrwork,&info);
+    if(info) return info;
+    float nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(float,rwork,lrwork);
+    cbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,rwork,&lrwork,&info);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_zbbcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, int m, int p, int q, double * theta, double * phi, __LAPACK_double_complex * u1, int ldu1, __LAPACK_double_complex * u2, int ldu2, __LAPACK_double_complex * v1t, int ldv1t, __LAPACK_double_complex * v2t, int ldv2t, double * b11d, double * b11e, double * b12d, double * b12e, double * b21d, double * b21e, double * b22d, double * b22e){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_double_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_double_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_double_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(__LAPACK_double_complex,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    double qrwork={0};
+    int lrwork=-1;
+    zbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,&qrwork,&lrwork,&info);
+    if(info) return info;
+    double nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(double,rwork,lrwork);
+    zbbcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&m,&p,&q,theta,phi,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,b11d,b11e,b12d,b12e,b21d,b21e,b22d,b22e,rwork,&lrwork,&info);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_sorbdb(int layout, char trans, char signs, int m, int p, int q, float * x11, int ldx11, float * x12, int ldx12, float * x21, int ldx21, float * x22, int ldx22, float * theta, float * phi, float * taup1, float * taup2, float * tauq1, float * tauq2){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(float,x11,ldx11,p,q);
+    DENSE(float,x12,ldx12,p,(m-q));
+    DENSE(float,x21,ldx21,(m-p),q);
+    DENSE(float,x22,ldx22,(m-p),(m-q));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    sorbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    sorbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,work,&lwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    return info;
+}
+
+int LAPACKE_dorbdb(int layout, char trans, char signs, int m, int p, int q, double * x11, int ldx11, double * x12, int ldx12, double * x21, int ldx21, double * x22, int ldx22, double * theta, double * phi, double * taup1, double * taup2, double * tauq1, double * tauq2){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(double,x11,ldx11,p,q);
+    DENSE(double,x12,ldx12,p,(m-q));
+    DENSE(double,x21,ldx21,(m-p),q);
+    DENSE(double,x22,ldx22,(m-p),(m-q));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    dorbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    dorbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,work,&lwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    return info;
+}
+
+int LAPACKE_sorcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, char signs, int m, int p, int q, float * x11, int ldx11, float * x12, int ldx12, float * x21, int ldx21, float * x22, int ldx22, float * theta, float * u1, int ldu1, float * u2, int ldu2, float * v1t, int ldv1t, float * v2t, int ldv2t){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(float,x11,ldx11,p,q);
+    DENSE(float,x12,ldx12,p,(m-q));
+    DENSE(float,x21,ldx21,(m-p),q);
+    DENSE(float,x22,ldx22,(m-p),(m-q));
+    DENSE(float,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(float,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(float,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(float,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    sorcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,&qwork,&lwork,&qiwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    TEMP(int,iwork,m);
+    sorcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,work,&lwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_dorcsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, char signs, int m, int p, int q, double * x11, int ldx11, double * x12, int ldx12, double * x21, int ldx21, double * x22, int ldx22, double * theta, double * u1, int ldu1, double * u2, int ldu2, double * v1t, int ldv1t, double * v2t, int ldv2t){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(double,x11,ldx11,p,q);
+    DENSE(double,x12,ldx12,p,(m-q));
+    DENSE(double,x21,ldx21,(m-p),q);
+    DENSE(double,x22,ldx22,(m-p),(m-q));
+    DENSE(double,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(double,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(double,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(double,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    dorcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,&qwork,&lwork,&qiwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    TEMP(int,iwork,m);
+    dorcsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,work,&lwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_sorcsd2by1(int layout, char jobu1, char jobu2, char jobv1t, int m, int p, int q, float * x11, int ldx11, float * x21, int ldx21, float * theta, float * u1, int ldu1, float * u2, int ldu2, float * v1t, int ldv1t){
+    DENSE(float,x11,ldx11,p,q);
+    DENSE(float,x21,ldx21,(m-p),q);
+    DENSE(float,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(float,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(float,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    int info=0;
+    float qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    sorcsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,&qwork,&lwork,&qiwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(float,work,lwork);
+    TEMP(int,iwork,m);
+    sorcsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,work,&lwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x21);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    return info;
+}
+
+int LAPACKE_dorcsd2by1(int layout, char jobu1, char jobu2, char jobv1t, int m, int p, int q, double * x11, int ldx11, double * x21, int ldx21, double * theta, double * u1, int ldu1, double * u2, int ldu2, double * v1t, int ldv1t){
+    DENSE(double,x11,ldx11,p,q);
+    DENSE(double,x21,ldx21,(m-p),q);
+    DENSE(double,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(double,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(double,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    int info=0;
+    double qwork={0};
+    int lwork=-1;
+    int qiwork={0};
+    dorcsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,&qwork,&lwork,&qiwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(double,work,lwork);
+    TEMP(int,iwork,m);
+    dorcsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,work,&lwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x21);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    return info;
+}
+
+int LAPACKE_cunbdb(int layout, char trans, char signs, int m, int p, int q, __LAPACK_float_complex * x11, int ldx11, __LAPACK_float_complex * x12, int ldx12, __LAPACK_float_complex * x21, int ldx21, __LAPACK_float_complex * x22, int ldx22, float * theta, float * phi, __LAPACK_float_complex * taup1, __LAPACK_float_complex * taup2, __LAPACK_float_complex * tauq1, __LAPACK_float_complex * tauq2){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_float_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_float_complex,x12,ldx12,p,(m-q));
+    DENSE(__LAPACK_float_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_float_complex,x22,ldx22,(m-p),(m-q));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    cunbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,&qwork,&lwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    cunbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,work,&lwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    return info;
+}
+
+int LAPACKE_zunbdb(int layout, char trans, char signs, int m, int p, int q, __LAPACK_double_complex * x11, int ldx11, __LAPACK_double_complex * x12, int ldx12, __LAPACK_double_complex * x21, int ldx21, __LAPACK_double_complex * x22, int ldx22, double * theta, double * phi, __LAPACK_double_complex * taup1, __LAPACK_double_complex * taup2, __LAPACK_double_complex * tauq1, __LAPACK_double_complex * tauq2){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_double_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_double_complex,x12,ldx12,p,(m-q));
+    DENSE(__LAPACK_double_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_double_complex,x22,ldx22,(m-p),(m-q));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    zunbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,&qwork,&lwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    zunbdb_(&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,phi,taup1,taup2,tauq1,tauq2,work,&lwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    return info;
+}
+
+int LAPACKE_cuncsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, char signs, int m, int p, int q, __LAPACK_float_complex * x11, int ldx11, __LAPACK_float_complex * x12, int ldx12, __LAPACK_float_complex * x21, int ldx21, __LAPACK_float_complex * x22, int ldx22, float * theta, __LAPACK_float_complex * u1, int ldu1, __LAPACK_float_complex * u2, int ldu2, __LAPACK_float_complex * v1t, int ldv1t, __LAPACK_float_complex * v2t, int ldv2t){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_float_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_float_complex,x12,ldx12,p,(m-q));
+    DENSE(__LAPACK_float_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_float_complex,x22,ldx22,(m-p),(m-q));
+    DENSE(__LAPACK_float_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_float_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_float_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(__LAPACK_float_complex,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int lrwork=-1;
+    int qiwork={0};
+    cuncsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,&qwork,&lwork,&qrwork,&lrwork,&qiwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    float nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(float,rwork,lrwork);
+    TEMP(int,iwork,m);
+    cuncsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,work,&lwork,rwork,&lrwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_zuncsd(int layout, char jobu1, char jobu2, char jobv1t, char jobv2t, char trans, char signs, int m, int p, int q, __LAPACK_double_complex * x11, int ldx11, __LAPACK_double_complex * x12, int ldx12, __LAPACK_double_complex * x21, int ldx21, __LAPACK_double_complex * x22, int ldx22, double * theta, __LAPACK_double_complex * u1, int ldu1, __LAPACK_double_complex * u2, int ldu2, __LAPACK_double_complex * v1t, int ldv1t, __LAPACK_double_complex * v2t, int ldv2t){
+    if(layout==101){trans='T'; layout=102;}
+    DENSE(__LAPACK_double_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_double_complex,x12,ldx12,p,(m-q));
+    DENSE(__LAPACK_double_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_double_complex,x22,ldx22,(m-p),(m-q));
+    DENSE(__LAPACK_double_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_double_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_double_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    DENSE(__LAPACK_double_complex,v2t,ldv2t,(jobv2t=='Y'?(m-q):1),(jobv2t=='Y'?(m-q):1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int lrwork=-1;
+    int qiwork={0};
+    zuncsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,&qwork,&lwork,&qrwork,&lrwork,&qiwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    double nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(double,rwork,lrwork);
+    TEMP(int,iwork,m);
+    zuncsd_(&jobu1,&jobu2,&jobv1t,&jobv2t,&trans,&signs,&m,&p,&q,x11,&ldx11,x12,&ldx12,x21,&ldx21,x22,&ldx22,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,v2t,&ldv2t,work,&lwork,rwork,&lrwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x12);
+    RESTORE(x21);
+    RESTORE(x22);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    RESTORE(v2t);
+    return info;
+}
+
+int LAPACKE_cuncsd2by1(int layout, char jobu1, char jobu2, char jobv1t, int m, int p, int q, __LAPACK_float_complex * x11, int ldx11, __LAPACK_float_complex * x21, int ldx21, float * theta, __LAPACK_float_complex * u1, int ldu1, __LAPACK_float_complex * u2, int ldu2, __LAPACK_float_complex * v1t, int ldv1t){
+    DENSE(__LAPACK_float_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_float_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_float_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_float_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_float_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    int info=0;
+    __LAPACK_float_complex qwork={0};
+    int lwork=-1;
+    float qrwork={0};
+    int lrwork=-1;
+    int qiwork={0};
+    cuncsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,&qwork,&lwork,&qrwork,&lrwork,&qiwork,&info);
+    if(info) return info;
+    float nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_float_complex,work,lwork);
+    float nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(float,rwork,lrwork);
+    TEMP(int,iwork,m);
+    cuncsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,work,&lwork,rwork,&lrwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x21);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    return info;
+}
+
+int LAPACKE_zuncsd2by1(int layout, char jobu1, char jobu2, char jobv1t, int m, int p, int q, __LAPACK_double_complex * x11, int ldx11, __LAPACK_double_complex * x21, int ldx21, double * theta, __LAPACK_double_complex * u1, int ldu1, __LAPACK_double_complex * u2, int ldu2, __LAPACK_double_complex * v1t, int ldv1t){
+    DENSE(__LAPACK_double_complex,x11,ldx11,p,q);
+    DENSE(__LAPACK_double_complex,x21,ldx21,(m-p),q);
+    DENSE(__LAPACK_double_complex,u1,ldu1,(jobu1=='Y'?p:1),(jobu1=='Y'?p:1));
+    DENSE(__LAPACK_double_complex,u2,ldu2,(jobu2=='Y'?(m-p):1),(jobu2=='Y'?(m-p):1));
+    DENSE(__LAPACK_double_complex,v1t,ldv1t,(jobv1t=='Y'?q:1),(jobv1t=='Y'?q:1));
+    int info=0;
+    __LAPACK_double_complex qwork={0};
+    int lwork=-1;
+    double qrwork={0};
+    int lrwork=-1;
+    int qiwork={0};
+    zuncsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,&qwork,&lwork,&qrwork,&lrwork,&qiwork,&info);
+    if(info) return info;
+    double nwork; memcpy(&nwork,&qwork,sizeof(nwork));
+    if(!(nwork>=1 && (double)nwork<=INT_MAX)) return -1010;
+    lwork=(int)nwork;
+    TEMP(__LAPACK_double_complex,work,lwork);
+    double nrwork; memcpy(&nrwork,&qrwork,sizeof(nrwork));
+    if(!(nrwork>=1 && (double)nrwork<=INT_MAX)) return -1010;
+    lrwork=(int)nrwork;
+    TEMP(double,rwork,lrwork);
+    TEMP(int,iwork,m);
+    zuncsd2by1_(&jobu1,&jobu2,&jobv1t,&m,&p,&q,x11,&ldx11,x21,&ldx21,theta,u1,&ldu1,u2,&ldu2,v1t,&ldv1t,work,&lwork,rwork,&lrwork,iwork,&info);
+    RESTORE(x11);
+    RESTORE(x21);
+    RESTORE(u1);
+    RESTORE(u2);
+    RESTORE(v1t);
+    return info;
+}
+
+int LAPACKE_sorhr_col(int layout, int m, int n, int nb, float * a, int lda, float * t, int ldt, float * d){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,t,ldt,nb,n);
+    int info=0;
+    sorhr_col_(&m,&n,&nb,a,&lda,t,&ldt,d,&info);
+    RESTORE(a);
+    RESTORE(t);
+    return info;
+}
+
+int LAPACKE_dorhr_col(int layout, int m, int n, int nb, double * a, int lda, double * t, int ldt, double * d){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,t,ldt,nb,n);
+    int info=0;
+    dorhr_col_(&m,&n,&nb,a,&lda,t,&ldt,d,&info);
+    RESTORE(a);
+    RESTORE(t);
+    return info;
+}
+
+int LAPACKE_cunhr_col(int layout, int m, int n, int nb, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * t, int ldt, __LAPACK_float_complex * d){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,t,ldt,nb,n);
+    int info=0;
+    cunhr_col_(&m,&n,&nb,a,&lda,t,&ldt,d,&info);
+    RESTORE(a);
+    RESTORE(t);
+    return info;
+}
+
+int LAPACKE_zunhr_col(int layout, int m, int n, int nb, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * t, int ldt, __LAPACK_double_complex * d){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,t,ldt,nb,n);
+    int info=0;
+    zunhr_col_(&m,&n,&nb,a,&lda,t,&ldt,d,&info);
+    RESTORE(a);
+    RESTORE(t);
+    return info;
+}
+
+int LAPACKE_slassq(int n, float * x, int incx, float * scale, float * sumsq){
+    int info=0;
+    slassq_(&n,x,&incx,scale,sumsq);
+    return info;
+}
+
+int LAPACKE_dlassq(int n, double * x, int incx, double * scale, double * sumsq){
+    int info=0;
+    dlassq_(&n,x,&incx,scale,sumsq);
+    return info;
+}
+
+int LAPACKE_classq(int n, __LAPACK_float_complex * x, int incx, float * scale, float * sumsq){
+    int info=0;
+    classq_(&n,x,&incx,scale,sumsq);
+    return info;
+}
+
+int LAPACKE_zlassq(int n, __LAPACK_double_complex * x, int incx, double * scale, double * sumsq){
+    int info=0;
+    zlassq_(&n,x,&incx,scale,sumsq);
+    return info;
+}
+
+int LAPACKE_sgeqpf(int layout, int m, int n, float * a, int lda, int * jpvt, float * tau){
+    DENSE(float,a,lda,m,n);
+    int info=0;
+    TEMP(float,work,3ULL*n);
+    sgeqpf_(&m,&n,a,&lda,jpvt,tau,work,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_dgeqpf(int layout, int m, int n, double * a, int lda, int * jpvt, double * tau){
+    DENSE(double,a,lda,m,n);
+    int info=0;
+    TEMP(double,work,3ULL*n);
+    dgeqpf_(&m,&n,a,&lda,jpvt,tau,work,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_cgeqpf(int layout, int m, int n, __LAPACK_float_complex * a, int lda, int * jpvt, __LAPACK_float_complex * tau){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,3ULL*n);
+    TEMP(float,rwork,3ULL*n);
+    cgeqpf_(&m,&n,a,&lda,jpvt,tau,work,rwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_zgeqpf(int layout, int m, int n, __LAPACK_double_complex * a, int lda, int * jpvt, __LAPACK_double_complex * tau){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,3ULL*n);
+    TEMP(double,rwork,3ULL*n);
+    zgeqpf_(&m,&n,a,&lda,jpvt,tau,work,rwork,&info);
+    RESTORE(a);
+    return info;
+}
+
+int LAPACKE_sggsvd(int layout, char jobu, char jobv, char jobq, int m, int n, int p, int * k, int * l, float * a, int lda, float * b, int ldb, float * alpha, float * beta, float * u, int ldu, float * v, int ldv, float * q, int ldq, int * iwork){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,b,ldb,p,n);
+    DENSE(float,u,ldu,m,m);
+    DENSE(float,v,ldv,p,p);
+    DENSE(float,q,ldq,n,n);
+    int info=0;
+    TEMP(float,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    sggsvd_(&jobu,&jobv,&jobq,&m,&n,&p,k,l,a,&lda,b,&ldb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,iwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_dggsvd(int layout, char jobu, char jobv, char jobq, int m, int n, int p, int * k, int * l, double * a, int lda, double * b, int ldb, double * alpha, double * beta, double * u, int ldu, double * v, int ldv, double * q, int ldq, int * iwork){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,b,ldb,p,n);
+    DENSE(double,u,ldu,m,m);
+    DENSE(double,v,ldv,p,p);
+    DENSE(double,q,ldq,n,n);
+    int info=0;
+    TEMP(double,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    dggsvd_(&jobu,&jobv,&jobq,&m,&n,&p,k,l,a,&lda,b,&ldb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,iwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_cggsvd(int layout, char jobu, char jobv, char jobq, int m, int n, int p, int * k, int * l, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, float * alpha, float * beta, __LAPACK_float_complex * u, int ldu, __LAPACK_float_complex * v, int ldv, __LAPACK_float_complex * q, int ldq, int * iwork){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,b,ldb,p,n);
+    DENSE(__LAPACK_float_complex,u,ldu,m,m);
+    DENSE(__LAPACK_float_complex,v,ldv,p,p);
+    DENSE(__LAPACK_float_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(float,rwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    cggsvd_(&jobu,&jobv,&jobq,&m,&n,&p,k,l,a,&lda,b,&ldb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,rwork,iwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_zggsvd(int layout, char jobu, char jobv, char jobq, int m, int n, int p, int * k, int * l, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, double * alpha, double * beta, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, __LAPACK_double_complex * q, int ldq, int * iwork){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,b,ldb,p,n);
+    DENSE(__LAPACK_double_complex,u,ldu,m,m);
+    DENSE(__LAPACK_double_complex,v,ldv,p,p);
+    DENSE(__LAPACK_double_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(double,rwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    zggsvd_(&jobu,&jobv,&jobq,&m,&n,&p,k,l,a,&lda,b,&ldb,alpha,beta,u,&ldu,v,&ldv,q,&ldq,work,rwork,iwork,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_sggsvp(int layout, char jobu, char jobv, char jobq, int m, int p, int n, float * a, int lda, float * b, int ldb, float tola, float tolb, int * k, int * l, float * u, int ldu, float * v, int ldv, float * q, int ldq){
+    DENSE(float,a,lda,m,n);
+    DENSE(float,b,ldb,p,n);
+    DENSE(float,u,ldu,m,m);
+    DENSE(float,v,ldv,p,MAXIMUM(m,p));
+    DENSE(float,q,ldq,n,n);
+    int info=0;
+    TEMP(float,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(int,iwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(float,tau,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    sggsvp_(&jobu,&jobv,&jobq,&m,&p,&n,a,&lda,b,&ldb,&tola,&tolb,k,l,u,&ldu,v,&ldv,q,&ldq,iwork,tau,work,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_dggsvp(int layout, char jobu, char jobv, char jobq, int m, int p, int n, double * a, int lda, double * b, int ldb, double tola, double tolb, int * k, int * l, double * u, int ldu, double * v, int ldv, double * q, int ldq){
+    DENSE(double,a,lda,m,n);
+    DENSE(double,b,ldb,p,n);
+    DENSE(double,u,ldu,m,m);
+    DENSE(double,v,ldv,p,MAXIMUM(m,p));
+    DENSE(double,q,ldq,n,n);
+    int info=0;
+    TEMP(double,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(int,iwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(double,tau,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    dggsvp_(&jobu,&jobv,&jobq,&m,&p,&n,a,&lda,b,&ldb,&tola,&tolb,k,l,u,&ldu,v,&ldv,q,&ldq,iwork,tau,work,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_cggsvp(int layout, char jobu, char jobv, char jobq, int m, int p, int n, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * b, int ldb, float tola, float tolb, int * k, int * l, __LAPACK_float_complex * u, int ldu, __LAPACK_float_complex * v, int ldv, __LAPACK_float_complex * q, int ldq){
+    DENSE(__LAPACK_float_complex,a,lda,m,n);
+    DENSE(__LAPACK_float_complex,b,ldb,p,n);
+    DENSE(__LAPACK_float_complex,u,ldu,m,m);
+    DENSE(__LAPACK_float_complex,v,ldv,p,MAXIMUM(m,p));
+    DENSE(__LAPACK_float_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_float_complex,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(float,rwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(int,iwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(__LAPACK_float_complex,tau,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    cggsvp_(&jobu,&jobv,&jobq,&m,&p,&n,a,&lda,b,&ldb,&tola,&tolb,k,l,u,&ldu,v,&ldv,q,&ldq,iwork,rwork,tau,work,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
+    return info;
+}
+
+int LAPACKE_zggsvp(int layout, char jobu, char jobv, char jobq, int m, int p, int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * b, int ldb, double tola, double tolb, int * k, int * l, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, __LAPACK_double_complex * q, int ldq){
+    DENSE(__LAPACK_double_complex,a,lda,m,n);
+    DENSE(__LAPACK_double_complex,b,ldb,p,n);
+    DENSE(__LAPACK_double_complex,u,ldu,m,m);
+    DENSE(__LAPACK_double_complex,v,ldv,p,MAXIMUM(m,p));
+    DENSE(__LAPACK_double_complex,q,ldq,n,n);
+    int info=0;
+    TEMP(__LAPACK_double_complex,work,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(double,rwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(int,iwork,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    TEMP(__LAPACK_double_complex,tau,4ULL*MAXIMUM(MAXIMUM(m,n),p));
+    zggsvp_(&jobu,&jobv,&jobq,&m,&p,&n,a,&lda,b,&ldb,&tola,&tolb,k,l,u,&ldu,v,&ldv,q,&ldq,iwork,rwork,tau,work,&info);
+    RESTORE(a);
+    RESTORE(b);
+    RESTORE(u);
+    RESTORE(v);
+    RESTORE(q);
     return info;
 }

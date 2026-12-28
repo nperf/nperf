@@ -12,7 +12,7 @@ console.log(c) // [7, 10, 15, 22]
 
 For direct access, `import { blas } from '@nperf/openblas-wasm'` also works.
 
-The 144 CBLAS and 1046 LAPACKE routines use the same names and arguments as the native provider. Inputs are copied into Wasm memory and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. Importing only `@nperf/blas` avoids initializing LAPACK.
+The 144 CBLAS and 1229 LAPACKE routines use the same names and arguments as the native provider. Inputs are copied into Wasm memory and writable buffers are copied back. Calls are synchronous after import. Use a worker for large jobs. Importing only `@nperf/blas` avoids initializing LAPACK.
 
 ## Automatic selection
 

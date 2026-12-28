@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { backend } from '../shared/backend.ts'
+import { backend, surface } from '../shared/backend.ts'
 test('explicit selection, unavailable provider and automatic fallback', (t) => {
   for (const key of ['NPERF_BLAS', 'NPERF_LAPACK', 'NPERF_BACKEND'])
     delete process.env[key]
@@ -49,4 +49,11 @@ test('providers are only selectable for their supported APIs', () => {
       else assert.throws(() => backend(kind, resolve), /Unknown backend/)
     }
   }
+})
+
+test('missing routines name the provider and the routine', () => {
+  const gesv = () => 0
+  const api = surface('netlib', 'lapack', { gesv })
+  assert.equal(api.gesv, gesv)
+  assert.throws(() => api.gesvxx(), /netlib does not implement lapack.gesvxx/)
 })

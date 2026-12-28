@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { testExpert } from './expert.js'
+import { testOptional } from './optional.js'
 export function testLapack(api, abi) {
   for (const [prefix, T] of [
     ['s', Float32Array],
@@ -435,6 +437,9 @@ export function testLapack(api, abi) {
       assert.ok(Math.abs(rcond[0] - 0.5) < 1e-10)
     }
   })
+  testScalars(api)
+  testExpert(api)
+  testOptional(api)
   test('every generated preset accepts a minimal problem and checks each buffer', async () => {
     assert.ok(abi.length > 0)
     for (const fn of abi) {
@@ -444,11 +449,22 @@ export function testLapack(api, abi) {
           const view = new globalThis[arg.ts](16)
           view[0] = fn.family === 'tgsyl' && arg.id === 'a' ? 2 : 1
           if (arg.id === 'iseed') view[3] = 1
+          if (fn.family === 'hsein' && arg.id === 'wi') view[0] = 0
+          // T starts with its length and both block sizes.
+          if (/^gem(qr|lq)$/.test(fn.family) && arg.id === 't')
+            for (const i of [1, 2]) view[i * (arg.extent.components ?? 1)] = 1
           if (bandDriver && arg.id === 'bb')
             view[arg.extent.components ?? 1] = 1
           return view
         }
-        if (arg.id === 'mb1' || (fn.family === 'bdsvdx' && arg.id === 'ldz'))
+        if (arg.role === 'callback') return null
+        // Partitioned routines need a row and a column in every block.
+        if (arg.id === 'm' && /^(or|un)(bdb|csd|csd2by1)$|^bbcsd$/.test(fn.family))
+          return 2
+        if (arg.id === 'mb') return 2
+        if (arg.id === 'ltb') return 4
+        if (arg.id === 'k' && /^(tgsja|lag(sy|he))$/.test(fn.family)) return 0
+        if (arg.id === 'mb1' || (/^bdsvd(x|mr3)$/.test(fn.family) && arg.id === 'ldz'))
           return 2
         if (arg.id === 'tsize') return 6
         if (bandDriver && (arg.id === 'n' || arg.id.startsWith('ld'))) return 2
@@ -471,5 +487,202 @@ export function testLapack(api, abi) {
       if (fn.result === 'Int32') assert.equal(result, 0, fn.name)
       else if (fn.result !== 'void') assert.ok(Number.isFinite(result), fn.name)
     }
+  })
+}
+
+// Compare against direct arithmetic on [re, im] pairs, addressed by row and column.
+function testScalars(api) {
+  const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c]
+  const plus = ([a, b], [c, d]) => [a + c, b + d]
+  const conj = ([a, b]) => [a, -b]
+  for (const [prefix, T] of [
+    ['s', Float32Array],
+    ['d', Float64Array],
+    ['c', Float32Array],
+    ['z', Float64Array],
+  ]) {
+    const complex = 'cz'.includes(prefix)
+    const size = complex ? 2 : 1
+    const call = (op, ...args) => api['LAPACKE_' + prefix + op](...args)
+    const scalar = (re, im) => (complex ? T.of(re, im) : re)
+    const pair = (re, im) => [re, complex ? im : 0]
+    const get = (x, i) => [x[size * i], complex ? x[2 * i + 1] : 0]
+    const set = (x, i, v) => x.set(complex ? v : [v[0]], size * i)
+    // Fill every element with distinct values, including padding.
+    const matrix = (layout, m, n) => {
+      // Some reference releases require ldb >= m for row-major tfsm.
+      const ld = Math.max(m, n) + 1
+      const data = new T(size * ld * (layout === 101 ? m : n))
+      for (let i = 0; i < data.length; i++) data[i] = ((i * 7) % 11) - 4
+      return { data, ld, at: (i, j) => (layout === 101 ? i * ld + j : j * ld + i) }
+    }
+    const near = (actual, expected, label) => {
+      assert.equal(actual.length, expected.length)
+      expected.forEach((v, i) =>
+        assert.ok(
+          Math.abs(actual[i] - v) <= 2e-4 * Math.max(1, Math.abs(v)),
+          `${prefix}${label} index ${i} expected ${v} got ${actual[i]}`,
+        ),
+      )
+    }
+    for (const layout of [101, 102]) {
+      test(prefix + ' scalar arguments in layout ' + layout, () => {
+        for (const uplo of ['U', 'L', 'A']) {
+          const a = matrix(layout, 3, 2)
+          const expected = a.data.slice()
+          for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 2; j++)
+              if (i === j) set(expected, a.at(i, j), pair(3, -4))
+              else if (uplo === 'A' || (uplo === 'U' ? i < j : i > j))
+                set(expected, a.at(i, j), pair(1, 2))
+          assert.equal(
+            call('laset', layout, uplo, 3, 2, scalar(1, 2), scalar(3, -4), a.data, a.ld),
+            0,
+          )
+          near(a.data, expected, 'laset ' + uplo)
+        }
+        if (complex)
+          for (const uplo of ['U', 'L']) {
+            const a = matrix(layout, 3, 3)
+            const x = T.of(1, 2, 9, 9, -3, 1, 9, 9, 0, 2)
+            const expected = a.data.slice()
+            for (let i = 0; i < 3; i++)
+              for (let j = 0; j < 3; j++) {
+                if (uplo === 'U' ? i > j : i < j) continue
+                const term = mul([2, -1], mul(get(x, 2 * i), get(x, 2 * j)))
+                set(expected, a.at(i, j), plus(get(a.data, a.at(i, j)), term))
+              }
+            assert.equal(call('syr', layout, uplo, 3, T.of(2, -1), x, 2, a.data, a.ld), 0)
+            near(a.data, expected, 'syr ' + uplo)
+          }
+        // Orders above ten use the general reflector code.
+        for (const [m, n] of [[2, 3], [3, 2], [12, 3], [3, 12]])
+          for (const side of ['L', 'R']) {
+            const c = matrix(layout, m, n)
+            const order = side === 'L' ? m : n
+            const v = new T(size * order).map((_, i) => ((i * 5) % 7) - 2)
+            const expected = c.data.slice()
+            const tau = pair(0.5, -0.25)
+            for (let i = 0; i < m; i++)
+              for (let j = 0; j < n; j++) {
+                let sum = [0, 0]
+                for (let k = 0; k < order; k++)
+                  sum = plus(
+                    sum,
+                    side === 'L'
+                      ? mul(conj(get(v, k)), get(c.data, c.at(k, j)))
+                      : mul(get(c.data, c.at(i, k)), get(v, k)),
+                  )
+                const other = side === 'L' ? get(v, i) : conj(get(v, j))
+                const [re, im] = mul(tau, mul(sum, other))
+                set(expected, c.at(i, j), plus(get(c.data, c.at(i, j)), [-re, -im]))
+              }
+            const work = new T(size * (side === 'L' ? n : m))
+            assert.equal(
+              call('larfx', layout, side, m, n, v, scalar(0.5, -0.25), c.data, c.ld, work),
+              0,
+            )
+            near(c.data, expected, `larfx ${side} ${m}x${n}`)
+          }
+      })
+      test(prefix + 'tfsm solves from both sides in layout ' + layout, () => {
+        const flip = complex ? 'C' : 'T'
+        for (const [m, n] of [[3, 3], [4, 4], [2, 3], [4, 2]])
+          for (const side of ['L', 'R'])
+            for (const transr of ['N', flip])
+              for (const uplo of ['U', 'L'])
+                for (const trans of ['N', flip])
+                  for (const diag of ['N', 'U']) {
+                    const order = side === 'L' ? m : n
+                    const capacity = Math.max(order, n)
+                    const a = matrix(layout, order, order)
+                    for (let i = 0; i < order; i++) set(a.data, a.at(i, i), pair(9, i + 1))
+                    const packed = (order * (order + 1)) / 2
+                    const rfp = new T((size * capacity * (capacity + 1)) / 2)
+                    assert.equal(
+                      call(
+                        'trttf',
+                        layout,
+                        transr,
+                        uplo,
+                        order,
+                        a.data,
+                        a.ld,
+                        rfp.subarray(0, size * packed),
+                      ),
+                      0,
+                    )
+                    const b = matrix(layout, m, n)
+                    const x = b.data.slice()
+                    const solve = (rfp) =>
+                      call(
+                        'tfsm',
+                        layout,
+                        transr,
+                        side,
+                        uplo,
+                        trans,
+                        diag,
+                        m,
+                        n,
+                        scalar(2, 1),
+                        rfp,
+                        x,
+                        b.ld,
+                      )
+                    if (layout === 101 && side === 'L' && m !== n) {
+                      assert.throws(() => solve(rfp), TypeError)
+                      continue
+                    }
+                    assert.throws(() => solve(rfp.subarray(1)), TypeError)
+                    assert.equal(solve(rfp), 0)
+                    const element = (i, j) => {
+                      if (trans !== 'N') return conj(stored(j, i))
+                      return stored(i, j)
+                    }
+                    const stored = (i, j) => {
+                      if (i === j && diag === 'U') return [1, 0]
+                      if (uplo === 'U' ? i > j : i < j) return [0, 0]
+                      return get(a.data, a.at(i, j))
+                    }
+                    // op(A)X or X op(A) must reproduce alpha B, with padding untouched.
+                    const product = x.slice()
+                    const expected = b.data.slice()
+                    for (let i = 0; i < m; i++)
+                      for (let j = 0; j < n; j++) {
+                        let sum = [0, 0]
+                        for (let k = 0; k < order; k++)
+                          sum = plus(
+                            sum,
+                            side === 'L'
+                              ? mul(element(i, k), get(x, b.at(k, j)))
+                              : mul(get(x, b.at(i, k)), element(k, j)),
+                          )
+                        set(product, b.at(i, j), sum)
+                        const rhs = mul(pair(2, 1), get(b.data, b.at(i, j)))
+                        set(expected, b.at(i, j), rhs)
+                      }
+                    near(
+                      product,
+                      expected,
+                      `tfsm ${side}${transr}${uplo}${trans}${diag} ${m}x${n}`,
+                    )
+                  }
+      })
+    }
+  }
+  test('scalar arguments reject invalid values before writing', () => {
+    const a = Float64Array.of(1, 2)
+    const one = Float64Array.of(1, 0)
+    for (const bad of [new Float64Array(1), new Float32Array(2), 1])
+      assert.throws(
+        () => api.LAPACKE_zlaset(102, 'A', 1, 1, bad, one, a, 1),
+        TypeError,
+      )
+    assert.throws(
+      () => api.LAPACKE_dtfsm(102, 'N', 'L', 'U', 'C', 'N', 1, 1, 1, one, a, 1),
+      TypeError,
+    )
+    assert.deepEqual([...a], [1, 2])
   })
 }

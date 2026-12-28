@@ -1,10 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ColMajor, gesv, gesdd, backend } from '@nperf/lapack'
+import { ColMajor, gesv, gesdd } from '@nperf/lapack'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' column-major multiple right-hand sides and thin SVD',
-    { skip: backend === 'cuda' },
     () => {
       const a = T.of(3, 1, 77, 2, 4)
       const b = T.of(12, 14, 77, 10, 5)
@@ -45,7 +44,6 @@ import { cgesv, cheev, RowMajor, syev, gesvd, sbgvd } from '@nperf/lapack'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' complex dispatch, eigenvalues only and full SVD',
-    { skip: backend === 'cuda' },
     () => {
       const b = T.of(0, 2)
       assert.equal(

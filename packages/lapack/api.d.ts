@@ -5369,6 +5369,34 @@ export declare function LAPACKE_slaset(layout: 101 | 102, uplo: "U" | "L" | "A",
  */
 export declare function LAPACKE_dlaset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: number, beta: number, a: Float64Array, lda: number): number;
 /**
+ * Set the diagonal and off-diagonal entries of a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - U for upper, L for lower or A for all entries.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Off-diagonal value as a real and imaginary pair.
+ * @param beta - Diagonal value as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/claset.f)
+ */
+export declare function LAPACKE_claset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: Float32Array, beta: Float32Array, a: Float32Array, lda: number): number;
+/**
+ * Set the diagonal and off-diagonal entries of a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - U for upper, L for lower or A for all entries.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Off-diagonal value as a real and imaginary pair.
+ * @param beta - Diagonal value as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlaset.f)
+ */
+export declare function LAPACKE_zlaset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: Float64Array, beta: Float64Array, a: Float64Array, lda: number): number;
+/**
  * Scale a matrix by cto/cfrom while avoiding intermediate overflow.
  * @param layout - RowMajor (101) or ColMajor (102).
  * @param type - G for full, L for lower, U for upper or H for Hessenberg storage.
@@ -15854,16 +15882,16 @@ export declare function LAPACKE_zhfrk(layout: 101 | 102, transr: "N" | "C", uplo
  * @param uplo - Use U for the upper triangle or L for the lower triangle.
  * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
  * @param diag - U for a unit diagonal or N for a stored diagonal.
- * @param m - Number of rows of A.
- * @param n - Number of columns of A.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
  * @param alpha - Multiplier α for the new term.
- * @param a - Matrix A.
- * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
  * @param ldb - Row or column stride of B in elements.
  * @returns Zero on success. A negative status indicates an argument or interface error.
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/stfsm.f)
  */
-export declare function LAPACKE_stfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T" | "C", diag: "N" | "U", m: number, n: number, alpha: number, a: Float32Array, b: Float32Array, ldb: number): number;
+export declare function LAPACKE_stfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T", diag: "N" | "U", m: number, n: number, alpha: number, a: Float32Array, b: Float32Array, ldb: number): number;
 /**
  * Solve a triangular system with rectangular full packed coefficients.
  * @param layout - RowMajor (101) or ColMajor (102).
@@ -15872,16 +15900,140 @@ export declare function LAPACKE_stfsm(layout: 101 | 102, transr: "N" | "T", side
  * @param uplo - Use U for the upper triangle or L for the lower triangle.
  * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
  * @param diag - U for a unit diagonal or N for a stored diagonal.
- * @param m - Number of rows of A.
- * @param n - Number of columns of A.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
  * @param alpha - Multiplier α for the new term.
- * @param a - Matrix A.
- * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
  * @param ldb - Row or column stride of B in elements.
  * @returns Zero on success. A negative status indicates an argument or interface error.
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtfsm.f)
  */
-export declare function LAPACKE_dtfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T" | "C", diag: "N" | "U", m: number, n: number, alpha: number, a: Float64Array, b: Float64Array, ldb: number): number;
+export declare function LAPACKE_dtfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T", diag: "N" | "U", m: number, n: number, alpha: number, a: Float64Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a triangular system with rectangular full packed coefficients. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transr - Orientation of rectangular full packed storage.
+ * @param side - L to apply from the left or R from the right.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param diag - U for a unit diagonal or N for a stored diagonal.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ctfsm.f)
+ */
+export declare function LAPACKE_ctfsm(layout: 101 | 102, transr: "N" | "C", side: "L" | "R", uplo: "U" | "L", trans: "N" | "C", diag: "N" | "U", m: number, n: number, alpha: Float32Array, a: Float32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a triangular system with rectangular full packed coefficients. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transr - Orientation of rectangular full packed storage.
+ * @param side - L to apply from the left or R from the right.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param diag - U for a unit diagonal or N for a stored diagonal.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztfsm.f)
+ */
+export declare function LAPACKE_ztfsm(layout: 101 | 102, transr: "N" | "C", side: "L" | "R", uplo: "U" | "L", trans: "N" | "C", diag: "N" | "U", m: number, n: number, alpha: Float64Array, a: Float64Array, b: Float64Array, ldb: number): number;
+/**
+ * Update one triangle of a symmetric matrix. A ← A + αxxᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csyr.f)
+ */
+export declare function LAPACKE_csyr(layout: 101 | 102, uplo: "U" | "L", n: number, alpha: Float32Array, x: Float32Array, incx: number, a: Float32Array, lda: number): number;
+/**
+ * Update one triangle of a symmetric matrix. A ← A + αxxᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsyr.f)
+ */
+export declare function LAPACKE_zsyr(layout: 101 | 102, uplo: "U" | "L", n: number, alpha: Float64Array, x: Float64Array, incx: number, a: Float64Array, lda: number): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Scalar reflector coefficient τ.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slarfx.f)
+ */
+export declare function LAPACKE_slarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float32Array, tau: number, c: Float32Array, ldc: number, work: Float32Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Scalar reflector coefficient τ.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlarfx.f)
+ */
+export declare function LAPACKE_dlarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float64Array, tau: number, c: Float64Array, ldc: number, work: Float64Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Complex reflector coefficient τ as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clarfx.f)
+ */
+export declare function LAPACKE_clarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float32Array, tau: Float32Array, c: Float32Array, ldc: number, work: Float32Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Complex reflector coefficient τ as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlarfx.f)
+ */
+export declare function LAPACKE_zlarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float64Array, tau: Float64Array, c: Float64Array, ldc: number, work: Float64Array): number;
 /**
  * Reduce a general band matrix to bidiagonal form.
  * @param layout - RowMajor (101) or ColMajor (102).
@@ -16748,6 +16900,4459 @@ export declare function LAPACKE_cggbak(layout: 101 | 102, job: "N" | "S", side: 
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zggbak.f)
  */
 export declare function LAPACKE_zggbak(layout: 101 | 102, job: "N" | "S", side: "L" | "R", n: number, ilo: number, ihi: number, lscale: Float64Array, rscale: Float64Array, m: number, v: Float64Array, ldv: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgees.f)
+ */
+export declare function LAPACKE_sgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, n: number, a: Float32Array, lda: number, sdim: Int32Array, wr: Float32Array, wi: Float32Array, vs: Float32Array, ldvs: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgees.f)
+ */
+export declare function LAPACKE_dgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, n: number, a: Float64Array, lda: number, sdim: Int32Array, wr: Float64Array, wi: Float64Array, vs: Float64Array, ldvs: number): number;
+/**
+ * Compute an ordered Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgeesx.f)
+ */
+export declare function LAPACKE_sgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, sdim: Int32Array, wr: Float32Array, wi: Float32Array, vs: Float32Array, ldvs: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgeesx.f)
+ */
+export declare function LAPACKE_dgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, sdim: Int32Array, wr: Float64Array, wi: Float64Array, vs: Float64Array, ldvs: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgges.f)
+ */
+export declare function LAPACKE_sgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgges.f)
+ */
+export declare function LAPACKE_dgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgges3.f)
+ */
+export declare function LAPACKE_sgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgges3.f)
+ */
+export declare function LAPACKE_dgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sggesx.f)
+ */
+export declare function LAPACKE_sggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dggesx.f)
+ */
+export declare function LAPACKE_dggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgees.f)
+ */
+export declare function LAPACKE_cgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, sdim: Int32Array, w: Float32Array, vs: Float32Array, ldvs: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgees.f)
+ */
+export declare function LAPACKE_zgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, sdim: Int32Array, w: Float64Array, vs: Float64Array, ldvs: number): number;
+/**
+ * Compute an ordered Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgeesx.f)
+ */
+export declare function LAPACKE_cgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, sdim: Int32Array, w: Float32Array, vs: Float32Array, ldvs: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgeesx.f)
+ */
+export declare function LAPACKE_zgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, sdim: Int32Array, w: Float64Array, vs: Float64Array, ldvs: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgges.f)
+ */
+export declare function LAPACKE_cgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgges.f)
+ */
+export declare function LAPACKE_zgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgges3.f)
+ */
+export declare function LAPACKE_cgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgges3.f)
+ */
+export declare function LAPACKE_zgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cggesx.f)
+ */
+export declare function LAPACKE_cggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zggesx.f)
+ */
+export declare function LAPACKE_zggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgejsv.f)
+ */
+export declare function LAPACKE_sgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, stat: Float32Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgejsv.f)
+ */
+export declare function LAPACKE_dgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, stat: Float64Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgejsv.f)
+ */
+export declare function LAPACKE_cgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, stat: Float32Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgejsv.f)
+ */
+export declare function LAPACKE_zgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, stat: Float64Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvj.f)
+ */
+export declare function LAPACKE_sgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, mv: number, v: Float32Array, ldv: number, stat: Float32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvj.f)
+ */
+export declare function LAPACKE_dgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, mv: number, v: Float64Array, ldv: number, stat: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvj.f)
+ */
+export declare function LAPACKE_cgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, mv: number, v: Float32Array, ldv: number, stat: Float32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvj.f)
+ */
+export declare function LAPACKE_zgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, mv: number, v: Float64Array, ldv: number, stat: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvdq.f)
+ */
+export declare function LAPACKE_sgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float32Array, lda: number, s: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvdq.f)
+ */
+export declare function LAPACKE_dgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float64Array, lda: number, s: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvdq.f)
+ */
+export declare function LAPACKE_cgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float32Array, lda: number, s: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvdq.f)
+ */
+export declare function LAPACKE_zgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float64Array, lda: number, s: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Apply Q from GEQR to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgemqr.f)
+ */
+export declare function LAPACKE_sgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgemqr.f)
+ */
+export declare function LAPACKE_dgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgemqr.f)
+ */
+export declare function LAPACKE_cgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgemqr.f)
+ */
+export declare function LAPACKE_zgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgemlq.f)
+ */
+export declare function LAPACKE_sgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgemlq.f)
+ */
+export declare function LAPACKE_dgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgemlq.f)
+ */
+export declare function LAPACKE_cgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgemlq.f)
+ */
+export declare function LAPACKE_zgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorgtsqr_row.f)
+ */
+export declare function LAPACKE_sorgtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorgtsqr_row.f)
+ */
+export declare function LAPACKE_dorgtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cungtsqr_row.f)
+ */
+export declare function LAPACKE_cungtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zungtsqr_row.f)
+ */
+export declare function LAPACKE_zungtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in elements.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues. Keep conjugate pairs adjacent.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/shsein.f)
+ */
+export declare function LAPACKE_shsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float32Array, ldh: number, wr: Float32Array, wi: Float32Array, vl: Float32Array, ldvl: number, vr: Float32Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in elements.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues. Keep conjugate pairs adjacent.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dhsein.f)
+ */
+export declare function LAPACKE_dhsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float64Array, ldh: number, wr: Float64Array, wi: Float64Array, vl: Float64Array, ldvl: number, vr: Float64Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in complex elements.
+ * @param w - Output eigenvalues.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in complex elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in complex elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chsein.f)
+ */
+export declare function LAPACKE_chsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float32Array, ldh: number, w: Float32Array, vl: Float32Array, ldvl: number, vr: Float32Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in complex elements.
+ * @param w - Output eigenvalues.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in complex elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in complex elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhsein.f)
+ */
+export declare function LAPACKE_zhsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float64Array, ldh: number, w: Float64Array, vl: Float64Array, ldvl: number, vr: Float64Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sstein.f)
+ */
+export declare function LAPACKE_sstein(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, w: Float32Array, iblock: Int32Array, isplit: Int32Array, z: Float32Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dstein.f)
+ */
+export declare function LAPACKE_dstein(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, w: Float64Array, iblock: Int32Array, isplit: Int32Array, z: Float64Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cstein.f)
+ */
+export declare function LAPACKE_cstein(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, w: Float32Array, iblock: Int32Array, isplit: Int32Array, z: Float32Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zstein.f)
+ */
+export declare function LAPACKE_zstein(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, w: Float64Array, iblock: Int32Array, isplit: Int32Array, z: Float64Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/stgsja.f)
+ */
+export declare function LAPACKE_stgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtgsja.f)
+ */
+export declare function LAPACKE_dtgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ctgsja.f)
+ */
+export declare function LAPACKE_ctgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztgsja.f)
+ */
+export declare function LAPACKE_ztgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Solve a linear system in double precision by refining a single-precision LU solution.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Output pivot indices, one-based. Supply min(rows, columns) Int32 entries.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsgesv.f)
+ */
+export declare function LAPACKE_dsgesv(layout: 101 | 102, n: number, nrhs: number, a: Float64Array, lda: number, ipiv: Int32Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a linear system in double precision by refining a single-precision LU solution. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Output pivot indices, one-based. Supply min(rows, columns) Int32 entries.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zcgesv.f)
+ */
+export declare function LAPACKE_zcgesv(layout: 101 | 102, n: number, nrhs: number, a: Float64Array, lda: number, ipiv: Int32Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a positive definite system in double precision by refining a single-precision Cholesky solution.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsposv.f)
+ */
+export declare function LAPACKE_dsposv(layout: 101 | 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a positive definite system in double precision by refining a single-precision Cholesky solution. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zcposv.f)
+ */
+export declare function LAPACKE_zcposv(layout: 101 | 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Convert a double-precision matrix to single precision.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in elements.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value of 1 means an entry overflows single precision.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlag2s.f)
+ */
+export declare function LAPACKE_dlag2s(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, sa: Float32Array, ldsa: number): number;
+/**
+ * Convert a single-precision matrix to double precision.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in elements.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slag2d.f)
+ */
+export declare function LAPACKE_slag2d(layout: 101 | 102, m: number, n: number, sa: Float32Array, ldsa: number, a: Float64Array, lda: number): number;
+/**
+ * Convert a double-precision complex matrix to single precision. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value of 1 means an entry overflows single precision.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlag2c.f)
+ */
+export declare function LAPACKE_zlag2c(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, sa: Float32Array, ldsa: number): number;
+/**
+ * Convert a single-precision complex matrix to double precision. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in complex elements.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clag2z.f)
+ */
+export declare function LAPACKE_clag2z(layout: 101 | 102, m: number, n: number, sa: Float32Array, ldsa: number, a: Float64Array, lda: number): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/strsyl3.f)
+ */
+export declare function LAPACKE_strsyl3(layout: 101 | 102, trana: "N" | "T", tranb: "N" | "T", isgn: 1 | -1, m: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, c: Float32Array, ldc: number, scale: Float32Array): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtrsyl3.f)
+ */
+export declare function LAPACKE_dtrsyl3(layout: 101 | 102, trana: "N" | "T", tranb: "N" | "T", isgn: 1 | -1, m: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, c: Float64Array, ldc: number, scale: Float64Array): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztrsyl3.f)
+ */
+export declare function LAPACKE_ztrsyl3(layout: 101 | 102, trana: "N" | "C", tranb: "N" | "C", isgn: 1 | -1, m: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, c: Float64Array, ldc: number, scale: Float64Array): number;
+/**
+ * Return a machine parameter for the floating-point type.
+ * @param cmach - E for relative precision, S for the safe minimum, B for the base, P for E times B, N for mantissa digits, R for rounding, M and L for exponent limits, U and O for underflow and overflow thresholds.
+ * @returns The machine parameter.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slamch.f)
+ */
+export declare function LAPACKE_slamch(cmach: "E" | "S" | "B" | "P" | "N" | "R" | "M" | "U" | "L" | "O"): number;
+/**
+ * Return a machine parameter for the floating-point type.
+ * @param cmach - E for relative precision, S for the safe minimum, B for the base, P for E times B, N for mantissa digits, R for rounding, M and L for exponent limits, U and O for underflow and overflow thresholds.
+ * @returns The machine parameter.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlamch.f)
+ */
+export declare function LAPACKE_dlamch(cmach: "E" | "S" | "B" | "P" | "N" | "R" | "M" | "U" | "L" | "O"): number;
+/**
+ * Compute √(x² + y²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slapy2.f)
+ */
+export declare function LAPACKE_slapy2(x: number, y: number): number;
+/**
+ * Compute √(x² + y²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlapy2.f)
+ */
+export declare function LAPACKE_dlapy2(x: number, y: number): number;
+/**
+ * Compute √(x² + y² + z²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @param z - Third value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slapy3.f)
+ */
+export declare function LAPACKE_slapy3(x: number, y: number, z: number): number;
+/**
+ * Compute √(x² + y² + z²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @param z - Third value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlapy3.f)
+ */
+export declare function LAPACKE_dlapy3(x: number, y: number, z: number): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param isgn - Integer workspace, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slacn2.f)
+ */
+export declare function LAPACKE_slacn2(n: number, v: Float32Array, x: Float32Array, isgn: Int32Array, est: Float32Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param isgn - Integer workspace, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlacn2.f)
+ */
+export declare function LAPACKE_dlacn2(n: number, v: Float64Array, x: Float64Array, isgn: Int32Array, est: Float64Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clacn2.f)
+ */
+export declare function LAPACKE_clacn2(n: number, v: Float32Array, x: Float32Array, est: Float32Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlacn2.f)
+ */
+export declare function LAPACKE_zlacn2(n: number, v: Float64Array, x: Float64Array, est: Float64Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Apply a sequence of row interchanges to a matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slaswp.f)
+ */
+export declare function LAPACKE_slaswp(layout: 101 | 102, n: number, a: Float32Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlaswp.f)
+ */
+export declare function LAPACKE_dlaswp(layout: 101 | 102, n: number, a: Float64Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/claswp.f)
+ */
+export declare function LAPACKE_claswp(layout: 101 | 102, n: number, a: Float32Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlaswp.f)
+ */
+export declare function LAPACKE_zlaswp(layout: 101 | 102, n: number, a: Float64Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytrf_aa_2stage.f)
+ */
+export declare function LAPACKE_ssytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytrf_aa_2stage.f)
+ */
+export declare function LAPACKE_dsytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytrf_aa_2stage.f)
+ */
+export declare function LAPACKE_csytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytrf_aa_2stage.f)
+ */
+export declare function LAPACKE_zsytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssysv_aa_2stage.f)
+ */
+export declare function LAPACKE_ssysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsysv_aa_2stage.f)
+ */
+export declare function LAPACKE_dsysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csysv_aa_2stage.f)
+ */
+export declare function LAPACKE_csysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsysv_aa_2stage.f)
+ */
+export declare function LAPACKE_zsysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytrs_aa_2stage.f)
+ */
+export declare function LAPACKE_ssytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytrs_aa_2stage.f)
+ */
+export declare function LAPACKE_dsytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytrs_aa_2stage.f)
+ */
+export declare function LAPACKE_csytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytrs_aa_2stage.f)
+ */
+export declare function LAPACKE_zsytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytri2x.f)
+ */
+export declare function LAPACKE_ssytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytri2x.f)
+ */
+export declare function LAPACKE_dsytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytri2x.f)
+ */
+export declare function LAPACKE_csytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytri2x.f)
+ */
+export declare function LAPACKE_zsytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Compute selected eigenvalues of a symmetric band matrix using two-stage reduction. Only job N is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssbevx_2stage.f)
+ */
+export declare function LAPACKE_ssbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float32Array, ldab: number, q: Float32Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float32Array, z: Float32Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute selected eigenvalues of a symmetric band matrix using two-stage reduction. Only job N is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsbevx_2stage.f)
+ */
+export declare function LAPACKE_dsbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float64Array, ldab: number, q: Float64Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float64Array, z: Float64Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Factor a Hermitian indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetrf_aa_2stage.f)
+ */
+export declare function LAPACKE_chetrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a Hermitian indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetrf_aa_2stage.f)
+ */
+export declare function LAPACKE_zhetrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor and solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chesv_aa_2stage.f)
+ */
+export declare function LAPACKE_chesv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhesv_aa_2stage.f)
+ */
+export declare function LAPACKE_zhesv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetrs_aa_2stage.f)
+ */
+export declare function LAPACKE_chetrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetrs_aa_2stage.f)
+ */
+export declare function LAPACKE_zhetrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Invert a Hermitian indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetri2x.f)
+ */
+export declare function LAPACKE_chetri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a Hermitian indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetri2x.f)
+ */
+export declare function LAPACKE_zhetri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Compute selected eigenvalues of a Hermitian band matrix using two-stage reduction. Only job N is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chbevx_2stage.f)
+ */
+export declare function LAPACKE_chbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float32Array, ldab: number, q: Float32Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float32Array, z: Float32Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute selected eigenvalues of a Hermitian band matrix using two-stage reduction. Only job N is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhbevx_2stage.f)
+ */
+export declare function LAPACKE_zhbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float64Array, ldab: number, q: Float64Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float64Array, z: Float64Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sbbcsd.f)
+ */
+export declare function LAPACKE_sbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float32Array, phi: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number, b11d: Float32Array, b11e: Float32Array, b12d: Float32Array, b12e: Float32Array, b21d: Float32Array, b21e: Float32Array, b22d: Float32Array, b22e: Float32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dbbcsd.f)
+ */
+export declare function LAPACKE_dbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float64Array, phi: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number, b11d: Float64Array, b11e: Float64Array, b12d: Float64Array, b12e: Float64Array, b21d: Float64Array, b21e: Float64Array, b22d: Float64Array, b22e: Float64Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cbbcsd.f)
+ */
+export declare function LAPACKE_cbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float32Array, phi: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number, b11d: Float32Array, b11e: Float32Array, b12d: Float32Array, b12e: Float32Array, b21d: Float32Array, b21e: Float32Array, b22d: Float32Array, b22e: Float32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zbbcsd.f)
+ */
+export declare function LAPACKE_zbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float64Array, phi: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number, b11d: Float64Array, b11e: Float64Array, b12d: Float64Array, b12e: Float64Array, b21d: Float64Array, b21e: Float64Array, b22d: Float64Array, b22e: Float64Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorbdb.f)
+ */
+export declare function LAPACKE_sorbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, phi: Float32Array, taup1: Float32Array, taup2: Float32Array, tauq1: Float32Array, tauq2: Float32Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorbdb.f)
+ */
+export declare function LAPACKE_dorbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, phi: Float64Array, taup1: Float64Array, taup2: Float64Array, tauq1: Float64Array, tauq2: Float64Array): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorcsd.f)
+ */
+export declare function LAPACKE_sorcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorcsd.f)
+ */
+export declare function LAPACKE_dorcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorcsd2by1.f)
+ */
+export declare function LAPACKE_sorcsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x21: Float32Array, ldx21: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorcsd2by1.f)
+ */
+export declare function LAPACKE_dorcsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x21: Float64Array, ldx21: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cunbdb.f)
+ */
+export declare function LAPACKE_cunbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, phi: Float32Array, taup1: Float32Array, taup2: Float32Array, tauq1: Float32Array, tauq2: Float32Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zunbdb.f)
+ */
+export declare function LAPACKE_zunbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, phi: Float64Array, taup1: Float64Array, taup2: Float64Array, tauq1: Float64Array, tauq2: Float64Array): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cuncsd.f)
+ */
+export declare function LAPACKE_cuncsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zuncsd.f)
+ */
+export declare function LAPACKE_zuncsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cuncsd2by1.f)
+ */
+export declare function LAPACKE_cuncsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x21: Float32Array, ldx21: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zuncsd2by1.f)
+ */
+export declare function LAPACKE_zuncsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x21: Float64Array, ldx21: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorhr_col.f)
+ */
+export declare function LAPACKE_sorhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number, d: Float32Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorhr_col.f)
+ */
+export declare function LAPACKE_dorhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number, d: Float64Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cunhr_col.f)
+ */
+export declare function LAPACKE_cunhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number, d: Float32Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zunhr_col.f)
+ */
+export declare function LAPACKE_zunhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number, d: Float64Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slassq.f90)
+ */
+export declare function LAPACKE_slassq(n: number, x: Float32Array, incx: number, scale: Float32Array, sumsq: Float32Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlassq.f90)
+ */
+export declare function LAPACKE_dlassq(n: number, x: Float64Array, incx: number, scale: Float64Array, sumsq: Float64Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/classq.f90)
+ */
+export declare function LAPACKE_classq(n: number, x: Float32Array, incx: number, scale: Float32Array, sumsq: Float32Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlassq.f90)
+ */
+export declare function LAPACKE_zlassq(n: number, x: Float64Array, incx: number, scale: Float64Array, sumsq: Float64Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sgeqpf.f)
+ */
+export declare function LAPACKE_sgeqpf(layout: 101 | 102, m: number, n: number, a: Float32Array, lda: number, jpvt: Int32Array, tau: Float32Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dgeqpf.f)
+ */
+export declare function LAPACKE_dgeqpf(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, jpvt: Int32Array, tau: Float64Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cgeqpf.f)
+ */
+export declare function LAPACKE_cgeqpf(layout: 101 | 102, m: number, n: number, a: Float32Array, lda: number, jpvt: Int32Array, tau: Float32Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zgeqpf.f)
+ */
+export declare function LAPACKE_zgeqpf(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, jpvt: Int32Array, tau: Float64Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param alpha - Multiplier α for the new term.
+ * @param beta - Multiplier β for the previous output. Use zero to replace it.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sggsvd.f)
+ */
+export declare function LAPACKE_sggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param alpha - Multiplier α for the new term.
+ * @param beta - Multiplier β for the previous output. Use zero to replace it.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dggsvd.f)
+ */
+export declare function LAPACKE_dggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cggsvd.f)
+ */
+export declare function LAPACKE_cggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zggsvd.f)
+ */
+export declare function LAPACKE_zggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sggsvp.f)
+ */
+export declare function LAPACKE_sggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dggsvp.f)
+ */
+export declare function LAPACKE_dggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cggsvp.f)
+ */
+export declare function LAPACKE_cggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zggsvp.f)
+ */
+export declare function LAPACKE_zggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number): number;
+/**
+ * Generate a random band matrix with given singular values. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slagge.f)
+ */
+export declare function LAPACKE_slagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlagge.f)
+ */
+export declare function LAPACKE_dlagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clagge.f)
+ */
+export declare function LAPACKE_clagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlagge.f)
+ */
+export declare function LAPACKE_zlagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slagsy.f)
+ */
+export declare function LAPACKE_slagsy(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlagsy.f)
+ */
+export declare function LAPACKE_dlagsy(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clagsy.f)
+ */
+export declare function LAPACKE_clagsy(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlagsy.f)
+ */
+export declare function LAPACKE_zlagsy(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random Hermitian band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/claghe.f)
+ */
+export declare function LAPACKE_claghe(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random Hermitian band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlaghe.f)
+ */
+export declare function LAPACKE_zlaghe(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slatms.f)
+ */
+export declare function LAPACKE_slatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float32Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float32Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlatms.f)
+ */
+export declare function LAPACKE_dlatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float64Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float64Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clatms.f)
+ */
+export declare function LAPACKE_clatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float32Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float32Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlatms.f)
+ */
+export declare function LAPACKE_zlatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float64Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float64Array, lda: number): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgerfsx.f)
+ */
+export declare function LAPACKE_sgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgerfsx.f)
+ */
+export declare function LAPACKE_dgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgerfsx.f)
+ */
+export declare function LAPACKE_cgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgerfsx.f)
+ */
+export declare function LAPACKE_zgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgbrfsx.f)
+ */
+export declare function LAPACKE_sgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgbrfsx.f)
+ */
+export declare function LAPACKE_dgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgbrfsx.f)
+ */
+export declare function LAPACKE_cgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgbrfsx.f)
+ */
+export declare function LAPACKE_zgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sporfsx.f)
+ */
+export declare function LAPACKE_sporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dporfsx.f)
+ */
+export declare function LAPACKE_dporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cporfsx.f)
+ */
+export declare function LAPACKE_cporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zporfsx.f)
+ */
+export declare function LAPACKE_zporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvxx.f)
+ */
+export declare function LAPACKE_sgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvxx.f)
+ */
+export declare function LAPACKE_dgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvxx.f)
+ */
+export declare function LAPACKE_cgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvxx.f)
+ */
+export declare function LAPACKE_zgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgbsvxx.f)
+ */
+export declare function LAPACKE_sgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgbsvxx.f)
+ */
+export declare function LAPACKE_dgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgbsvxx.f)
+ */
+export declare function LAPACKE_cgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgbsvxx.f)
+ */
+export declare function LAPACKE_zgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sposvxx.f)
+ */
+export declare function LAPACKE_sposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dposvxx.f)
+ */
+export declare function LAPACKE_dposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cposvxx.f)
+ */
+export declare function LAPACKE_cposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zposvxx.f)
+ */
+export declare function LAPACKE_zposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssyrfsx.f)
+ */
+export declare function LAPACKE_ssyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsyrfsx.f)
+ */
+export declare function LAPACKE_dsyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csyrfsx.f)
+ */
+export declare function LAPACKE_csyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsyrfsx.f)
+ */
+export declare function LAPACKE_zsyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssysvxx.f)
+ */
+export declare function LAPACKE_ssysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsysvxx.f)
+ */
+export declare function LAPACKE_dsysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csysvxx.f)
+ */
+export declare function LAPACKE_csysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsysvxx.f)
+ */
+export declare function LAPACKE_zsysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a Hermitian system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cherfsx.f)
+ */
+export declare function LAPACKE_cherfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a Hermitian system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zherfsx.f)
+ */
+export declare function LAPACKE_zherfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a Hermitian system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chesvxx.f)
+ */
+export declare function LAPACKE_chesvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a Hermitian system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhesvxx.f)
+ */
+export declare function LAPACKE_zhesvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgecxx.f)
+ */
+export declare function LAPACKE_sgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float32Array, lda: number, k: Int32Array, maxc2nrmk: Float32Array, relmaxc2nrmk: Float32Array, fnrmk: Float32Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float32Array, c: Float32Array, ldc: number, qrc: Float32Array, ldqrc: number, x: Float32Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgecxx.f)
+ */
+export declare function LAPACKE_dgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float64Array, lda: number, k: Int32Array, maxc2nrmk: Float64Array, relmaxc2nrmk: Float64Array, fnrmk: Float64Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float64Array, c: Float64Array, ldc: number, qrc: Float64Array, ldqrc: number, x: Float64Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in complex elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgecxx.f)
+ */
+export declare function LAPACKE_cgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float32Array, lda: number, k: Int32Array, maxc2nrmk: Float32Array, relmaxc2nrmk: Float32Array, fnrmk: Float32Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float32Array, c: Float32Array, ldc: number, qrc: Float32Array, ldqrc: number, x: Float32Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in complex elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgecxx.f)
+ */
+export declare function LAPACKE_zgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float64Array, lda: number, k: Int32Array, maxc2nrmk: Float64Array, relmaxc2nrmk: Float64Array, fnrmk: Float64Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float64Array, c: Float64Array, ldc: number, qrc: Float64Array, ldqrc: number, x: Float64Array, ldx: number): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvdmr3.f)
+ */
+export declare function LAPACKE_sgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float32Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, u: Float32Array, ldu: number, vt: Float32Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvdmr3.f)
+ */
+export declare function LAPACKE_dgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float64Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, u: Float64Array, ldu: number, vt: Float64Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in complex elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvdmr3.f)
+ */
+export declare function LAPACKE_cgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float32Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, u: Float32Array, ldu: number, vt: Float32Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in complex elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvdmr3.f)
+ */
+export declare function LAPACKE_zgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float64Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, u: Float64Array, ldu: number, vt: Float64Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors of a bidiagonal matrix using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal of the bidiagonal matrix.
+ * @param e - Off-diagonal of the bidiagonal matrix. Reserve n entries.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param z - Left vectors in the first n rows and right vectors in the last n rows. Reserve 2n × (n + 1) entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sbdsvdmr3.f)
+ */
+export declare function LAPACKE_sbdsvdmr3(layout: 101 | 102, uplo: "U" | "L", job: "V" | "N", range: "A" | "I" | "V", n: number, d: Float32Array, e: Float32Array, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, z: Float32Array, ldz: number): number;
+/**
+ * Compute selected singular values and vectors of a bidiagonal matrix using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal of the bidiagonal matrix.
+ * @param e - Off-diagonal of the bidiagonal matrix. Reserve n entries.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param z - Left vectors in the first n rows and right vectors in the last n rows. Reserve 2n × (n + 1) entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dbdsvdmr3.f)
+ */
+export declare function LAPACKE_dbdsvdmr3(layout: 101 | 102, uplo: "U" | "L", job: "V" | "N", range: "A" | "I" | "V", n: number, d: Float64Array, e: Float64Array, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, z: Float64Array, ldz: number): number;
+/**
+ * Compute all eigenvalues of a symmetric tridiagonal matrix. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal, replaced with ascending eigenvalues.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sstebr.f)
+ */
+export declare function LAPACKE_sstebr(n: number, d: Float32Array, e: Float32Array): number;
+/**
+ * Compute all eigenvalues of a symmetric tridiagonal matrix. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal, replaced with ascending eigenvalues.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dstebr.f)
+ */
+export declare function LAPACKE_dstebr(n: number, d: Float64Array, e: Float64Array): number;
+/**
+ * Compute all eigenvalues and selected eigenvectors of a symmetric tridiagonal matrix by divide and conquer. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param d - Diagonal, replaced with all eigenvalues in ascending order.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @param m - Number of eigenvectors to compute.
+ * @param isel - Strictly increasing one-based eigenvector indices, length m.
+ * @param z - Selected eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssteds.f)
+ */
+export declare function LAPACKE_ssteds(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, isel: Int32Array, z: Float32Array, ldz: number): number;
+/**
+ * Compute all eigenvalues and selected eigenvectors of a symmetric tridiagonal matrix by divide and conquer. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param d - Diagonal, replaced with all eigenvalues in ascending order.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @param m - Number of eigenvectors to compute.
+ * @param isel - Strictly increasing one-based eigenvector indices, length m.
+ * @param z - Selected eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsteds.f)
+ */
+export declare function LAPACKE_dsteds(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, isel: Int32Array, z: Float64Array, ldz: number): number;
 // Precision-independent API
 export declare const RowMajor: 101
 export declare const ColMajor: 102
@@ -22121,6 +26726,34 @@ export declare function laset(layout: 101 | 102, uplo: "U" | "L" | "A", m: numbe
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlaset.f)
  */
 export declare function laset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: number, beta: number, a: Float64Array, lda: number): number;
+/**
+ * Set the diagonal and off-diagonal entries of a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - U for upper, L for lower or A for all entries.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Off-diagonal value as a real and imaginary pair.
+ * @param beta - Diagonal value as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/claset.f)
+ */
+export declare function claset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: Float32Array, beta: Float32Array, a: Float32Array, lda: number): number;
+/**
+ * Set the diagonal and off-diagonal entries of a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - U for upper, L for lower or A for all entries.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param alpha - Off-diagonal value as a real and imaginary pair.
+ * @param beta - Diagonal value as a real and imaginary pair.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlaset.f)
+ */
+export declare function claset(layout: 101 | 102, uplo: "U" | "L" | "A", m: number, n: number, alpha: Float64Array, beta: Float64Array, a: Float64Array, lda: number): number;
 /**
  * Scale a matrix by cto/cfrom while avoiding intermediate overflow.
  * @param layout - RowMajor (101) or ColMajor (102).
@@ -32607,16 +37240,16 @@ export declare function chfrk(layout: 101 | 102, transr: "N" | "C", uplo: "U" | 
  * @param uplo - Use U for the upper triangle or L for the lower triangle.
  * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
  * @param diag - U for a unit diagonal or N for a stored diagonal.
- * @param m - Number of rows of A.
- * @param n - Number of columns of A.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
  * @param alpha - Multiplier α for the new term.
- * @param a - Matrix A.
- * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
  * @param ldb - Row or column stride of B in elements.
  * @returns Zero on success. A negative status indicates an argument or interface error.
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/stfsm.f)
  */
-export declare function tfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T" | "C", diag: "N" | "U", m: number, n: number, alpha: number, a: Float32Array, b: Float32Array, ldb: number): number;
+export declare function tfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T", diag: "N" | "U", m: number, n: number, alpha: number, a: Float32Array, b: Float32Array, ldb: number): number;
 /**
  * Solve a triangular system with rectangular full packed coefficients.
  * @param layout - RowMajor (101) or ColMajor (102).
@@ -32625,16 +37258,140 @@ export declare function tfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "
  * @param uplo - Use U for the upper triangle or L for the lower triangle.
  * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
  * @param diag - U for a unit diagonal or N for a stored diagonal.
- * @param m - Number of rows of A.
- * @param n - Number of columns of A.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
  * @param alpha - Multiplier α for the new term.
- * @param a - Matrix A.
- * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
  * @param ldb - Row or column stride of B in elements.
  * @returns Zero on success. A negative status indicates an argument or interface error.
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtfsm.f)
  */
-export declare function tfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T" | "C", diag: "N" | "U", m: number, n: number, alpha: number, a: Float64Array, b: Float64Array, ldb: number): number;
+export declare function tfsm(layout: 101 | 102, transr: "N" | "T", side: "L" | "R", uplo: "U" | "L", trans: "N" | "T", diag: "N" | "U", m: number, n: number, alpha: number, a: Float64Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a triangular system with rectangular full packed coefficients. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transr - Orientation of rectangular full packed storage.
+ * @param side - L to apply from the left or R from the right.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param diag - U for a unit diagonal or N for a stored diagonal.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ctfsm.f)
+ */
+export declare function ctfsm(layout: 101 | 102, transr: "N" | "C", side: "L" | "R", uplo: "U" | "L", trans: "N" | "C", diag: "N" | "U", m: number, n: number, alpha: Float32Array, a: Float32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a triangular system with rectangular full packed coefficients. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param transr - Orientation of rectangular full packed storage.
+ * @param side - L to apply from the left or R from the right.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param diag - U for a unit diagonal or N for a stored diagonal.
+ * @param m - Number of rows of B. Must equal n for row-major left application.
+ * @param n - Number of columns of B.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param a - Triangular matrix in rectangular full packed storage. Reserve k(k + 1)/2 entries, where k is max(m, n) for left and n for right application.
+ * @param b - Right-hand sides, m × n. Replaced with the solution.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztfsm.f)
+ */
+export declare function ctfsm(layout: 101 | 102, transr: "N" | "C", side: "L" | "R", uplo: "U" | "L", trans: "N" | "C", diag: "N" | "U", m: number, n: number, alpha: Float64Array, a: Float64Array, b: Float64Array, ldb: number): number;
+/**
+ * Update one triangle of a symmetric matrix. A ← A + αxxᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csyr.f)
+ */
+export declare function csyr(layout: 101 | 102, uplo: "U" | "L", n: number, alpha: Float32Array, x: Float32Array, incx: number, a: Float32Array, lda: number): number;
+/**
+ * Update one triangle of a symmetric matrix. A ← A + αxxᵀ. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param x - Vector x.
+ * @param incx - Positive stride between elements of x.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsyr.f)
+ */
+export declare function csyr(layout: 101 | 102, uplo: "U" | "L", n: number, alpha: Float64Array, x: Float64Array, incx: number, a: Float64Array, lda: number): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Scalar reflector coefficient τ.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slarfx.f)
+ */
+export declare function larfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float32Array, tau: number, c: Float32Array, ldc: number, work: Float32Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Scalar reflector coefficient τ.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlarfx.f)
+ */
+export declare function larfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float64Array, tau: number, c: Float64Array, ldc: number, work: Float64Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Complex reflector coefficient τ as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clarfx.f)
+ */
+export declare function clarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float32Array, tau: Float32Array, c: Float32Array, ldc: number, work: Float32Array): number;
+/**
+ * Apply an elementary reflector H = I − τvvᴴ to a rectangular matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param m - Number of rows of C.
+ * @param n - Number of columns of C.
+ * @param v - Reflector vector, length m for left or n for right application.
+ * @param tau - Complex reflector coefficient τ as a real and imaginary pair.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param work - Workspace, length n for left or m for right application.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlarfx.f)
+ */
+export declare function clarfx(layout: 101 | 102, side: "L" | "R", m: number, n: number, v: Float64Array, tau: Float64Array, c: Float64Array, ldc: number, work: Float64Array): number;
 /**
  * Reduce a general band matrix to bidiagonal form.
  * @param layout - RowMajor (101) or ColMajor (102).
@@ -33501,6 +38258,4459 @@ export declare function cggbak(layout: 101 | 102, job: "N" | "S", side: "L" | "R
  * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zggbak.f)
  */
 export declare function cggbak(layout: 101 | 102, job: "N" | "S", side: "L" | "R", n: number, ilo: number, ihi: number, lscale: Float64Array, rscale: Float64Array, m: number, v: Float64Array, ldv: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgees.f)
+ */
+export declare function gees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, n: number, a: Float32Array, lda: number, sdim: Int32Array, wr: Float32Array, wi: Float32Array, vs: Float32Array, ldvs: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgees.f)
+ */
+export declare function gees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, n: number, a: Float64Array, lda: number, sdim: Int32Array, wr: Float64Array, wi: Float64Array, vs: Float64Array, ldvs: number): number;
+/**
+ * Compute an ordered Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgeesx.f)
+ */
+export declare function geesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, sdim: Int32Array, wr: Float32Array, wi: Float32Array, vs: Float32Array, ldvs: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgeesx.f)
+ */
+export declare function geesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0: number, arg1: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, sdim: Int32Array, wr: Float64Array, wi: Float64Array, vs: Float64Array, ldvs: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgges.f)
+ */
+export declare function gges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgges.f)
+ */
+export declare function gges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgges3.f)
+ */
+export declare function gges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgges3.f)
+ */
+export declare function gges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sggesx.f)
+ */
+export declare function ggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alphar: Float32Array, alphai: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alphar - Real parts of the generalized eigenvalue numerators.
+ * @param alphai - Imaginary parts of the generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dggesx.f)
+ */
+export declare function ggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0: number, arg1: number, arg2: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alphar: Float64Array, alphai: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgees.f)
+ */
+export declare function cgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, sdim: Int32Array, w: Float32Array, vs: Float32Array, ldvs: number): number;
+/**
+ * Compute the Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgees.f)
+ */
+export declare function cgees(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, sdim: Int32Array, w: Float64Array, vs: Float64Array, ldvs: number): number;
+/**
+ * Compute an ordered Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgeesx.f)
+ */
+export declare function cgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, sdim: Int32Array, w: Float32Array, vs: Float32Array, ldvs: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvs - V computes the Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param select - Synchronous callback that receives the real and imaginary parts of an eigenvalue and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param w - Output eigenvalues.
+ * @param vs - Schur vectors in columns.
+ * @param ldvs - Row or column stride of VS in complex elements.
+ * @param rconde - Reciprocal condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Reciprocal condition estimates for the selected invariant subspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgeesx.f)
+ */
+export declare function cgeesx(layout: 101 | 102, jobvs: "V" | "N", sort: "N" | "S", select: ((arg0Re: number, arg0Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, sdim: Int32Array, w: Float64Array, vs: Float64Array, ldvs: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgges.f)
+ */
+export declare function cgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form and optionally select and order eigenvalues. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgges.f)
+ */
+export declare function cgges(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgges3.f)
+ */
+export declare function cgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number): number;
+/**
+ * Compute the generalized Schur form using blocked reduction. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgges3.f)
+ */
+export declare function cgges3(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cggesx.f)
+ */
+export declare function cggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, sdim: Int32Array, alpha: Float32Array, beta: Float32Array, vsl: Float32Array, ldvsl: number, vsr: Float32Array, ldvsr: number, rconde: Float32Array, rcondv: Float32Array): number;
+/**
+ * Compute an ordered generalized Schur form with condition estimates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobvsl - V computes the left Schur vectors and N skips them.
+ * @param jobvsr - V computes the right Schur vectors and N skips them.
+ * @param sort - S moves the selected eigenvalues to the leading block and N keeps the computed order.
+ * @param selctg - Synchronous callback that receives the numerator and denominator of a generalized eigenvalue as real numbers and returns a boolean. Pass null with sort N.
+ * @param sense - Select reciprocal condition estimates. E, V and B need sort S.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix A, overwritten with its Schur form.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Input matrix B, overwritten with its triangular Schur factor.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param sdim - One-element output for the number of selected eigenvalues.
+ * @param alpha - Generalized eigenvalue numerators.
+ * @param beta - Generalized eigenvalue denominators.
+ * @param vsl - Left Schur vectors in columns.
+ * @param ldvsl - Row or column stride of VSL in complex elements.
+ * @param vsr - Right Schur vectors in columns.
+ * @param ldvsr - Row or column stride of VSR in complex elements.
+ * @param rconde - Two condition estimates for the selected eigenvalue cluster.
+ * @param rcondv - Two condition estimates for the selected deflating subspaces.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zggesx.f)
+ */
+export declare function cggesx(layout: 101 | 102, jobvsl: "V" | "N", jobvsr: "V" | "N", sort: "N" | "S", selctg: ((arg0Re: number, arg0Im: number, arg1Re: number, arg1Im: number) => boolean) | null, sense: "N" | "E" | "V" | "B", n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, sdim: Int32Array, alpha: Float64Array, beta: Float64Array, vsl: Float64Array, ldvsl: number, vsr: Float64Array, ldvsr: number, rconde: Float64Array, rcondv: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgejsv.f)
+ */
+export declare function gejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, stat: Float32Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgejsv.f)
+ */
+export declare function gejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, stat: Float64Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgejsv.f)
+ */
+export declare function cgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, stat: Float32Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by preconditioned Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Accuracy level: C, E, F, G, A or R. E and G also estimate conditioning.
+ * @param jobu - U computes n left vectors, F all m and N none.
+ * @param jobv - V computes the right vectors, J uses Jacobi rotations and N skips them. J needs jobu U or F.
+ * @param jobr - R restricts the range of computed singular values and N does not.
+ * @param jobt - Only N is supported.
+ * @param jobp - P perturbs denormalized entries and N does not.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param u - Left singular vectors in columns.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Right singular vectors in columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Seven output statistics. The singular values are sva × stat[0] ÷ stat[1].
+ * @param istat - Three output integers for the numerical rank and warnings.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgejsv.f)
+ */
+export declare function cgejsv(layout: 101 | 102, joba: "C" | "E" | "F" | "G" | "A" | "R", jobu: "U" | "F" | "N", jobv: "V" | "J" | "N", jobr: "N" | "R", jobt: "N", jobp: "N" | "P", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, stat: Float64Array, istat: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvj.f)
+ */
+export declare function gesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, mv: number, v: Float32Array, ldv: number, stat: Float32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvj.f)
+ */
+export declare function gesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, mv: number, v: Float64Array, ldv: number, stat: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvj.f)
+ */
+export declare function cgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float32Array, lda: number, sva: Float32Array, mv: number, v: Float32Array, ldv: number, stat: Float32Array): number;
+/**
+ * Compute the SVD of a tall matrix by one-sided Jacobi iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - G for a general matrix, U for upper or L for lower triangular.
+ * @param jobu - U computes left vectors, C uses the orthogonality threshold in stat[0] and N skips them.
+ * @param jobv - V computes right vectors, A applies the rotations to V and N skips both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n with m ≥ n. Overwritten with the left singular vectors for jobu U or C.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sva - Scaled singular values in descending order. Multiply by the scaling in stat.
+ * @param mv - Number of rows of V for jobv A.
+ * @param v - Right vectors, or the updated matrix for jobv A. Complex routines normalize its columns.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param stat - Six statistics. The singular values are sva × stat[0]. Set stat[0] above 1 for jobu C.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvj.f)
+ */
+export declare function cgesvj(layout: 101 | 102, joba: "G" | "U" | "L", jobu: "U" | "C" | "N", jobv: "V" | "A" | "N", m: number, n: number, a: Float64Array, lda: number, sva: Float64Array, mv: number, v: Float64Array, ldv: number, stat: Float64Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvdq.f)
+ */
+export declare function gesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float32Array, lda: number, s: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvdq.f)
+ */
+export declare function gesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float64Array, lda: number, s: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvdq.f)
+ */
+export declare function cgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float32Array, lda: number, s: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Compute the SVD of a tall matrix using a QR preprocessing step. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param joba - Rank threshold: H for high accuracy, A or M for truncation, or E to add a condition estimate.
+ * @param jobp - P pivots rows by magnitude and N does not.
+ * @param jobr - T transposes the triangular factor and N does not.
+ * @param jobu - S or U for n left vectors, R for the numerical rank, A for all m, F for factored form or N to skip.
+ * @param jobv - A or V for all right vectors, R for the numerical rank or N to skip. Jobu R does not support A or V.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param s - Singular values in descending order.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Adjoint of the right singular vectors. Needs n × n entries with joba E.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param numrank - One-element output for the numerical rank.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvdq.f)
+ */
+export declare function cgesvdq(layout: 102, joba: "H" | "A" | "M" | "E", jobp: "N" | "P", jobr: "N" | "T", jobu: "S" | "A" | "U" | "R" | "F" | "N", jobv: "V" | "A" | "R" | "N", m: number, n: number, a: Float64Array, lda: number, s: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, numrank: Int32Array): number;
+/**
+ * Apply Q from GEQR to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgemqr.f)
+ */
+export declare function gemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgemqr.f)
+ */
+export declare function gemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgemqr.f)
+ */
+export declare function cgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GEQR to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GEQR, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgemqr.f)
+ */
+export declare function cgemqr(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgemlq.f)
+ */
+export declare function gemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgemlq.f)
+ */
+export declare function gemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgemlq.f)
+ */
+export declare function cgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float32Array, lda: number, t: Float32Array, tsize: number, c: Float32Array, ldc: number): number;
+/**
+ * Apply Q from GELQ to C. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param side - L to apply from the left or R from the right.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param k - Number of reflectors.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block factors from GELQ, with both block sizes in the header.
+ * @param tsize - Number of elements in T.
+ * @param c - Matrix C, updated in place.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgemlq.f)
+ */
+export declare function cgemlq(layout: 101 | 102, side: "L" | "R", trans: "N" | "T" | "C", m: number, n: number, k: number, a: Float64Array, lda: number, t: Float64Array, tsize: number, c: Float64Array, ldc: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorgtsqr_row.f)
+ */
+export declare function orgtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorgtsqr_row.f)
+ */
+export declare function orgtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cungtsqr_row.f)
+ */
+export declare function cungtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number): number;
+/**
+ * Generate Q from a tall-skinny QR factorization by row blocks. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param mb - Row block size, greater than n.
+ * @param nb - Block size.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Triangular block reflector factors, one nb × n block for each row block.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zungtsqr_row.f)
+ */
+export declare function cungtsqr_row(layout: 102, m: number, n: number, mb: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in elements.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues. Keep conjugate pairs adjacent.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/shsein.f)
+ */
+export declare function hsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float32Array, ldh: number, wr: Float32Array, wi: Float32Array, vl: Float32Array, ldvl: number, vr: Float32Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in elements.
+ * @param wr - Real parts of eigenvalues.
+ * @param wi - Imaginary parts of eigenvalues. Keep conjugate pairs adjacent.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dhsein.f)
+ */
+export declare function hsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float64Array, ldh: number, wr: Float64Array, wi: Float64Array, vl: Float64Array, ldvl: number, vr: Float64Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in complex elements.
+ * @param w - Output eigenvalues.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in complex elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in complex elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chsein.f)
+ */
+export declare function chsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float32Array, ldh: number, w: Float32Array, vl: Float32Array, ldvl: number, vr: Float32Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute selected eigenvectors of a Hessenberg matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - R for right eigenvectors, L for left or B for both.
+ * @param eigsrc - Q when the eigenvalues come from HSEQR and N otherwise.
+ * @param initv - U supplies starting vectors in column-major layout and N does not.
+ * @param select - Selection mask with one 0 or 1 per eigenvalue.
+ * @param n - Number of columns of A.
+ * @param h - Upper Hessenberg matrix.
+ * @param ldh - Row or column stride of H in complex elements.
+ * @param w - Output eigenvalues.
+ * @param vl - Left eigenvectors in columns when requested.
+ * @param ldvl - Row or column stride of VL in complex elements.
+ * @param vr - Right eigenvectors in columns when requested.
+ * @param ldvr - Row or column stride of VR in complex elements.
+ * @param mm - Column capacity for vectors. Each selected conjugate pair needs two columns.
+ * @param m - One-element output for the number of columns used.
+ * @param ifaill - Indices of left eigenvectors that failed to converge.
+ * @param ifailr - Indices of right eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhsein.f)
+ */
+export declare function chsein(layout: 101 | 102, job: "R" | "L" | "B", eigsrc: "Q" | "N", initv: "N" | "U", select: Int32Array, n: number, h: Float64Array, ldh: number, w: Float64Array, vl: Float64Array, ldvl: number, vr: Float64Array, ldvr: number, mm: number, m: Int32Array, ifaill: Int32Array, ifailr: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sstein.f)
+ */
+export declare function stein(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, w: Float32Array, iblock: Int32Array, isplit: Int32Array, z: Float32Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dstein.f)
+ */
+export declare function stein(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, w: Float64Array, iblock: Int32Array, isplit: Int32Array, z: Float64Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cstein.f)
+ */
+export declare function cstein(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, w: Float32Array, iblock: Int32Array, isplit: Int32Array, z: Float32Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute eigenvectors of a symmetric tridiagonal matrix by inverse iteration. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the tridiagonal matrix.
+ * @param d - Diagonal entries.
+ * @param e - Off-diagonal entries padded to the diagonal length.
+ * @param m - Number of eigenvectors to compute.
+ * @param w - Eigenvalues grouped by block and ascending within each block, padded to n entries.
+ * @param iblock - One-based block of each eigenvalue, padded to n entries.
+ * @param isplit - Last index of each diagonal block, padded to n entries.
+ * @param z - Eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifailv - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zstein.f)
+ */
+export declare function cstein(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, w: Float64Array, iblock: Int32Array, isplit: Int32Array, z: Float64Array, ldz: number, ifailv: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/stgsja.f)
+ */
+export declare function tgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtgsja.f)
+ */
+export declare function tgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ctgsja.f)
+ */
+export declare function ctgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Compute the generalized SVD of the triangular pair from GGSVP3. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - U updates U, I initializes it and N skips it.
+ * @param jobv - V updates V, I initializes it and N skips it.
+ * @param jobq - Q updates Q, I initializes it and N skips it.
+ * @param m - Number of rows of A.
+ * @param p - Number of rows of B.
+ * @param n - Number of columns of A and B.
+ * @param k - Size of the leading block found by GGSVP3.
+ * @param l - Rank of B found by GGSVP3.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix, p × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param alpha - Generalized singular value numerators, length n.
+ * @param beta - Generalized singular value denominators, length n.
+ * @param u - Matrix U, m × m.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V, p × p.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q, n × n.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param ncycle - One-element output for the number of cycles.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztgsja.f)
+ */
+export declare function ctgsja(layout: 101 | 102, jobu: "U" | "I" | "N", jobv: "V" | "I" | "N", jobq: "Q" | "I" | "N", m: number, p: number, n: number, k: number, l: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, ncycle: Int32Array): number;
+/**
+ * Solve a linear system in double precision by refining a single-precision LU solution.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Output pivot indices, one-based. Supply min(rows, columns) Int32 entries.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsgesv.f)
+ */
+export declare function dsgesv(layout: 101 | 102, n: number, nrhs: number, a: Float64Array, lda: number, ipiv: Int32Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a linear system in double precision by refining a single-precision LU solution. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Output pivot indices, one-based. Supply min(rows, columns) Int32 entries.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zcgesv.f)
+ */
+export declare function zcgesv(layout: 101 | 102, n: number, nrhs: number, a: Float64Array, lda: number, ipiv: Int32Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a positive definite system in double precision by refining a single-precision Cholesky solution.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsposv.f)
+ */
+export declare function dsposv(layout: 101 | 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Solve a positive definite system in double precision by refining a single-precision Cholesky solution. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Coefficient matrix. Unchanged when refinement succeeds, otherwise overwritten with double-precision factors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Right-hand sides, n × nrhs. Not modified.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Output solution, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param iter - Number of refinement steps. A negative value means that the solver fell back to double precision.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zcposv.f)
+ */
+export declare function zcposv(layout: 101 | 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, x: Float64Array, ldx: number, iter: Int32Array): number;
+/**
+ * Convert a double-precision matrix to single precision.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in elements.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value of 1 means an entry overflows single precision.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlag2s.f)
+ */
+export declare function dlag2s(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, sa: Float32Array, ldsa: number): number;
+/**
+ * Convert a single-precision matrix to double precision.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in elements.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slag2d.f)
+ */
+export declare function slag2d(layout: 101 | 102, m: number, n: number, sa: Float32Array, ldsa: number, a: Float64Array, lda: number): number;
+/**
+ * Convert a double-precision complex matrix to single precision. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value of 1 means an entry overflows single precision.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlag2c.f)
+ */
+export declare function zlag2c(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, sa: Float32Array, ldsa: number): number;
+/**
+ * Convert a single-precision complex matrix to double precision. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param sa - Matrix in the other precision, m × n.
+ * @param ldsa - Row or column stride of SA in complex elements.
+ * @param a - Input matrix, m × n.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clag2z.f)
+ */
+export declare function clag2z(layout: 101 | 102, m: number, n: number, sa: Float32Array, ldsa: number, a: Float64Array, lda: number): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/strsyl3.f)
+ */
+export declare function trsyl3(layout: 101 | 102, trana: "N" | "T", tranb: "N" | "T", isgn: 1 | -1, m: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, c: Float32Array, ldc: number, scale: Float32Array): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dtrsyl3.f)
+ */
+export declare function trsyl3(layout: 101 | 102, trana: "N" | "T", tranb: "N" | "T", isgn: 1 | -1, m: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, c: Float64Array, ldc: number, scale: Float64Array): number;
+/**
+ * Solve a scaled Sylvester equation using blocked updates. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trana - Operation on A.
+ * @param tranb - Operation on B.
+ * @param isgn - Sign of the second term, 1 or −1.
+ * @param m - Order of A and number of rows of C.
+ * @param n - Order of B and number of columns of C.
+ * @param a - Upper triangular matrix in Schur form, m × m.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Upper triangular matrix in Schur form, n × n.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param c - Right-hand side, overwritten with the solution.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param scale - One-element output for the factor applied to C to prevent overflow.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ztrsyl3.f)
+ */
+export declare function ztrsyl3(layout: 101 | 102, trana: "N" | "C", tranb: "N" | "C", isgn: 1 | -1, m: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, c: Float64Array, ldc: number, scale: Float64Array): number;
+/**
+ * Return a machine parameter for the floating-point type.
+ * @param cmach - E for relative precision, S for the safe minimum, B for the base, P for E times B, N for mantissa digits, R for rounding, M and L for exponent limits, U and O for underflow and overflow thresholds.
+ * @returns The machine parameter.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slamch.f)
+ */
+export declare function slamch(cmach: "E" | "S" | "B" | "P" | "N" | "R" | "M" | "U" | "L" | "O"): number;
+/**
+ * Return a machine parameter for the floating-point type.
+ * @param cmach - E for relative precision, S for the safe minimum, B for the base, P for E times B, N for mantissa digits, R for rounding, M and L for exponent limits, U and O for underflow and overflow thresholds.
+ * @returns The machine parameter.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlamch.f)
+ */
+export declare function dlamch(cmach: "E" | "S" | "B" | "P" | "N" | "R" | "M" | "U" | "L" | "O"): number;
+/**
+ * Compute √(x² + y²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slapy2.f)
+ */
+export declare function slapy2(x: number, y: number): number;
+/**
+ * Compute √(x² + y²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlapy2.f)
+ */
+export declare function dlapy2(x: number, y: number): number;
+/**
+ * Compute √(x² + y² + z²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @param z - Third value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slapy3.f)
+ */
+export declare function slapy3(x: number, y: number, z: number): number;
+/**
+ * Compute √(x² + y² + z²) without unnecessary overflow.
+ * @param x - First value.
+ * @param y - Second value.
+ * @param z - Third value.
+ * @returns The Euclidean norm of the values.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlapy3.f)
+ */
+export declare function dlapy3(x: number, y: number, z: number): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param isgn - Integer workspace, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slacn2.f)
+ */
+export declare function lacn2(n: number, v: Float32Array, x: Float32Array, isgn: Int32Array, est: Float32Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param isgn - Integer workspace, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlacn2.f)
+ */
+export declare function lacn2(n: number, v: Float64Array, x: Float64Array, isgn: Int32Array, est: Float64Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/clacn2.f)
+ */
+export declare function clacn2(n: number, v: Float32Array, x: Float32Array, est: Float32Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Estimate the one-norm of a matrix from products supplied by the caller. Store complex values as interleaved real and imaginary pairs.
+ * @param n - Order of the matrix.
+ * @param v - Workspace that holds the estimating vector, length n.
+ * @param x - Vector to multiply between calls, length n.
+ * @param est - One-element norm estimate.
+ * @param kase - Set to 0 for the first call. 1 asks for x to be replaced by Ax, 2 by Aᴴx and 0 means finished.
+ * @param isave - Three integers that hold state between calls.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlacn2.f)
+ */
+export declare function clacn2(n: number, v: Float64Array, x: Float64Array, est: Float64Array, kase: Int32Array, isave: Int32Array): number;
+/**
+ * Apply a sequence of row interchanges to a matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slaswp.f)
+ */
+export declare function laswp(layout: 101 | 102, n: number, a: Float32Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlaswp.f)
+ */
+export declare function laswp(layout: 101 | 102, n: number, a: Float64Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/claswp.f)
+ */
+export declare function claswp(layout: 101 | 102, n: number, a: Float32Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Apply a sequence of row interchanges to a matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param a - Matrix with interchanges applied in place. Reserve k2 rows for row-major or lda rows for column-major layout.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k1 - First one-based index of the interchanges.
+ * @param k2 - Last one-based index of the interchanges.
+ * @param ipiv - One-based row indices. The entry for k1 is at k1 − 1 and later entries are incx apart.
+ * @param incx - Positive stride between pivot entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlaswp.f)
+ */
+export declare function claswp(layout: 101 | 102, n: number, a: Float64Array, lda: number, k1: number, k2: number, ipiv: Int32Array, incx: number): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytrf_aa_2stage.f)
+ */
+export declare function sytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytrf_aa_2stage.f)
+ */
+export declare function sytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytrf_aa_2stage.f)
+ */
+export declare function csytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a symmetric indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytrf_aa_2stage.f)
+ */
+export declare function csytrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssysv_aa_2stage.f)
+ */
+export declare function sysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsysv_aa_2stage.f)
+ */
+export declare function sysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csysv_aa_2stage.f)
+ */
+export declare function csysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsysv_aa_2stage.f)
+ */
+export declare function csysv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytrs_aa_2stage.f)
+ */
+export declare function sytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytrs_aa_2stage.f)
+ */
+export declare function sytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytrs_aa_2stage.f)
+ */
+export declare function csytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a symmetric indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytrs_aa_2stage.f)
+ */
+export declare function csytrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssytri2x.f)
+ */
+export declare function sytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsytri2x.f)
+ */
+export declare function sytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csytri2x.f)
+ */
+export declare function csytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a symmetric indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsytri2x.f)
+ */
+export declare function csytri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Compute selected eigenvalues of a symmetric band matrix using two-stage reduction. Only job N is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssbevx_2stage.f)
+ */
+export declare function sbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float32Array, ldab: number, q: Float32Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float32Array, z: Float32Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute selected eigenvalues of a symmetric band matrix using two-stage reduction. Only job N is supported.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsbevx_2stage.f)
+ */
+export declare function sbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float64Array, ldab: number, q: Float64Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float64Array, z: Float64Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Factor a Hermitian indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetrf_aa_2stage.f)
+ */
+export declare function chetrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor a Hermitian indefinite matrix using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetrf_aa_2stage.f)
+ */
+export declare function chetrf_aa_2stage(layout: 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array): number;
+/**
+ * Factor and solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chesv_aa_2stage.f)
+ */
+export declare function chesv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Factor and solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhesv_aa_2stage.f)
+ */
+export declare function chesv_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetrs_aa_2stage.f)
+ */
+export declare function chetrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, tb: Float32Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float32Array, ldb: number): number;
+/**
+ * Solve a Hermitian indefinite system using two-stage Aasen factorization. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param tb - Factors of the band matrix from the first stage. The first entry holds the block size.
+ * @param ltb - Number of elements in TB, at least 4n.
+ * @param ipiv - One-based pivot indices from the first stage.
+ * @param ipiv2 - One-based pivot indices from the band factorization.
+ * @param b - Right-hand sides, n × nrhs. Replaced with the solution on success.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetrs_aa_2stage.f)
+ */
+export declare function chetrs_aa_2stage(layout: 102, uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, tb: Float64Array, ltb: number, ipiv: Int32Array, ipiv2: Int32Array, b: Float64Array, ldb: number): number;
+/**
+ * Invert a Hermitian indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chetri2x.f)
+ */
+export declare function chetri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float32Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Invert a Hermitian indefinite matrix from its pivoted factors using blocks. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Order of the square matrix.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param ipiv - Signed pivot indices from the matching factorization. Negative pairs denote two-by-two blocks.
+ * @param nb - Block size, from 1 to n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhetri2x.f)
+ */
+export declare function chetri2x(layout: 101 | 102, uplo: "U" | "L", n: number, a: Float64Array, lda: number, ipiv: Int32Array, nb: number): number;
+/**
+ * Compute selected eigenvalues of a Hermitian band matrix using two-stage reduction. Only job N is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chbevx_2stage.f)
+ */
+export declare function chbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float32Array, ldab: number, q: Float32Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float32Array, z: Float32Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute selected eigenvalues of a Hermitian band matrix using two-stage reduction. Only job N is supported. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param kd - Number of stored off-diagonals.
+ * @param ab - Band storage. Use kd + 1 rows, or 2kl + ku + 1 rows for GBSV.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param vl - Lower endpoint of the value interval.
+ * @param vu - Upper endpoint of the value interval.
+ * @param il - First index, one-based. Supply valid indices even for the full range.
+ * @param iu - Last index, one-based.
+ * @param abstol - Absolute convergence tolerance.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param w - Output eigenvalues.
+ * @param z - Eigenvector or transformation matrix Z. Reserve n × n entries.
+ * @param ldz - Row or column stride of Z in complex elements.
+ * @param ifail - Indices of eigenvectors that failed to converge.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhbevx_2stage.f)
+ */
+export declare function chbevx_2stage(layout: 101 | 102, job: "N", range: "A" | "I" | "V", uplo: "U" | "L", n: number, kd: number, ab: Float64Array, ldab: number, q: Float64Array, ldq: number, vl: number, vu: number, il: number, iu: number, abstol: number, m: Int32Array, w: Float64Array, z: Float64Array, ldz: number, ifail: Int32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sbbcsd.f)
+ */
+export declare function bbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float32Array, phi: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number, b11d: Float32Array, b11e: Float32Array, b12d: Float32Array, b12e: Float32Array, b21d: Float32Array, b21e: Float32Array, b22d: Float32Array, b22e: Float32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dbbcsd.f)
+ */
+export declare function bbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float64Array, phi: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number, b11d: Float64Array, b11e: Float64Array, b12d: Float64Array, b12e: Float64Array, b21d: Float64Array, b21e: Float64Array, b22d: Float64Array, b22e: Float64Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cbbcsd.f)
+ */
+export declare function cbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float32Array, phi: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number, b11d: Float32Array, b11e: Float32Array, b12d: Float32Array, b12e: Float32Array, b21d: Float32Array, b21e: Float32Array, b22d: Float32Array, b22e: Float32Array): number;
+/**
+ * Compute the CS decomposition of a unitary matrix in bidiagonal-block form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param theta - Angles from the bidiagonal reduction, overwritten with the CSD angles.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @param b11d - Diagonal of the transformed block B11.
+ * @param b11e - Off-diagonal of the transformed block B11. Reserve q entries.
+ * @param b12d - Diagonal of the transformed block B12.
+ * @param b12e - Off-diagonal of the transformed block B12. Reserve q entries.
+ * @param b21d - Diagonal of the transformed block B21.
+ * @param b21e - Off-diagonal of the transformed block B21. Reserve q entries.
+ * @param b22d - Diagonal of the transformed block B22.
+ * @param b22e - Off-diagonal of the transformed block B22. Reserve q entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zbbcsd.f)
+ */
+export declare function cbbcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", m: number, p: number, q: number, theta: Float64Array, phi: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number, b11d: Float64Array, b11e: Float64Array, b12d: Float64Array, b12e: Float64Array, b21d: Float64Array, b21e: Float64Array, b22d: Float64Array, b22e: Float64Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorbdb.f)
+ */
+export declare function orbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, phi: Float32Array, taup1: Float32Array, taup2: Float32Array, tauq1: Float32Array, tauq2: Float32Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorbdb.f)
+ */
+export declare function orbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, phi: Float64Array, taup1: Float64Array, taup2: Float64Array, tauq1: Float64Array, tauq2: Float64Array): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorcsd.f)
+ */
+export declare function orcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorcsd.f)
+ */
+export declare function orcsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorcsd2by1.f)
+ */
+export declare function orcsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x21: Float32Array, ldx21: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorcsd2by1.f)
+ */
+export declare function orcsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x21: Float64Array, ldx21: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cunbdb.f)
+ */
+export declare function cunbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, phi: Float32Array, taup1: Float32Array, taup2: Float32Array, tauq1: Float32Array, tauq2: Float32Array): number;
+/**
+ * Reduce the four blocks of a partitioned unitary matrix to bidiagonal form. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param phi - Angles between the bidiagonal blocks. Reserve q entries.
+ * @param taup1 - Reflector coefficients for P1, length p.
+ * @param taup2 - Reflector coefficients for P2, length m − p.
+ * @param tauq1 - Reflector coefficients for Q1, length q.
+ * @param tauq2 - Reflector coefficients for Q2, length m − q.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zunbdb.f)
+ */
+export declare function cunbdb(layout: 101 | 102, trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, phi: Float64Array, taup1: Float64Array, taup2: Float64Array, tauq1: Float64Array, tauq2: Float64Array): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cuncsd.f)
+ */
+export declare function cuncsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x12: Float32Array, ldx12: number, x21: Float32Array, ldx21: number, x22: Float32Array, ldx22: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number, v2t: Float32Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of a partitioned unitary matrix. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param jobv2t - Y computes V2ᴴ and N skips it.
+ * @param trans - T stores the blocks and factors by row and N by column. Row-major layout always stores by row.
+ * @param signs - O makes the lower-left block nonpositive and D the upper-right block.
+ * @param m - Order of the partitioned unitary matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper-left block, p × q. Overwritten.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x12 - Upper-right block, p × (m − q). Overwritten.
+ * @param ldx12 - Row or column stride of X12 in complex elements.
+ * @param x21 - Lower-left block, (m − p) × q. Overwritten.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param x22 - Lower-right block, (m − p) × (m − q). Overwritten.
+ * @param ldx22 - Row or column stride of X22 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @param v2t - Unitary factor V2ᴴ, (m − q) × (m − q).
+ * @param ldv2t - Row or column stride of V2T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zuncsd.f)
+ */
+export declare function cuncsd(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", jobv2t: "Y" | "N", trans: "N" | "T", signs: "D" | "O", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x12: Float64Array, ldx12: number, x21: Float64Array, ldx21: number, x22: Float64Array, ldx22: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number, v2t: Float64Array, ldv2t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cuncsd2by1.f)
+ */
+export declare function cuncsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float32Array, ldx11: number, x21: Float32Array, ldx21: number, theta: Float32Array, u1: Float32Array, ldu1: number, u2: Float32Array, ldu2: number, v1t: Float32Array, ldv1t: number): number;
+/**
+ * Compute the CS decomposition of two stacked blocks with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu1 - Y computes U1 and N skips it.
+ * @param jobu2 - Y computes U2 and N skips it.
+ * @param jobv1t - Y computes V1ᴴ and N skips it.
+ * @param m - Number of rows in the stacked matrix.
+ * @param p - Number of rows in the upper blocks.
+ * @param q - Number of columns in the left blocks.
+ * @param x11 - Upper block, p × q. Not modified.
+ * @param ldx11 - Row or column stride of X11 in complex elements.
+ * @param x21 - Lower block, (m − p) × q. Not modified.
+ * @param ldx21 - Row or column stride of X21 in complex elements.
+ * @param theta - Output angles in radians.
+ * @param u1 - Unitary factor U1, p × p.
+ * @param ldu1 - Row or column stride of U1 in complex elements.
+ * @param u2 - Unitary factor U2, (m − p) × (m − p).
+ * @param ldu2 - Row or column stride of U2 in complex elements.
+ * @param v1t - Unitary factor V1ᴴ, q × q.
+ * @param ldv1t - Row or column stride of V1T in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zuncsd2by1.f)
+ */
+export declare function cuncsd2by1(layout: 101 | 102, jobu1: "Y" | "N", jobu2: "Y" | "N", jobv1t: "Y" | "N", m: number, p: number, q: number, x11: Float64Array, ldx11: number, x21: Float64Array, ldx21: number, theta: Float64Array, u1: Float64Array, ldu1: number, u2: Float64Array, ldu2: number, v1t: Float64Array, ldv1t: number): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sorhr_col.f)
+ */
+export declare function orhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number, d: Float32Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dorhr_col.f)
+ */
+export declare function orhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number, d: Float64Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cunhr_col.f)
+ */
+export declare function cunhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float32Array, lda: number, t: Float32Array, ldt: number, d: Float32Array): number;
+/**
+ * Reconstruct Householder vectors from a matrix with orthonormal columns. Store complex values as interleaved real and imaginary pairs.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param nb - Block size, from 1 to n.
+ * @param a - On entry, a matrix with orthonormal columns. On exit, Householder vectors.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param t - Block reflector factors, nb × n.
+ * @param ldt - Row or column stride of T in complex elements.
+ * @param d - Signs that restore the original columns, length n.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zunhr_col.f)
+ */
+export declare function cunhr_col(layout: 101 | 102, m: number, n: number, nb: number, a: Float64Array, lda: number, t: Float64Array, ldt: number, d: Float64Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/slassq.f90)
+ */
+export declare function lassq(n: number, x: Float32Array, incx: number, scale: Float32Array, sumsq: Float32Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dlassq.f90)
+ */
+export declare function lassq(n: number, x: Float64Array, incx: number, scale: Float64Array, sumsq: Float64Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/classq.f90)
+ */
+export declare function classq(n: number, x: Float32Array, incx: number, scale: Float32Array, sumsq: Float32Array): number;
+/**
+ * Add the squares of a vector to a scaled sum without unnecessary overflow. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param n - Number of vector elements.
+ * @param x - Input vector.
+ * @param incx - Positive stride between elements.
+ * @param scale - One-element scale, updated in place.
+ * @param sumsq - One-element scaled sum of squares, updated in place.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zlassq.f90)
+ */
+export declare function classq(n: number, x: Float64Array, incx: number, scale: Float64Array, sumsq: Float64Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sgeqpf.f)
+ */
+export declare function geqpf(layout: 101 | 102, m: number, n: number, a: Float32Array, lda: number, jpvt: Int32Array, tau: Float32Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dgeqpf.f)
+ */
+export declare function geqpf(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, jpvt: Int32Array, tau: Float64Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cgeqpf.f)
+ */
+export declare function cgeqpf(layout: 101 | 102, m: number, n: number, a: Float32Array, lda: number, jpvt: Int32Array, tau: Float32Array): number;
+/**
+ * Factor a matrix using QR with column pivoting. Deprecated in LAPACK in favor of GEQP3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param jpvt - On entry, nonzero values move columns to the front. On exit, one-based column indices.
+ * @param tau - Elementary reflector coefficients.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zgeqpf.f)
+ */
+export declare function cgeqpf(layout: 101 | 102, m: number, n: number, a: Float64Array, lda: number, jpvt: Int32Array, tau: Float64Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param alpha - Multiplier α for the new term.
+ * @param beta - Multiplier β for the previous output. Use zero to replace it.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sggsvd.f)
+ */
+export declare function ggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param alpha - Multiplier α for the new term.
+ * @param beta - Multiplier β for the previous output. Use zero to replace it.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dggsvd.f)
+ */
+export declare function ggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cggsvd.f)
+ */
+export declare function cggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float32Array, lda: number, b: Float32Array, ldb: number, alpha: Float32Array, beta: Float32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Compute the generalized SVD of a matrix pair. Deprecated in LAPACK in favor of GGSVD3. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param p - Additional problem dimension.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param alpha - Complex multiplier α as a real and imaginary pair.
+ * @param beta - Complex multiplier β for the previous output, as a real and imaginary pair.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @param iwork - Integer workspace.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zggsvd.f)
+ */
+export declare function cggsvd(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, n: number, p: number, k: Int32Array, l: Int32Array, a: Float64Array, lda: number, b: Float64Array, ldb: number, alpha: Float64Array, beta: Float64Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number, iwork: Int32Array): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/sggsvp.f)
+ */
+export declare function ggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/dggsvp.f)
+ */
+export declare function ggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/cggsvp.f)
+ */
+export declare function cggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float32Array, lda: number, b: Float32Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float32Array, ldu: number, v: Float32Array, ldv: number, q: Float32Array, ldq: number): number;
+/**
+ * Reduce a matrix pair for the generalized SVD. Deprecated in LAPACK in favor of GGSVP3. Row-major calls that return V need p ≤ m and may use m columns of V. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobv - Select whether to generate V.
+ * @param jobq - Select whether to generate Q.
+ * @param m - Number of rows of A.
+ * @param p - Additional problem dimension.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param b - Second matrix B.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param tola - Rank threshold for A.
+ * @param tolb - Rank threshold for B.
+ * @param k - Number of reflectors.
+ * @param l - Size of the trapezoidal part.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param v - Matrix V.
+ * @param ldv - Row or column stride of V in complex elements.
+ * @param q - Matrix Q.
+ * @param ldq - Row or column stride of Q in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/DEPRECATED/zggsvp.f)
+ */
+export declare function cggsvp(layout: 101 | 102, jobu: "U" | "N", jobv: "V" | "N", jobq: "Q" | "N", m: number, p: number, n: number, a: Float64Array, lda: number, b: Float64Array, ldb: number, tola: number, tolb: number, k: Int32Array, l: Int32Array, u: Float64Array, ldu: number, v: Float64Array, ldv: number, q: Float64Array, ldq: number): number;
+/**
+ * Generate a random band matrix with given singular values. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slagge.f)
+ */
+export declare function lagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlagge.f)
+ */
+export declare function lagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clagge.f)
+ */
+export declare function clagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random band matrix with given singular values. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param d - Singular values, length min(m, n).
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlagge.f)
+ */
+export declare function clagge(layout: 101 | 102, m: number, n: number, kl: number, ku: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slagsy.f)
+ */
+export declare function lagsy(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlagsy.f)
+ */
+export declare function lagsy(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clagsy.f)
+ */
+export declare function clagsy(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random symmetric band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlagsy.f)
+ */
+export declare function clagsy(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random Hermitian band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/claghe.f)
+ */
+export declare function claghe(layout: 101 | 102, n: number, k: number, d: Float32Array, a: Float32Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random Hermitian band matrix with given eigenvalues. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Order of the square matrix.
+ * @param k - Number of nonzero subdiagonals and superdiagonals, at least 1 when n is greater than 1.
+ * @param d - Singular values or eigenvalues of the generated matrix.
+ * @param a - Generated matrix.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlaghe.f)
+ */
+export declare function claghe(layout: 101 | 102, n: number, k: number, d: Float64Array, a: Float64Array, lda: number, iseed: Int32Array): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/slatms.f)
+ */
+export declare function latms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float32Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float32Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/dlatms.f)
+ */
+export declare function latms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float64Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float64Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/clatms.f)
+ */
+export declare function clatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float32Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float32Array, lda: number): number;
+/**
+ * Generate a random test matrix with given singular values or eigenvalues. General band matrices need kl + ku > 0.3(m + n), or a diagonal result. Store complex values as interleaved real and imaginary pairs. Not available from every provider.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param dist - Distribution of random values. U for (0, 1), S for (−1, 1) or N for normal.
+ * @param iseed - Four integers from 0 to 4095. The last must be odd. Updated for the next call.
+ * @param sym - N for a general matrix, S for symmetric, H for Hermitian or P for nonnegative eigenvalues.
+ * @param d - Input values when mode is 0. Otherwise the generated singular values or eigenvalues.
+ * @param mode - Distribution of the values in d, from −6 to 6. 0 uses d as given.
+ * @param cond - Ratio of the largest to smallest value, at least 1.
+ * @param dmax - Largest value when mode is not 0.
+ * @param kl - Number of nonzero subdiagonals.
+ * @param ku - Number of nonzero superdiagonals.
+ * @param pack - Storage of the result. N stores the full matrix. U and L clear one triangle. C, R, B, Q and Z use packed or band storage and need column-major layout.
+ * @param a - Generated matrix. Column-major calls also clear the padding, so reserve lda × n entries.
+ * @param lda - Row or column stride of A in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/TESTING/MATGEN/zlatms.f)
+ */
+export declare function clatms(layout: 101 | 102, m: number, n: number, dist: "U" | "S" | "N", iseed: Int32Array, sym: "N" | "S" | "H" | "P", d: Float64Array, mode: 0 | 1 | 2 | 3 | 4 | 5 | 6 | -1 | -2 | -3 | -4 | -5 | -6, cond: number, dmax: number, kl: number, ku: number, pack: "N" | "U" | "L" | "C" | "R" | "B" | "Q" | "Z", a: Float64Array, lda: number): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgerfsx.f)
+ */
+export declare function gerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgerfsx.f)
+ */
+export declare function gerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgerfsx.f)
+ */
+export declare function cgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgerfsx.f)
+ */
+export declare function cgerfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgbrfsx.f)
+ */
+export declare function gbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgbrfsx.f)
+ */
+export declare function gbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgbrfsx.f)
+ */
+export declare function cgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a general band system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgbrfsx.f)
+ */
+export declare function cgbrfsx(layout: 102, trans: "N" | "T" | "C", equed: "N" | "R" | "C" | "B", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sporfsx.f)
+ */
+export declare function porfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dporfsx.f)
+ */
+export declare function porfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cporfsx.f)
+ */
+export declare function cporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a positive definite system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zporfsx.f)
+ */
+export declare function cporfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvxx.f)
+ */
+export declare function gesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvxx.f)
+ */
+export declare function gesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvxx.f)
+ */
+export declare function cgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvxx.f)
+ */
+export declare function cgesvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgbsvxx.f)
+ */
+export declare function gbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgbsvxx.f)
+ */
+export declare function gbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgbsvxx.f)
+ */
+export declare function cgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float32Array, ldab: number, afb: Float32Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float32Array, c: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a general band system with error bounds using extra-precise refinement. Transposed row-major systems need kl equal to ku. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param trans - N for no transpose, T for transpose or C for conjugate transpose where supported.
+ * @param n - Number of columns of A.
+ * @param kl - Number of subdiagonals.
+ * @param ku - Number of superdiagonals.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param ab - Matrix in band storage. Set unused entries to zero. Replaced when it is scaled.
+ * @param ldab - Row or column stride of AB in complex elements.
+ * @param afb - Factors in band storage with 2kl + ku + 1 rows.
+ * @param ldafb - Row or column stride of AFB in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param r - Row scaling factors, length n.
+ * @param c - Column scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgbsvxx.f)
+ */
+export declare function cgbsvxx(layout: 101 | 102, fact: "N" | "E", trans: "N" | "T" | "C", n: number, kl: number, ku: number, nrhs: number, ab: Float64Array, ldab: number, afb: Float64Array, ldafb: number, ipiv: Int32Array, equed: Uint8Array, r: Float64Array, c: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sposvxx.f)
+ */
+export declare function posvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dposvxx.f)
+ */
+export declare function posvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cposvxx.f)
+ */
+export declare function cposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a positive definite system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zposvxx.f)
+ */
+export declare function cposvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssyrfsx.f)
+ */
+export declare function syrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsyrfsx.f)
+ */
+export declare function syrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csyrfsx.f)
+ */
+export declare function csyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a symmetric system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsyrfsx.f)
+ */
+export declare function csyrfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssysvxx.f)
+ */
+export declare function sysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsysvxx.f)
+ */
+export declare function sysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/csysvxx.f)
+ */
+export declare function csysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a symmetric system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zsysvxx.f)
+ */
+export declare function csysvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Refine the solution of a Hermitian system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cherfsx.f)
+ */
+export declare function cherfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Refine the solution of a Hermitian system using extra-precise refinement. Only column-major layout is supported. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param equed - Scaling applied to A before factorization.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Initial solutions, n × nrhs. Replaced with the refined solutions.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zherfsx.f)
+ */
+export declare function cherfsx(layout: 102, uplo: "U" | "L", equed: "N" | "Y", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Solve a Hermitian system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/chesvxx.f)
+ */
+export declare function chesvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float32Array, lda: number, af: Float32Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float32Array, b: Float32Array, ldb: number, x: Float32Array, ldx: number, rcond: Float32Array, rpvgrw: Float32Array, berr: Float32Array, n_err_bnds: 3 | 2, err_bnds_norm: Float32Array, err_bnds_comp: Float32Array, nparams: 3 | 2 | 1 | 0, params: Float32Array): number;
+/**
+ * Solve a Hermitian system with error bounds using extra-precise refinement. Store complex values as interleaved real and imaginary pairs. Available in LAPACK builds with XBLAS, such as MKL.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - N computes factors. E also allows equilibration where supported.
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param n - Number of columns of A.
+ * @param nrhs - Number of right-hand sides, one per column of B.
+ * @param a - Square matrix of order n. Replaced when it is scaled.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param af - Factors of A.
+ * @param ldaf - Row or column stride of AF in complex elements.
+ * @param ipiv - One-based pivot indices, length n.
+ * @param equed - One-byte output for the scaling that was applied.
+ * @param s - Scaling factors, length n.
+ * @param b - Right-hand sides, n × nrhs. Replaced when the system is scaled.
+ * @param ldb - Row or column stride of B in complex elements.
+ * @param x - Solutions, n × nrhs.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @param rcond - One-element output for the reciprocal scaled condition number.
+ * @param rpvgrw - One-element output for the reciprocal pivot growth.
+ * @param berr - Componentwise backward error of each solution, length nrhs.
+ * @param n_err_bnds - Number of error values for each solution, 2 or 3.
+ * @param err_bnds_norm - Normwise error values, nrhs × n_err_bnds. The columns hold a trust flag, an error bound and a reciprocal condition number.
+ * @param err_bnds_comp - Componentwise error values in the same layout as err_bnds_norm.
+ * @param nparams - Number of algorithm parameters, from 0 to 3.
+ * @param params - Refinement flag, iteration limit and componentwise flag. Negative entries select and return defaults. Reserve at least one element.
+ * @returns Zero on success. A negative status indicates an argument or interface error. A value up to n means that the matrix is singular. n + j means that solution j has no guaranteed error bound.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zhesvxx.f)
+ */
+export declare function chesvxx(layout: 101 | 102, fact: "N" | "E", uplo: "U" | "L", n: number, nrhs: number, a: Float64Array, lda: number, af: Float64Array, ldaf: number, ipiv: Int32Array, equed: Uint8Array, s: Float64Array, b: Float64Array, ldb: number, x: Float64Array, ldx: number, rcond: Float64Array, rpvgrw: Float64Array, berr: Float64Array, n_err_bnds: 3 | 2, err_bnds_norm: Float64Array, err_bnds_comp: Float64Array, nparams: 3 | 2 | 1 | 0, params: Float64Array): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgecxx.f)
+ */
+export declare function gecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float32Array, lda: number, k: Int32Array, maxc2nrmk: Float32Array, relmaxc2nrmk: Float32Array, fnrmk: Float32Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float32Array, c: Float32Array, ldc: number, qrc: Float32Array, ldqrc: number, x: Float32Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgecxx.f)
+ */
+export declare function gecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float64Array, lda: number, k: Int32Array, maxc2nrmk: Float64Array, relmaxc2nrmk: Float64Array, fnrmk: Float64Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float64Array, c: Float64Array, ldc: number, qrc: Float64Array, ldqrc: number, x: Float64Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in complex elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgecxx.f)
+ */
+export declare function cgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float32Array, lda: number, k: Int32Array, maxc2nrmk: Float32Array, relmaxc2nrmk: Float32Array, fnrmk: Float32Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float32Array, c: Float32Array, ldc: number, qrc: Float32Array, ldqrc: number, x: Float32Array, ldx: number): number;
+/**
+ * Approximate a matrix using a subset of its own columns. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param fact - P selects columns only, C also returns C, and X also returns its QR factors and X.
+ * @param usesd - N ignores both selection arrays, R uses rows, C uses columns and A uses both.
+ * @param m - Number of rows of A.
+ * @param n - Number of columns of A.
+ * @param desel_rows - Set to −1 to exclude a row from the selection, length m.
+ * @param sel_desel_cols - Set to 1 to preselect a column or −1 to exclude it, length n.
+ * @param kmaxfree - Maximum number of columns to add to the preselected columns.
+ * @param abstol - Absolute residual tolerance. Negative values disable it.
+ * @param reltol - Relative residual tolerance. Negative values disable it.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param k - One-element output for the number of selected columns.
+ * @param maxc2nrmk - One-element output for the largest residual column norm.
+ * @param relmaxc2nrmk - One-element output for the relative residual column norm.
+ * @param fnrmk - One-element output for the Frobenius norm of the residual.
+ * @param ipiv - One-based row indices, length m.
+ * @param jpiv - One-based column indices, length n. The first k are the selected columns.
+ * @param tau - Householder coefficients, length min(m, n).
+ * @param c - Selected columns of A. Reserve m × n entries, or one entry when fact is P.
+ * @param ldc - Row or column stride of C in complex elements.
+ * @param qrc - QR factors of C. Reserve m × min(m, n) entries when fact is X, or one entry.
+ * @param ldqrc - Row or column stride of QRC in complex elements.
+ * @param x - Coefficients in the first k rows, in the column order of A. Reserve m × n entries when fact is X, or one entry.
+ * @param ldx - Row or column stride of X in complex elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgecxx.f)
+ */
+export declare function cgecxx(layout: 101 | 102, fact: "P" | "C" | "X", usesd: "N" | "R" | "C" | "A", m: number, n: number, desel_rows: Int32Array, sel_desel_cols: Int32Array, kmaxfree: number, abstol: number, reltol: number, a: Float64Array, lda: number, k: Int32Array, maxc2nrmk: Float64Array, relmaxc2nrmk: Float64Array, fnrmk: Float64Array, ipiv: Int32Array, jpiv: Int32Array, tau: Float64Array, c: Float64Array, ldc: number, qrc: Float64Array, ldqrc: number, x: Float64Array, ldx: number): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sgesvdmr3.f)
+ */
+export declare function gesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float32Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, u: Float32Array, ldu: number, vt: Float32Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dgesvdmr3.f)
+ */
+export declare function gesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float64Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, u: Float64Array, ldu: number, vt: Float64Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in complex elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/cgesvdmr3.f)
+ */
+export declare function cgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float32Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, u: Float32Array, ldu: number, vt: Float32Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors using relatively robust representations. Store complex values as interleaved real and imaginary pairs. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param jobu - S for thin left vectors, A for all or N to skip.
+ * @param jobvt - S for thin right vectors, A for all or N to skip.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param m - One-element output for the number of eigenvalues found.
+ * @param n - Number of columns of A.
+ * @param a - Matrix A.
+ * @param lda - Row or column stride of A in complex elements.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param u - Left singular vectors in columns when requested.
+ * @param ldu - Row or column stride of U in complex elements.
+ * @param vt - Transposed or conjugate-transposed right singular vectors when requested.
+ * @param ldvt - Row or column stride of VT in complex elements.
+ * @param superb - Integer workspace, length 12 × min(m, n).
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/zgesvdmr3.f)
+ */
+export declare function cgesvdmr3(layout: 101 | 102, jobu: "V" | "N", jobvt: "V" | "N", range: "A" | "I" | "V", m: number, n: number, a: Float64Array, lda: number, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, u: Float64Array, ldu: number, vt: Float64Array, ldvt: number, superb: Int32Array): number;
+/**
+ * Compute selected singular values and vectors of a bidiagonal matrix using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal of the bidiagonal matrix.
+ * @param e - Off-diagonal of the bidiagonal matrix. Reserve n entries.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param z - Left vectors in the first n rows and right vectors in the last n rows. Reserve 2n × (n + 1) entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sbdsvdmr3.f)
+ */
+export declare function bdsvdmr3(layout: 101 | 102, uplo: "U" | "L", job: "V" | "N", range: "A" | "I" | "V", n: number, d: Float32Array, e: Float32Array, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float32Array, z: Float32Array, ldz: number): number;
+/**
+ * Compute selected singular values and vectors of a bidiagonal matrix using relatively robust representations. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param uplo - Use U for the upper triangle or L for the lower triangle.
+ * @param job - V for eigenvectors or N for eigenvalues only.
+ * @param range - A for all eigenvalues, I for an index interval or V for a value interval.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal of the bidiagonal matrix.
+ * @param e - Off-diagonal of the bidiagonal matrix. Reserve n entries.
+ * @param vl - Lower endpoint of the value interval, at least 0.
+ * @param vu - Upper endpoint of the value interval, greater than vl.
+ * @param il - First one-based index to compute.
+ * @param iu - Last one-based index to compute.
+ * @param ns - One-element output for the number of singular values found.
+ * @param s - Selected singular values in descending order. Reserve space for all values.
+ * @param z - Left vectors in the first n rows and right vectors in the last n rows. Reserve 2n × (n + 1) entries.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dbdsvdmr3.f)
+ */
+export declare function bdsvdmr3(layout: 101 | 102, uplo: "U" | "L", job: "V" | "N", range: "A" | "I" | "V", n: number, d: Float64Array, e: Float64Array, vl: number, vu: number, il: number, iu: number, ns: Int32Array, s: Float64Array, z: Float64Array, ldz: number): number;
+/**
+ * Compute all eigenvalues of a symmetric tridiagonal matrix. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal, replaced with ascending eigenvalues.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/sstebr.f)
+ */
+export declare function stebr(n: number, d: Float32Array, e: Float32Array): number;
+/**
+ * Compute all eigenvalues of a symmetric tridiagonal matrix. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param n - Order of the square matrix.
+ * @param d - Diagonal, replaced with ascending eigenvalues.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dstebr.f)
+ */
+export declare function stebr(n: number, d: Float64Array, e: Float64Array): number;
+/**
+ * Compute all eigenvalues and selected eigenvectors of a symmetric tridiagonal matrix by divide and conquer. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param d - Diagonal, replaced with all eigenvalues in ascending order.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @param m - Number of eigenvectors to compute.
+ * @param isel - Strictly increasing one-based eigenvector indices, length m.
+ * @param z - Selected eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/ssteds.f)
+ */
+export declare function steds(layout: 101 | 102, n: number, d: Float32Array, e: Float32Array, m: number, isel: Int32Array, z: Float32Array, ldz: number): number;
+/**
+ * Compute all eigenvalues and selected eigenvectors of a symmetric tridiagonal matrix by divide and conquer. Available in recent LAPACK sources, such as openblas-wasm.
+ * @param layout - RowMajor (101) or ColMajor (102).
+ * @param n - Number of columns of A.
+ * @param d - Diagonal, replaced with all eigenvalues in ascending order.
+ * @param e - Off-diagonal, overwritten. Reserve n entries.
+ * @param m - Number of eigenvectors to compute.
+ * @param isel - Strictly increasing one-based eigenvector indices, length m.
+ * @param z - Selected eigenvectors in columns, n × m.
+ * @param ldz - Row or column stride of Z in elements.
+ * @returns Zero on success. A negative status indicates an argument or interface error.
+ * @see [Netlib reference](https://github.com/OpenMathLib/OpenBLAS/blob/4309a0b4440b84ffaa347f812c4eb998d85609a7/lapack-netlib/SRC/dsteds.f)
+ */
+export declare function steds(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, isel: Int32Array, z: Float64Array, ldz: number): number;
 
 
 export declare const backend: "accelerate" | "openblas" | "mkl" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

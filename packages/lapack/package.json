@@ -24,6 +24,8 @@
     "api.d.ts",
     "index.js",
     "test/conformance.js",
+    "test/expert.js",
+    "test/optional.js",
     "browser.js"
   ],
   "scripts": {
