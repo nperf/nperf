@@ -17,6 +17,11 @@ for (const kind of ['blas', 'lapack'])
     site + 'test-' + kind + '.js',
     nodeModules(read(packages + kind + '/test/conformance.js')),
   )
+for (const name of ['expert.js', 'optional.js'])
+  writeFileSync(
+    site + name,
+    nodeModules(read(packages + 'lapack/test/' + name)),
+  )
 
 // 'current' exercises the package selector. The other cases pin a binary.
 for (const key of ['current', '1-0', '1-1', '4-0', '4-1']) {

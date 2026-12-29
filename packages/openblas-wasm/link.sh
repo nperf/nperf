@@ -14,7 +14,7 @@ for dir in . lapack; do
   fi
   mkdir -p "/out/$dir"
   emcc "${options[@]}" "/bindings/$dir/bindings.c" -L/ob -lopenblas \
-    --no-entry -sMODULARIZE -sEXPORT_ES6 -sSINGLE_FILE -sALLOW_MEMORY_GROWTH \
+    --no-entry -sMODULARIZE -sEXPORT_ES6 -sALLOW_MEMORY_GROWTH \
     -sSTACK_SIZE=2097152 -sEXPORTED_FUNCTIONS=_malloc,_free \
     -sEXPORTED_RUNTIME_METHODS=HEAPU8 -sENVIRONMENT=web,worker -o "/out/$dir/variant-$T-$RELAX.mjs"
 done
