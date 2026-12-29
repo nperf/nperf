@@ -10,10 +10,14 @@ function swap(text, from, to) {
 }
 
 export function inlineBlas() {
-  if (!existsSync(build + 'variant-1-0.mjs'))
-    throw Error(
-      'The website embeds OpenBLAS Wasm. Build packages/openblas-wasm first.',
-    )
+  // Without a build, as in CI, keep the copy that the page already embeds.
+  if (!existsSync(build + 'variant-1-0.mjs')) {
+    const page = readFileSync('docs/index.html', 'utf8')
+    const embedded = page.split('<script type="module">')[1]?.split('</script>')[0]
+    if (!embedded?.includes('cblas_dgemm'))
+      throw Error('Build packages/openblas-wasm to embed it in the website.')
+    return embedded
+  }
   const factory = swap(read('variant-1-0.mjs'), 'export default Module;', '')
   const runtime = swap(read('runtime.js'), 'export function bind', 'function $bind')
   const lines = read('index.js').split('\n')
