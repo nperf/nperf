@@ -25,7 +25,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-If workers are unavailable the loader tries single-threaded relaxed SIMD where supported, then standard SIMD128. Each variant embeds its own binary. Enable dynamic import splitting in your bundler to avoid downloading unused variants.
+If workers are unavailable the loader tries single-threaded relaxed SIMD where supported, then standard SIMD128. Each variant embeds its own gzip-compressed binary, so bundlers need no asset configuration. Decoding requires `DecompressionStream`, available from Chrome 80, Safari 16.4 and Firefox 113. Enable dynamic import splitting in your bundler to avoid downloading unused variants. Servers that use Brotli send 18–38% more data than with uncompressed embedding, because Brotli cannot recompress gzip data. See [package size and startup](../../benchmarks/wasm/size/README.md).
 
 ## Development
 

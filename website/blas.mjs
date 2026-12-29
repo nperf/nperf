@@ -18,7 +18,11 @@ export function inlineBlas() {
       throw Error('Build packages/openblas-wasm to embed it in the website.')
     return embedded
   }
-  const factory = swap(read('variant-1-0.mjs'), 'export default Module;', '')
+  const factory = swap(
+    swap(read('variant-1-0.mjs'), 'export default Module;', ''),
+    'export const binary',
+    'const binary',
+  )
   const runtime = swap(read('runtime.js'), 'export function bind', 'function $bind')
   const lines = read('index.js').split('\n')
   const bindings = ['cblas_sgemm', 'cblas_dgemm'].map((name) => {
@@ -30,7 +34,9 @@ export function inlineBlas() {
     `/*\n${read('OpenBLAS-LICENSE').replaceAll('*/', '* /')}*/
 const $wasm = await (async () => {
 ${factory}
-return Module()
+const bytes = Uint8Array.from(atob(binary), (c) => c.charCodeAt(0))
+const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+return Module({ wasmBinary: await new Response(stream).arrayBuffer() })
 })()
 ${runtime}
 ${bindings.join('\n')}

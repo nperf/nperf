@@ -10,7 +10,22 @@ const supportsThreads =
   typeof Worker === 'function' &&
   globalThis.navigator?.hardwareConcurrency >= 4
 
-async function startPool(factory) {
+async function inflate(base64) {
+  const text = atob(base64)
+  const bytes = new Uint8Array(text.length)
+  for (let i = 0; i < bytes.length; i++) bytes[i] = text.charCodeAt(i)
+  const stream = new Blob([bytes]).stream()
+  return new Response(
+    stream.pipeThrough(new DecompressionStream('gzip')),
+  ).arrayBuffer()
+}
+
+async function start({ default: factory, binary }) {
+  return factory({ wasmBinary: await inflate(binary) })
+}
+
+async function startPool({ default: factory, binary }) {
+  const wasmBinary = await inflate(binary)
   // The modularized Emscripten factory is self-contained. Share one worker
   // script URL across the pool even when the app bundles everything together.
   const source = new Blob(['(', factory.toString(), ')()'], {
@@ -29,6 +44,7 @@ async function startPool(factory) {
   }
   try {
     const module = factory({
+      wasmBinary,
       createWorker(options) {
         const worker = new Worker(url, options)
         workers.push(worker)
@@ -56,17 +72,17 @@ export default async function init(
       const module = relaxed
         ? await import('./variant-4-1.mjs')
         : await import('./variant-4-0.mjs')
-      return await startPool(module.default)
+      return await startPool(module)
     } catch {
       // A page can support shared memory but block worker creation.
     }
   }
   if (relaxed) {
     try {
-      return await (await import('./variant-1-1.mjs')).default()
+      return await start(await import('./variant-1-1.mjs'))
     } catch {
       // The engine may reject other relaxed instructions in this build.
     }
   }
-  return (await import('./variant-1-0.mjs')).default()
+  return start(await import('./variant-1-0.mjs'))
 }
