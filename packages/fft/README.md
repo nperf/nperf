@@ -1,6 +1,6 @@
 # @nperf/fft
 
-[API reference](https://nperf.github.io/nperf/#api/rfft) · [Benchmarks](https://nperf.github.io/nperf/)
+[API reference](https://nperf.github.io/nperf/#api/rfft) · [Benchmarks](https://nperf.github.io/nperf/#benchmarks)
 
 One-dimensional typed-array transforms. Select a provider before startup with `NPERF_FFT=accelerate` or `NPERF_FFT=fftw`. The default prefers an installed Accelerate package on macOS and falls back to FFTW. Set the FFT override when the global backend only supplies linear algebra.
 
