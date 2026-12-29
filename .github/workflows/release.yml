@@ -1,0 +1,44 @@
+# Push a tag such as v0.5.0 to test, package and publish every @nperf package.
+# npm trusts this file name and the npm environment, so no token is stored.
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches every package
+        run: |
+          for file in packages/*/package.json; do
+            test "v$(jq -r .version "$file")" = "$GITHUB_REF_NAME" || { echo "$file does not match $GITHUB_REF_NAME"; exit 1; }
+          done
+  cpu:
+    needs: version
+    uses: ./.github/workflows/test.yml
+  optional:
+    needs: version
+    uses: ./.github/workflows/providers.yml
+  publish:
+    needs: [cpu, optional]
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          path: archives
+      - run: node scripts/publish.ts "$GITHUB_REF_NAME" archives/verified-cpu archives/aocl archives/armpl archives/openblas-wasm

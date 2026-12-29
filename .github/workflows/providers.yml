@@ -1,6 +1,7 @@
 name: Optional numerical providers
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -13,7 +14,8 @@ jobs:
           - { name: armpl, os: ubuntu-24.04-arm }
           - { name: openblas-wasm, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # The Wasm build compiles four OpenBLAS variants.
+    timeout-minutes: 90
     env:
       PROVIDER: ${{ matrix.name }}
       NPERF_PROVIDERS: ${{ matrix.name == 'openblas-wasm' && 'openblas-wasm,pocketfft-wasm' || format('openblas,fftw,{0}', matrix.name) }}

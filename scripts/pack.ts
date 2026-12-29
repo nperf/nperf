@@ -63,6 +63,12 @@ function pack(
       {
         type,
         version,
+        // npm provenance requires the repository that runs the release.
+        repository: {
+          type: 'git',
+          url: 'git+https://github.com/nperf/nperf.git',
+          directory: 'packages/' + name.split('/')[1],
+        },
         publishConfig: { access: 'public' },
         ...manifest,
         ...runtime,
