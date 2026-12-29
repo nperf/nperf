@@ -27,9 +27,9 @@
 <main class="wrap">
 <div class="hero"><canvas aria-hidden="true"></canvas><div class="eyebrow" id="version"></div><h1></h1><p id="subtitle"></p>
 <div id="intro"><div class="code"><pre>npm install @nperf/blas @nperf/openblas</pre><button id="copyInstall">Copy</button></div>
-<pre>import { cblas_ddot } from '@nperf/blas'
+<pre>import { dot } from '@nperf/blas'
 const x = new Float64Array([3, 4])
-cblas_ddot(2, x, 1, x, 1) // 25</pre></div>
+dot(2, x, 1, x, 1) // 25</pre></div>
 <div id="actions"><button id="run" class="primary">Run on your machine</button><span id="links"><a href="#benchmarks">Benchmarks</a><a href="https://github.com/nperf/nperf#readme">Setup guide ↗</a></span></div><p id="status" role="status"></p>
 <p id="live"></p></div>
 <section id="home">
