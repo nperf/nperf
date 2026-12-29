@@ -1658,7 +1658,7 @@ route()
       }, 0),
     )
   const palette = {
-    light: [0x322e17, ramp(0x687900, 0x62bd00)],
+    light: [0x322e17, ramp(0x687900, 0x4ba000)],
     dark: [0xecefe6, ramp(0x748a22, 0x90ff30)],
   }
   // The sphere rises from below the hero, beside the text on wide screens.
@@ -1667,7 +1667,34 @@ route()
     return { x: w * (w > 800 ? 0.72 : 0.73), y: h * 0.15 + r, r }
   }
 
-  // The glow fades slowly instead of following every swing of the wave.
+  // Glowing rings run over the sphere from the pointer, while the rest calms
+  // down. Rings start as the pointer moves, and now and then while it rests.
+  const CALM = 0.85
+  const rings = []
+  const angle = (a, x, y, z) =>
+    Math.acos(Math.max(-1, Math.min(1, a[0] * x + a[1] * y + a[2] * z)))
+  function startRing(from) {
+    rings.push({ from, time })
+    if (rings.length > 6) rings.shift()
+  }
+  function followRing(from) {
+    const last = rings.at(-1)
+    const age = last ? time - last.time : Infinity
+    if (age > 0.9 || (age > 0.4 && angle(last.from, ...from) > 0.45))
+      startRing(from)
+  }
+  function ringAt(x, y, z) {
+    let sum = 0
+    for (const { from, time: start } of rings) {
+      const age = time - start,
+        d = (angle(from, x, y, z) - age * 0.8) / 0.075
+      if (d * d < 9)
+        sum += 1.5 * Math.exp(-d * d - age * 0.9) * Math.min(1, age * 6)
+    }
+    return Math.min(1, sum)
+  }
+
+  // The light under the pointer fades out instead of switching off.
   const glow = new Float32Array(COUNT)
   let time = 1,
     drawn = 1,
@@ -1709,11 +1736,12 @@ route()
       }
     }
     const [ink, greens] = dark.matches ? palette.dark : palette.light
-    const fade = Math.exp((drawn - time) * 2.5)
+    const fade = Math.exp((drawn - time) * 9)
     drawn = time
     const cp = Math.cos(spin()),
       sp = Math.sin(spin()),
-      sway = Math.cos(time * 1.8) * (1 - 0.65 * press)
+      sway =
+        Math.cos(time * 1.8) * (1 - 0.65 * press) * (1 - 0.6 * CALM * press)
     // Draw the far side first, so the near side covers it.
     for (const front of [false, true])
       for (let i = 0; i < COUNT; i++) {
@@ -1727,16 +1755,25 @@ route()
         if (near > 0 !== front) continue
         const f = interpolate(F, i),
           v = interpolate(H, i),
-          z = f * sway + v
+          ring = rings.length ? ringAt(px, py, pz) : 0,
+          z = f * sway + v + 1.1 * ring
         const still = Math.exp(
           -(f * f) / (interpolate(slope, i) + 1.5) / 0.0009,
         )
         const lift = Math.tanh(z / 2.1)
-        const stir = Math.max(Math.min(1, Math.abs(v) * 1.1), glow[i] * fade)
-        glow[i] = stir
+        const light = at
+          ? 0.8 *
+            press *
+            Math.exp((px * at[0] + py * at[1] + pz * at[2] - 1) / 0.006)
+          : 0
+        glow[i] = Math.max(light, glow[i] * fade)
         const grow = r * d * (1 + 0.105 * lift)
         // Bulges glow and dents stay dim, with a smooth change in between.
-        const bulge = Math.max(smooth(0.5 + 1.1 * lift), stir)
+        const bulge = Math.max(
+          smooth(0.5 + 1.1 * lift) * (1 - CALM * press),
+          glow[i],
+          ring,
+        )
         const size = front
           ? 1.15 + 0.85 * still + 0.95 * bulge * (1 - still)
           : 0.9 + 0.4 * still
@@ -1809,6 +1846,7 @@ route()
     at = null
   function simulate(dt) {
     time += dt
+    while (rings.length && time - rings[0].time > 5) rings.shift()
     const goal = under()
     if (goal && (press < 0.02 || !at)) at = goal
     for (spare += dt; spare >= STEP; spare -= STEP) {
@@ -1820,8 +1858,11 @@ route()
       }
       if (press > 0.02) {
         locate(at)
-        push((-2.2 - heightThere()) * 700 * press * STEP)
-        if (strike) push(-80)
+        push((-0.7 - heightThere()) * 700 * press * STEP)
+        if (strike) {
+          push(-80)
+          startRing(at)
+        } else if (goal) followRing(at)
         strike = false
       }
       advance()
