@@ -77,6 +77,15 @@ jobs:
       - run: npm ci
       - run: npm run sync && git diff --exit-code
       - run: npm test
+      - if: runner.os == 'Linux' && runner.arch == 'X64'
+        name: Check CBLAS and LAPACKE coverage
+        run: |
+          revision=$(grep -oE 'OpenBLAS.git [0-9a-f]{40}' packages/openblas-wasm/Dockerfile | cut -d' ' -f2)
+          for file in CBLAS/include/cblas.h LAPACKE/include/lapacke.h; do
+            curl -fsSL --retry 3 --create-dirs -o "$RUNNER_TEMP/reference/$file" \
+              "https://raw.githubusercontent.com/OpenMathLib/OpenBLAS/$revision/lapack-netlib/$file"
+          done
+          node scripts/coverage.ts "$RUNNER_TEMP/reference" --check
       - if: github.event_name != 'workflow_dispatch'
         run: node scripts/run.ts package && npm run test:packages
       - if: github.event_name != 'workflow_dispatch'
