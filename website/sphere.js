@@ -388,8 +388,12 @@
   function follow(e) {
     const box = hero.getBoundingClientRect()
     pointer = [e.clientX - box.left, e.clientY - box.top]
+    live.classList.toggle('shown', under() !== null)
   }
-  const release = () => (pointer = null)
+  function release() {
+    pointer = null
+    live.classList.remove('shown')
+  }
   hero.addEventListener('pointermove', follow)
   hero.addEventListener('pointerdown', (e) => {
     follow(e)

@@ -172,11 +172,29 @@ h1 {
   color: var(--muted);
   max-width: 520px;
 }
+/* Shares the last row of the hero with the homepage links. It shows while the
+   pointer is on the sphere and lingers briefly after that. */
 #live {
-  min-height: 18px;
-  margin-top: 16px;
-  font: 12px/1.5 var(--mono);
+  position: absolute;
+  right: 0;
+  bottom: 38px;
+  white-space: nowrap;
+  font: 12px/24px var(--mono);
   color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.6s ease 0.4s;
+}
+#live.shown {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+@media (min-width: 901px) {
+  .hero {
+    min-height: 280px;
+  }
+  canvas {
+    height: calc(100% - 56px);
+  }
 }
 #live b {
   color: var(--teal);
@@ -213,6 +231,9 @@ h1 {
 #actions {
   margin-top: 16px;
   font-size: 14px;
+}
+#links {
+  line-height: 24px;
 }
 #links a {
   margin-right: 20px;
