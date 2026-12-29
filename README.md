@@ -12,9 +12,9 @@ npm install @nperf/blas @nperf/openblas
 ```
 
 ```js
-import { cblas_ddot } from '@nperf/blas'
+import { dot } from '@nperf/blas'
 const x = new Float64Array([3, 4])
-console.log(cblas_ddot(2, x, 1, x, 1)) // 25
+console.log(dot(2, x, 1, x, 1)) // 25
 ```
 
 | Provider | [BLAS](packages/blas) | [LAPACK](packages/lapack) | [FFT](packages/fft) |
