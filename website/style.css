@@ -209,13 +209,13 @@ h1 {
   color: #d9f9e9;
   font-size: 12px;
 }
+#links,
 #actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
   margin-top: 16px;
   font-size: 14px;
+}
+#links a {
+  margin-right: 20px;
 }
 .primary {
   border-color: var(--teal);
@@ -233,14 +233,6 @@ h1 {
   color: var(--muted);
 }
 #status:empty {
-  display: none;
-}
-#links {
-  display: flex;
-  gap: 20px;
-}
-#links[hidden],
-#actions[hidden] {
   display: none;
 }
 #home p {

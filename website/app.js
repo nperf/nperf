@@ -401,7 +401,7 @@ function route() {
   $('home').hidden = $('intro').hidden = $('links').hidden = page !== 'home'
   $('bench').hidden = page !== 'benchmarks'
   $('reference').hidden = page !== 'api'
-  $('actions').hidden = $('status').hidden = page === 'api'
+  $('actions').hidden = $('status').hidden = page !== 'benchmarks'
   $('homeNav').classList.toggle('active', page === 'home')
   $('benchNav').classList.toggle('active', page === 'benchmarks')
   $('apiNav').classList.toggle('active', page === 'api')
@@ -550,8 +550,8 @@ async function runLocal() {
     const { JavaScript, nperf } = rows[512]
     $('status').textContent =
       `nperf multiplied 512 × 512 matrices ${speedup(JavaScript / nperf)}× as fast as JavaScript here.`
-    // Show the result unless the reader has moved on to the reference.
-    if (currentPage() !== 'api') location.hash = '#benchmarks/local'
+    // Show the result unless the reader has moved to another page.
+    if (currentPage() === 'benchmarks') location.hash = '#benchmarks/local'
   } catch (error) {
     $('status').textContent = 'The benchmark stopped. ' + error.message
   } finally {
