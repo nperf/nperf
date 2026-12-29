@@ -286,6 +286,22 @@ function list() {
   }
   $('list').innerHTML = html || 'No matching routines'
 }
+// Covers the JavaScript and shell that this page shows, not whole languages.
+const syntax =
+  /(?<comment>\/\/.*)|(?<string>'[^']*'|@[\w-]+\/[\w-]+)|(?<keyword>\b(?:import|from|as|const|new)\b|→)|(?<type>\b(?:\w+Array|Plan|void|number)\b)|(?<number>\b\d+\b)|(?<call>\b\w+(?=\()|^npm\b)/gm
+function highlight(pre) {
+  const text = pre.textContent
+  const parts = []
+  let end = 0
+  for (const match of text.matchAll(syntax)) {
+    const token = document.createElement('span')
+    token.className = Object.keys(match.groups).find((k) => match.groups[k])
+    token.textContent = match[0]
+    parts.push(text.slice(end, match.index), token)
+    end = match.index + match[0].length
+  }
+  pre.replaceChildren(...parts, text.slice(end))
+}
 async function copy(button, text) {
   try {
     await navigator.clipboard.writeText(text)
@@ -372,6 +388,7 @@ function reference(name) {
       : r.module
         ? `<p>Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
         : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).replace(/^(cblas_|LAPACKE_)/, '').toUpperCase() : 'FFT guide'} ↗</a>`)
+  highlight($('detail').querySelector('pre'))
   $('copy').onclick = () => copy($('copy'), importLine)
 }
 const pages = {
@@ -602,6 +619,7 @@ $('plot').onkeydown = (e) => {
   }
 }
 window.onhashchange = route
+document.querySelectorAll('pre').forEach(highlight)
 drawHome()
 selectSuite(0)
 route()

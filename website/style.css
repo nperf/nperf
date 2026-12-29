@@ -546,6 +546,25 @@ pre {
   overflow-wrap: anywhere;
   font: 14px/1.75 var(--mono);
 }
+/* Code blocks are dark in both modes, so these colors do not change. */
+pre .comment {
+  color: #8aa8a4;
+}
+pre .string {
+  color: #a5e075;
+}
+pre .keyword {
+  color: #c9a6f5;
+}
+pre .type {
+  color: #f0c674;
+}
+pre .number {
+  color: #f59e7a;
+}
+pre .call {
+  color: #6cc7f5;
+}
 #detail dl {
   margin: 0;
 }
