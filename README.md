@@ -47,7 +47,7 @@ With `RowMajor` (101), a dense leading dimension is the stride between rows. Wit
 
 [API reference](https://nperf.github.io/nperf/#api) · [Interactive benchmarks](https://nperf.github.io/nperf/)
 
-Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs/index.html`.
+Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs/index.html`. The page embeds `cblas_sgemm` from OpenBLAS Wasm, so build [packages/openblas-wasm](packages/openblas-wasm/README.md#development) first.
 
 ### Vector math
 

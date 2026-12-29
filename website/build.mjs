@@ -2,6 +2,7 @@ import { shortName, single } from '../scripts/dispatch.ts'
 import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { inlineBlas } from './blas.mjs'
 import { routine } from '../scripts/reference.ts'
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -343,6 +344,8 @@ const file = read('website/index.html')
     JSON.stringify({ api, suites, version }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
+  .replace('/*PLATE*/', () => read('website/plate.js'))
+  .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', file)
 console.log(
