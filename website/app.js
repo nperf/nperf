@@ -244,7 +244,7 @@ let apiRequest
 function loadApi() {
   return (apiRequest ??= new Promise((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = 'api.js'
+    script.src = 'api.js?' + data.reference
     script.onload = () => resolve((api = globalThis.nperfApi))
     script.onerror = () => {
       apiRequest = undefined
@@ -253,38 +253,6 @@ function loadApi() {
     }
     document.head.append(script)
   }))
-}
-function list() {
-  if (!api.length) return
-  const query = $('search').value.toLowerCase().trim()
-  $('tabs').innerHTML = ['All', 'BLAS', 'LAPACK', 'FFT', 'Math', 'Vector']
-    .map(
-      (k) =>
-        `<button data-filter="${k}" class="${filter === k ? 'active' : ''}">${k}</button>`,
-    )
-    .join('')
-  let last = '',
-    html = ''
-  for (const r of api) {
-    if (
-      filter !== 'All' &&
-      (r.module ? 'vector' : r.pkg) !== filter.toLowerCase()
-    )
-      continue
-    const haystack = (
-      r.name +
-      ' ' +
-      r.group +
-      ' ' +
-      r.summary +
-      ' ' +
-      (operations[r.name.split('_').at(-1)] || '')
-    ).toLowerCase()
-    if (!query.split(/\s+/).every((word) => haystack.includes(word))) continue
-    if (r.group !== last) html += '<strong>' + (last = r.group) + '</strong>'
-    html += `<a href="#api/${r.name}" class="${r === current ? 'active' : ''}">${r.name}</a>`
-  }
-  $('list').innerHTML = html || 'No matching routines'
 }
 // Covers the JavaScript and shell that this page shows, not whole languages.
 const syntax =
@@ -310,87 +278,6 @@ async function copy(button, text) {
     prompt('Copy this text', text)
   }
 }
-function reference(name) {
-  current =
-    api.find((r) => r.name === name) ?? api.find((r) => r.name === 'gemm')
-  const r = current
-  if (
-    filter !== 'All' &&
-    filter !==
-      (r.module ? 'Vector' : r.pkg === 'math' ? 'Math' : r.pkg.toUpperCase())
-  )
-    filter = 'All'
-  list()
-  const selected = $('list').querySelector('.active')
-  if (selected)
-    $('list').scrollTop = selected.offsetTop - $('list').offsetTop - 66
-  const params = r.args.map((p) => p.arg + (p.optional ? '?' : '')).join(', ')
-  const call =
-    (r.pkg === 'math' ? 'math.' : r.module ? r.module + '.' : '') +
-    r.name +
-    '(' +
-    params +
-    ')'
-  const signature =
-    call.length > 68 ? call.split('(')[0] + '(\n  ' + params + '\n)' : call
-  const importLine =
-    r.pkg === 'math'
-      ? "import * as math from '@nperf/math'"
-      : 'import { ' + (r.module ?? r.name) + " } from '@nperf/" + r.pkg + "'"
-  const bench =
-    r.module &&
-    suites.find(
-      (s) =>
-        s.vector === (r.pkg === 'accelerate' ? 'mac' : 'linux') && s.data[r.op],
-    )
-  const link = bench
-    ? ` · <a href="#benchmarks/${bench.vector}/${r.op}">Compare with JavaScript →</a>`
-    : ''
-  const key =
-    { dot: 'ddot', gemm: 'dgemm', gesv: 'dgesv' }[r.name] ??
-    (r.pkg === 'math' ? r.name + '32' : null)
-  const examples = key
-    ? suites
-        .filter((s) => s.publicAPI && s.data[key])
-        .map(
-          (s) =>
-            '<a href="#benchmarks/' +
-            s.route +
-            '/' +
-            key +
-            '">' +
-            s.title.slice(6) +
-            ' ↗</a>',
-        )
-        .join(' · ')
-    : ''
-  const layout =
-    r.alias && r.args.some((a) => a.arg === 'layout')
-      ? '<p>Import RowMajor and ColMajor from the same package. Leading dimensions are strides between consecutive rows or columns, measured in elements.</p>'
-      : ''
-  $('detail').innerHTML =
-    `<div class="between"><span class="tag">@nperf/${r.pkg}</span><button id="copy">Copy import</button></div><h2>${r.name}</h2><p>${r.summary}</p><pre>${importLine}\n\n${signature} → ${r.type}</pre>` +
-    (r.args.length
-      ? '<h3>Parameters</h3><dl>' +
-        r.args
-          .map(
-            (p) =>
-              `<div><dt>${p.arg}${p.optional ? '?' : ''}<small>${p.type}</small></dt><dd>${p.text}</dd></div>`,
-          )
-          .join('') +
-        '</dl>'
-      : '') +
-    (r.returns ? '<h3>Returns</h3><p>' + r.returns + '</p>' : '') +
-    layout +
-    (examples ? '<h3>Benchmarks</h3>' + examples : '') +
-    (r.pkg === 'math'
-      ? `<p>Use NPERF_MATH to select a Node provider.</p><a href="https://github.com/nperf/nperf/tree/main/packages/math">Math guide ↗</a>`
-      : r.module
-        ? `<p>Use positive lengths and separate output buffers.</p><h3>Further reading</h3><a href="https://github.com/nperf/nperf/tree/main/packages/${r.pkg}">${r.group} provider ↗</a>${link}`
-        : `<h3>Further reading</h3><a href="${r.url || 'https://github.com/nperf/nperf/tree/main/packages/fft'}">${r.url ? 'Netlib · ' + (r.alias ?? r.name).replace(/^(cblas_|LAPACKE_)/, '').toUpperCase() : 'FFT guide'} ↗</a>`)
-  highlight($('detail').querySelector('pre'))
-  $('copy').onclick = () => copy($('copy'), importLine)
-}
 const pages = {
   home: {
     title: 'Fast BLAS, LAPACK and FFT for JavaScript',
@@ -402,10 +289,7 @@ const pages = {
   },
   api: {
     title: 'API reference',
-    text:
-      'Search ' +
-      fmt(data.routines) +
-      ' routines across BLAS, LAPACK, FFT, Math and native vectors.',
+    text: 'Find a function by what it does, and see which backends support it.',
   },
 }
 const currentPage = () => {
@@ -472,7 +356,7 @@ async function showReference() {
     return
   }
   if (currentPage() !== 'api') return
-  reference(location.hash.split('/')[1])
+  reference()
   if (innerWidth < 681 && location.hash.includes('/'))
     $('detail').scrollIntoView()
 }
@@ -601,7 +485,6 @@ $('copyInstall').onclick = () =>
   copy($('copyInstall'), 'npm install @nperf/blas @nperf/openblas')
 $('apiNav').onpointerenter = () => loadApi().catch(() => {})
 $('size').onchange = $('log').onchange = render
-$('search').oninput = list
 $('tabs').onclick = (e) => {
   if (e.target.dataset.filter) {
     filter = e.target.dataset.filter

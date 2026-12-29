@@ -1,8 +1,11 @@
 import { shortName, single } from '../scripts/dispatch.ts'
 import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
+import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { checkAvailability, depends, lacks } from './availability.mjs'
 import { inlineBlas } from './blas.mjs'
+import { examples } from './examples.mjs'
 import { routine } from '../scripts/reference.ts'
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -21,12 +24,6 @@ for (const pkg of ['blas', 'lapack']) {
         ...raw,
         name: short,
         alias: name,
-        group: pkg.toUpperCase() + ' · Short names',
-        summary:
-          raw.summary +
-          (mixed
-            ? ''
-            : ' Array precision selects the single or double precision routine.'),
         args: raw.args.map((p) => ({
           ...p,
           type: mixed
@@ -153,8 +150,30 @@ for (const v of vectors) {
     op: v.op + v.bits,
   })
 }
+// Short names list the routines they call, and those routines link back.
+for (const r of api) {
+  if (r.alias) {
+    r.calls = api
+      .filter((raw) => raw.pkg === r.pkg && !raw.alias && shortName(raw.name) === r.name)
+      .map((raw) => raw.name)
+    r.complex = r.calls.every((name) =>
+      /^(cblas_|LAPACKE_)(i?[cz]|sc|dz)/.test(name),
+    )
+    r.group = r.pkg.toUpperCase() + (r.complex ? ' · Complex numbers' : '')
+  } else if (r.pkg === 'blas' || r.pkg === 'lapack') r.short = shortName(r.name)
+}
+checkAvailability(
+  api.filter((r) => r.name.startsWith('LAPACKE_')).map((r) => r.name),
+)
+// Everyday functions come before their complex versions.
+const packages = ['blas', 'lapack', 'fft', 'math']
+const place = (r) => (r.module ? packages.length : packages.indexOf(r.pkg))
 api.sort(
-  (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
+  (a, b) =>
+    place(a) - place(b) ||
+    !!a.complex - !!b.complex ||
+    a.group.localeCompare(b.group) ||
+    a.name.localeCompare(b.name),
 )
 const expected = ['blas','lapack'].reduce((total, pkg) => total + new Set(
   Array.from(read('packages/' + pkg + '/api.d.ts').matchAll(/export declare function (\w+)\(/g), m => m[1])
@@ -401,23 +420,31 @@ const vectorRoutines = api
   .filter((r) => r.op)
   .map(({ name, op, pkg }) => ({ name, op, pkg }))
 const version = json('packages/blas/package.json').version
+// A script rather than JSON, so the page also works from the file system.
+const reference =
+  'globalThis.nperfApi=' +
+  JSON.stringify(api) +
+  '\nglobalThis.apiData=' +
+  JSON.stringify({ lacks, depends, examples }) +
+  '\n'
 const file = read('website/index.html')
   .replace('/*STYLE*/', () => read('website/style.css'))
   .replace('/*DATA*/', () =>
     JSON.stringify({
-      routines: api.length,
+      // Keeps a cached script from an earlier version off this page.
+      reference: createHash('sha256').update(reference).digest('hex').slice(0, 8),
       vectorRoutines,
       suites,
       version,
     }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
+  .replace('/*REFERENCE*/', () => read('website/reference.js'))
   .replace('/*SPHERE*/', () => read('website/sphere.js'))
   .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', file)
-// A script rather than JSON, so the page also works from the file system.
-writeFileSync('docs/api.js', 'globalThis.nperfApi=' + JSON.stringify(api) + '\n')
+writeFileSync('docs/api.js', reference)
 copyFileSync('website/preview.png', 'docs/preview.png')
 console.log(
   api.length,

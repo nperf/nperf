@@ -22,6 +22,7 @@
 <header><div class="wrap top">
 <a class="brand" href="#" aria-label="nperf"><svg viewBox="-23.98 -18 203.61 72" aria-hidden="true"><path class="cells" d="M-7.45 0L3.55 0L1.61 11L-9.39 11ZM-20.23 2.09L-13.41 2.09L-14.61 8.91L-21.43 8.91ZM-10 14.5L1 14.5L-0.94 25.5L-11.94 25.5ZM-22.78 16.59L-15.96 16.59L-17.16 23.41L-23.98 23.41ZM-12.56 29L-1.56 29L-3.5 40L-14.5 40Z"/><path d="M7.05 0L14.55 0C25.88 0 33.43 9.18 31.44 20.5L28 40L15.2 40L18.64 20.5C19.39 16.25 16.55 12.8 12.3 12.8L4.8 12.8Z"/><path transform="translate(39.95) skewX(-10)" d="M0 0H17A20 20 0 0 1 17 40H12.8V54H0ZM12.8 10.8V29.2H16.2A9.2 9.2 0 0 0 16.2 10.8Z"/><path transform="translate(78.85) skewX(-10)" d="M37.5 23.8V20C37.5 8.3 29.7 0 18.8 0S0 8.3 0 20S8 40 19.2 40C27.2 40 33.3 36.5 36.2 30.6L26 27.4C24.6 29.6 22.4 30.7 19.4 30.7C15.5 30.7 13 28.3 12.4 23.8ZM12.4 16.2C13 11.9 15.3 9.3 18.8 9.3S24.7 11.9 25.2 16.2Z"/><path transform="translate(118.95) skewX(-10)" d="M0 0H12.8V9.5C15.6 2.2 19.2 0 23.4 0H26.5V10.8H23.8A11 11 0 0 0 12.8 21.8V40H0Z"/><path transform="translate(144.45) skewX(-10)" d="M7 54V10.8H0V0H7V-3A15 15 0 0 1 22 -18H32V-6.6H24A4.2 4.2 0 0 0 19.8 -2.4V0H30.5V10.8H19.8V54H7Z"/></svg></a>
 <nav><a id="homeNav" href="#">Home</a><a id="benchNav" href="#benchmarks">Benchmarks</a><a id="apiNav" href="#api">API reference</a></nav>
+<div id="finder"><input type="search" id="search" role="combobox" aria-expanded="false" aria-controls="results" aria-label="Search functions" autocomplete="off" placeholder="Search functions"><kbd>/</kbd><div id="results" role="listbox" hidden></div></div>
 <a class="github" href="https://github.com/nperf/nperf">GitHub ↗</a>
 </div></header>
 <main class="wrap">
@@ -53,12 +54,14 @@ dot(2, x, 1, x, 1) // 25</pre></div>
 <article class="table"><div class="between"><h2>Measurements</h2><a id="download" download="nperf.csv">Download CSV ↓</a></div><div class="scroll"><table></table></div><p id="method"></p><div class="between"><a id="source">View source data ↗</a><span id="routine"></span></div></article>
 </section>
 <section id="reference" hidden>
-<aside><input type="search" aria-label="Search routines" id="search" placeholder="Search routines…"><div id="tabs"></div><div id="list"></div></aside>
+<div id="tools"><div id="kinds" role="group" aria-label="Kind of function"></div><label>Works with<select id="backend"></select></label><p id="about"></p></div>
+<aside><div id="tabs"></div><div id="list"></div></aside>
 <article id="detail"></article></section>
 <footer><span>nperf · Numerical computing for JavaScript</span><a href="https://netlib.org/lapack/explore-html/">Netlib reference ↗</a><a href="https://github.com/nperf/nperf">GitHub ↗</a></footer>
 </main>
 <script>const data=/*DATA*/;
 /*APP*/
+/*REFERENCE*/
 /*SPHERE*/</script>
 <script type="module">/*BLAS*/</script>
 </html>
