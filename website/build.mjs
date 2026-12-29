@@ -1,7 +1,7 @@
 import { shortName, single } from '../scripts/dispatch.ts'
 import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { inlineBlas } from './blas.mjs'
 import { routine } from '../scripts/reference.ts'
 const read = (path) => readFileSync(path, 'utf8')
@@ -337,20 +337,91 @@ for (const s of suites) {
       throw Error(s.title + ' ' + op)
   }
 }
+// The first menu picks a machine and the second picks what to compare. The page
+// opens on the first suite.
+const menu = {
+  'Apple M2 Pro · JS vs Wasm vs native': [
+    'Apple M2 Pro',
+    'JavaScript, Wasm and native',
+    'js-wasm-native',
+  ],
+  'Apple M2 Pro · Native': ['Apple M2 Pro', 'Native libraries', 'm2-native'],
+  'Apple M2 Pro · Browser vs Node': [
+    'Apple M2 Pro',
+    'Browser and Node',
+    'browser-node',
+  ],
+  'Apple M2 Pro · Wasm vs native': [
+    'Apple M2 Pro',
+    'Wasm builds and native',
+    'wasm-builds',
+  ],
+  'Vectors · Accelerate': ['Apple M2 Pro', 'Vector math · Accelerate'],
+  'Vectors · Highway Wasm': ['Apple M2 Pro', 'Vector math · Browser Wasm'],
+  'API · Accelerate': ['Apple M2 Pro', 'nperf functions · Accelerate'],
+  'API · Browser Wasm': ['Apple M2 Pro', 'nperf functions · Browser Wasm'],
+  'AMD EPYC 9V74 · Native': [
+    'AMD EPYC 9V74',
+    'Native libraries',
+    'epyc-native',
+  ],
+  'AMD EPYC 9V74 · AOCL vs OpenBLAS': [
+    'AMD EPYC 9V74',
+    'AOCL and OpenBLAS',
+    'aocl-openblas',
+  ],
+  'Vectors · VML + AOCL-LibM': [
+    'AMD EPYC 7763',
+    'Vector math · VML and AOCL-LibM',
+  ],
+  'Intel Xeon 6973P-C · Native': [
+    'Intel Xeon 6973P-C',
+    'Native libraries',
+    'xeon-native',
+  ],
+  'API · Intel oneMKL': ['Intel Xeon 6975P-C', 'nperf functions · oneMKL'],
+  'API · AMD AOCL': ['Intel Xeon 6975P-C', 'nperf functions · AOCL'],
+  'Neoverse N2 · ArmPL vs OpenBLAS': [
+    'Arm Neoverse N2',
+    'ArmPL and OpenBLAS',
+    'armpl-openblas',
+  ],
+}
+const titles = Object.keys(menu)
+for (const s of suites) {
+  if (!menu[s.title]) throw Error('Missing menu entry: ' + s.title)
+  const [machine, compare, route] = menu[s.title]
+  Object.assign(s, { machine, compare, route: s.route ?? s.vector ?? route })
+}
+suites.sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title))
+if (new Set(suites.map((s) => s.route)).size !== titles.length)
+  throw Error('Every suite needs its own route')
+// The benchmark view links to vector routines before the reference loads.
+const vectorRoutines = api
+  .filter((r) => r.op)
+  .map(({ name, op, pkg }) => ({ name, op, pkg }))
 const version = json('packages/blas/package.json').version
 const file = read('website/index.html')
   .replace('/*STYLE*/', () => read('website/style.css'))
   .replace('/*DATA*/', () =>
-    JSON.stringify({ api, suites, version }).replaceAll('<', '\\u003c'),
+    JSON.stringify({
+      routines: api.length,
+      vectorRoutines,
+      suites,
+      version,
+    }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
   .replace('/*SPHERE*/', () => read('website/sphere.js'))
   .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', file)
+// A script rather than JSON, so the page also works from the file system.
+writeFileSync('docs/api.js', 'globalThis.nperfApi=' + JSON.stringify(api) + '\n')
+copyFileSync('website/preview.png', 'docs/preview.png')
 console.log(
   api.length,
   'routines and',
   suites.length,
-  'benchmark suites in docs/index.html',
+  'benchmark suites in docs/',
 )

@@ -1,5 +1,5 @@
 // Returns the single-threaded OpenBLAS Wasm build as one inline module script.
-// It exposes only cblas_sgemm, which sphere.js uses.
+// It exposes cblas_sgemm for sphere.js and cblas_dgemm for app.js.
 import { existsSync, readFileSync } from 'node:fs'
 
 const build = 'packages/openblas-wasm/build/'
@@ -16,10 +16,12 @@ export function inlineBlas() {
     )
   const factory = swap(read('variant-1-0.mjs'), 'export default Module;', '')
   const runtime = swap(read('runtime.js'), 'export function bind', 'function $bind')
-  const binding = read('index.js')
-    .split('\n')
-    .find((line) => line.startsWith('export const cblas_sgemm='))
-  if (!binding) throw Error('Missing cblas_sgemm binding')
+  const lines = read('index.js').split('\n')
+  const bindings = ['cblas_sgemm', 'cblas_dgemm'].map((name) => {
+    const line = lines.find((l) => l.startsWith('export const ' + name + '='))
+    if (!line) throw Error('Missing binding: ' + name)
+    return line.replace('export ', '')
+  })
   return (
     `/*\n${read('OpenBLAS-LICENSE').replaceAll('*/', '* /')}*/
 const $wasm = await (async () => {
@@ -27,8 +29,8 @@ ${factory}
 return Module()
 })()
 ${runtime}
-${binding.replace('export ', '')}
-dispatchEvent(new CustomEvent('nperf', { detail: { cblas_sgemm } }))`
+${bindings.join('\n')}
+dispatchEvent(new CustomEvent('nperf', { detail: { cblas_sgemm, cblas_dgemm } }))`
       // The HTML parser rewrites these sequences inside a script element.
       .replaceAll('\0', '\\x00')
       .replaceAll('\r', '\\r')

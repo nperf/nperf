@@ -7,7 +7,7 @@
     NT = 72,
     NP = 144,
     ORDERS = 2 * L + 1
-  const COUNT = 26000
+  const COUNT = 38000
   const STEP = 1 / 120
   const RADIUS = 0.17
   const TAU = 2 * Math.PI
@@ -242,9 +242,15 @@
   const TILT = 0.42
   const ct = Math.cos(TILT),
     st = Math.sin(TILT)
-  // The sphere rises from below the hero.
+  // Pixels are ABGR, so #172e32 becomes 0x322e17.
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const palette = {
+    light: [0x322e17, 0x81a800, 0x687900],
+    dark: [0xecefe6, 0xa2c42f, 0x7c9323],
+  }
+  // The sphere rises from below the hero, beside the text on wide screens.
   function place(w, h) {
-    const r = Math.min(h * 1.3, w * 0.36)
+    const r = Math.min(h * 1.3, w * (w > 800 ? 0.265 : 0.36))
     return { x: w * 0.73, y: h * 0.15 + r, r }
   }
 
@@ -286,6 +292,7 @@
         slope[row + j] = dt * dt + dp * dp
       }
     }
+    const [ink, bright, teal] = dark.matches ? palette.dark : palette.light
     const cp = Math.cos(spin()),
       sp = Math.sin(spin()),
       sway = Math.cos(time * 2.4) * (1 - 0.65 * press)
@@ -324,9 +331,7 @@
             : 0.1 + 0.2 * still) *
           smooth((height - top) / (height * 0.3)) *
           smooth((5 * left) / width)
-        // Pixels are ABGR: #172e32, #00a881 and #007968.
-        const color =
-          still > 0.45 ? 0x322e17 : z > 0 || stir > 0.35 ? 0x81a800 : 0x687900
+        const color = still > 0.45 ? ink : z > 0 || stir > 0.35 ? bright : teal
         const value = ((alpha << 24) | color) >>> 0
         for (let b = 0; b < side; b++)
           for (let a = 0; a < side; a++)
@@ -462,6 +467,7 @@
   }).observe(canvas)
   document.addEventListener('visibilitychange', updateMotion)
   reducedMotion.addEventListener('change', updateMotion)
+  dark.addEventListener('change', updateMotion)
   addEventListener('nperf', (e) => {
     sgemm = e.detail.cblas_sgemm
     // Warm up before the first timed call.
