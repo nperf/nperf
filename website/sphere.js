@@ -374,9 +374,7 @@
   hero.addEventListener('pointercancel', release)
 
   let spare = 0,
-    at = null,
-    taps = 0,
-    nextTap = 1.4
+    at = null
   function simulate(dt) {
     time += dt
     const goal = under()
@@ -393,15 +391,6 @@
         push((-2.2 - heightThere()) * 700 * press * STEP)
         if (strike) push(-80)
         strike = false
-      } else if (time > nextTap) {
-        // Without a pointer, a light tap lands on the near side now and then.
-        nextTap = time + 3.2
-        taps++
-        const phi = 1.1 * (((taps * 0.618) % 1) - 0.5) - Math.PI / 2 - spin(),
-          z = 0.35 + 0.5 * ((taps * 0.414) % 1),
-          r = Math.sqrt(1 - z * z)
-        locate([r * Math.cos(phi), r * Math.sin(phi), z])
-        push(-44)
       }
       advance()
     }
