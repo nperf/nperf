@@ -1012,42 +1012,91 @@ window.onhashchange = route
 chooseSuite()
 route()
 
-// The hero draws a vibrating plate as a sum of modes. Each frame multiplies the
-// mode amplitudes by the mode shapes with nperf, or in JavaScript until it loads.
+// The hero draws a vibrating sphere as a sum of spherical harmonics. Each frame
+// multiplies the mode amplitudes by the mode shapes with nperf, or in JavaScript
+// until it loads.
 ;(() => {
-  // Grid points, modes, and the plate's width in units of its depth.
-  const NX = 220,
-    NY = 64,
-    KX = 64,
-    KY = 24,
-    ASPECT = 3
-  const COUNT = KX * KY
+  // Degrees up to L give (L + 1)² harmonics on a grid of NT × NP angles.
+  const L = 28,
+    NT = 72,
+    NP = 144,
+    ORDERS = 2 * L + 1
+  const COUNT = 26000
   const STEP = 1 / 120
-  const RADIUS = 0.075
+  const RADIUS = 0.17
+  const TAU = 2 * Math.PI
   const smooth = (x) => {
     x = Math.min(1, Math.max(0, x))
     return x * x * (3 - 2 * x)
   }
 
-  const shapes = (k, n) =>
-    Float32Array.from({ length: k * n }, (_, i) =>
-      Math.cos((Math.PI * Math.floor(i / n) * (i % n)) / (n - 1)),
-    )
-  const X = shapes(KX, NX) // KX × NX
-  const columns = shapes(KY, NY)
-  const Y = Float32Array.from(
-    { length: NY * KY },
-    (_, i) => columns[(i % KY) * NY + Math.floor(i / KY)],
-  ) // NY × KY
-  const partial = new Float32Array(KY * NX)
-
-  // heights = Y · amplitudes · X
-  let sgemm
-  function withNperf(amplitudes, heights) {
-    sgemm(101, 111, 111, KY, NX, KX, 1, amplitudes, KX, X, NX, 0, partial, NX)
-    sgemm(101, 111, 111, NY, NX, KY, 1, Y, KY, partial, NX, 0, heights, NX)
+  // Coefficients are stored by order m, then by degree l from m to L.
+  const offset = Int32Array.from(
+    { length: L + 2 },
+    (_, m) => m * (L + 1) - (m * (m - 1)) / 2,
+  )
+  const SIZE = offset[L + 1]
+  const up = new Float64Array(SIZE),
+    back = new Float64Array(SIZE)
+  for (let m = 0; m <= L; m++)
+    for (let l = m + 2; l <= L; l++) {
+      const i = offset[m] + l - m
+      up[i] = Math.sqrt((4 * l * l - 1) / (l * l - m * m))
+      back[i] = Math.sqrt(((l - 1) ** 2 - m * m) / (4 * (l - 1) ** 2 - 1))
+    }
+  // Orthonormal associated Legendre functions at c = cos θ.
+  function legendre(c, out) {
+    const s = Math.sqrt(Math.max(0, 1 - c * c))
+    let top = Math.sqrt(1 / (4 * Math.PI))
+    for (let m = 0; m <= L; m++) {
+      if (m) top *= -Math.sqrt((2 * m + 1) / (2 * m)) * s
+      const norm = m ? Math.SQRT2 : 1
+      let before = 0,
+        value = top
+      out[offset[m]] = norm * value
+      for (let l = m + 1; l <= L; l++) {
+        const i = offset[m] + l - m
+        const next =
+          l === m + 1
+            ? Math.sqrt(2 * m + 3) * c * value
+            : up[i] * (c * value - back[i] * before)
+        before = value
+        value = next
+        out[i] = norm * value
+      }
+    }
   }
-  function multiply(m, n, k, a, b, c) {
+
+  // Mode shapes: one Legendre matrix per order, then cosines and sines.
+  const theta = Float64Array.from(
+    { length: NT },
+    (_, i) => (Math.PI * (i + 0.5)) / NT,
+  )
+  const shapes = Array.from(
+    { length: L + 1 },
+    (_, m) => new Float32Array(NT * (L + 1 - m)),
+  )
+  const basis = new Float64Array(SIZE)
+  for (let i = 0; i < NT; i++) {
+    legendre(Math.cos(theta[i]), basis)
+    for (let m = 0; m <= L; m++)
+      shapes[m].set(basis.subarray(offset[m], offset[m + 1]), i * (L + 1 - m))
+  }
+  const circle = new Float32Array(ORDERS * NP)
+  for (let p = 0; p < NP; p++) {
+    circle[p] = 1
+    for (let m = 1; m <= L; m++) {
+      circle[(2 * m - 1) * NP + p] = Math.cos((TAU * m * p) / NP)
+      circle[2 * m * NP + p] = Math.sin((TAU * m * p) / NP)
+    }
+  }
+
+  // c = a · b, where a is m × k and b is k × n.
+  let sgemm
+  function withNperf(m, n, k, a, b, c) {
+    sgemm(101, 111, 111, m, n, k, 1, a, k, b, n, 0, c, n)
+  }
+  function withJavaScript(m, n, k, a, b, c) {
     c.fill(0)
     for (let i = 0; i < m; i++)
       for (let p = 0; p < k; p++) {
@@ -1057,104 +1106,168 @@ route()
         for (let j = 0; j < n; j++) c[row + j] += v * b[from + j]
       }
   }
-  function withJavaScript(amplitudes, heights) {
-    multiply(KY, NX, KX, amplitudes, X, partial)
-    multiply(NY, NX, KY, Y, partial, heights)
+
+  // Amplitudes hold cosine and sine columns for the pattern F and the wave H.
+  const amplitudes = new Float32Array(SIZE * 4)
+  const F = new Float32Array(NT * NP),
+    H = new Float32Array(NT * NP),
+    slope = new Float32Array(NT * NP)
+  const partial = new Float32Array(NT * 4),
+    rowsF = new Float32Array(NT * ORDERS),
+    rowsH = new Float32Array(NT * ORDERS)
+  function synthesize(multiply) {
+    for (let m = 0; m <= L; m++) {
+      const block = amplitudes.subarray(offset[m] * 4, offset[m + 1] * 4)
+      multiply(NT, 4, L + 1 - m, shapes[m], block, partial)
+      const column = m ? 2 * m - 1 : 0
+      for (let i = 0; i < NT; i++) {
+        const to = i * ORDERS + column
+        rowsF[to] = partial[i * 4]
+        rowsH[to] = partial[i * 4 + 2]
+        if (!m) continue
+        rowsF[to + 1] = partial[i * 4 + 1]
+        rowsH[to + 1] = partial[i * 4 + 3]
+      }
+    }
+    multiply(NT, NP, ORDERS, rowsF, circle, F)
+    multiply(NT, NP, ORDERS, rowsH, circle, H)
   }
 
   // Every mode is a damped oscillator, advanced by an exact rotation.
-  const array = () => new Float32Array(COUNT)
-  const wave = array(),
-    speed = array(),
-    pattern = array()
+  const array = () => new Float32Array(SIZE)
   const omega = array(),
     cos = array(),
     sin = array(),
     decay = array(),
     gain = array()
-  for (let q = 0, i = 0; q < KY; q++)
-    for (let p = 0; p < KX; p++, i++) {
-      const k2 = ((Math.PI * p) / ASPECT) ** 2 + (Math.PI * q) ** 2
-      omega[i] = Math.sqrt(8 + 1.9 * k2 + 0.00012 * k2 * k2)
+  for (let m = 0; m <= L; m++)
+    for (let l = m; l <= L; l++) {
+      const i = offset[m] + l - m,
+        k2 = l * (l + 1)
+      omega[i] = Math.sqrt(7 + 0.75 * k2 + 0.0006 * k2 * k2)
       cos[i] = Math.cos(omega[i] * STEP)
       sin[i] = Math.sin(omega[i] * STEP)
-      decay[i] = Math.exp(-(1 + 0.0007 * k2) * STEP)
+      decay[i] = Math.exp(-(1 + 0.002 * k2) * STEP)
       // Amplitudes of a Gaussian bump, which the pointer pushes with.
-      gain[i] =
-        (((p ? 2 : 1) * (q ? 2 : 1)) / ASPECT) *
-        2 *
-        Math.PI *
-        RADIUS ** 2 *
-        Math.exp((-k2 * RADIUS ** 2) / 2)
+      gain[i] = TAU * RADIUS ** 2 * Math.exp((-k2 * RADIUS ** 2) / 2)
     }
-  const cx = new Float32Array(KX),
-    cy = new Float32Array(KY)
-  function locate(u, v) {
-    for (let p = 0; p < KX; p++) cx[p] = Math.cos(Math.PI * p * u)
-    for (let q = 0; q < KY; q++) cy[q] = Math.cos(Math.PI * q * v)
+  // The cosine and sine parts of the wave, its speed and the pushed point.
+  const wave = [array(), array()],
+    speed = [array(), array()],
+    there = [array(), array()]
+  function locate([x, y, z]) {
+    legendre(z, basis)
+    const phi = Math.atan2(y, x)
+    for (let m = 0; m <= L; m++) {
+      const c = Math.cos(m * phi),
+        s = Math.sin(m * phi)
+      for (let i = offset[m]; i < offset[m + 1]; i++) {
+        there[0][i] = basis[i] * c
+        there[1][i] = basis[i] * s
+      }
+    }
   }
   function heightThere() {
     let sum = 0
-    for (let q = 0, i = 0; q < KY; q++)
-      for (let p = 0; p < KX; p++, i++) sum += wave[i] * cx[p] * cy[q]
+    for (let i = 0; i < SIZE; i++)
+      sum += wave[0][i] * there[0][i] + wave[1][i] * there[1][i]
     return sum
   }
   function push(amount) {
-    for (let q = 0, i = 0; q < KY; q++)
-      for (let p = 0; p < KX; p++, i++)
-        speed[i] += amount * gain[i] * cx[p] * cy[q]
+    for (let i = 0; i < SIZE; i++) {
+      speed[0][i] += amount * gain[i] * there[0][i]
+      speed[1][i] += amount * gain[i] * there[1][i]
+    }
   }
   function advance() {
-    for (let i = 0; i < COUNT; i++) {
-      const x = wave[i],
-        v = speed[i]
-      wave[i] = decay[i] * (x * cos[i] + (v / omega[i]) * sin[i])
-      speed[i] = decay[i] * (v * cos[i] - x * omega[i] * sin[i])
+    for (const part of [0, 1]) {
+      const w = wave[part],
+        q = speed[part]
+      for (let i = 0; i < SIZE; i++) {
+        const x = w[i],
+          v = q[i]
+        w[i] = decay[i] * (x * cos[i] + (v / omega[i]) * sin[i])
+        q[i] = decay[i] * (v * cos[i] - x * omega[i] * sin[i])
+      }
     }
   }
 
-  // The resting pattern blends pairs of modes that share an eigenvalue.
-  const pairs = [
-    [9, 1, 3, 3],
-    [12, 2, 6, 4],
-    [9, 2, 6, 3],
-    [12, 1, 3, 4],
+  // Harmonics of one degree share an eigenvalue, so any mix of them is a mode.
+  // Each entry is a degree followed by [order, amplitude] pairs.
+  const rests = [
+    [6, [0, 1], [5, 1.13]],
+    [8, [0, 0.65], [4, 0.85]],
+    [9, [3, 1], [6, 0.8]],
+    [10, [0, 0.55], [5, -1], [10, 0.7]],
+    [7, [2, 1], [6, 0.7]],
   ]
-  function rest(t) {
+  function assemble(t) {
     const n = Math.floor(t / 8),
-      k = smooth((t - n * 8 - 5.6) / 2.4),
-      mix = 0.78 + 0.34 * Math.sin(t * 0.45)
-    pattern.fill(0)
+      k = smooth((t - n * 8 - 5.6) / 2.4)
+    amplitudes.fill(0)
     for (const [index, weight] of [
       [n, 1 - k],
       [n + 1, k],
     ]) {
-      const [a, b, c, d] = pairs[index % pairs.length]
-      pattern[b * KX + a] += weight
-      pattern[d * KX + c] += weight * mix
+      const [l, ...orders] = rests[index % rests.length]
+      const norm = 1.75 / Math.hypot(...orders.map(([, a]) => a))
+      for (const [m, a] of orders)
+        amplitudes[(offset[m] + l - m) * 4] += weight * norm * a
     }
+    for (let i = 0; i < SIZE; i++) {
+      amplitudes[i * 4 + 2] = wave[0][i]
+      amplitudes[i * 4 + 3] = wave[1][i]
+    }
+  }
+
+  // Evenly spread points, with the grid cell around each of them.
+  const points = new Float32Array(COUNT * 3),
+    cell = new Int32Array(COUNT * 4),
+    weight = new Float32Array(COUNT * 2)
+  for (let i = 0; i < COUNT; i++) {
+    const z = 1 - (2 * i + 1) / COUNT,
+      r = Math.sqrt(1 - z * z),
+      phi = (i * Math.PI * (3 - Math.sqrt(5))) % TAU
+    points.set([r * Math.cos(phi), r * Math.sin(phi), z], i * 3)
+    const row = Math.min(
+      NT - 1.001,
+      Math.max(0, (Math.acos(z) / Math.PI) * NT - 0.5),
+    )
+    const column = (phi / TAU) * NP
+    const a = Math.floor(row) * NP,
+      j = Math.floor(column) % NP,
+      next = (j + 1) % NP
+    cell.set([a + j, a + next, a + NP + j, a + NP + next], i * 4)
+    weight.set([row - Math.floor(row), column - Math.floor(column)], i * 2)
+  }
+  function interpolate(grid, i) {
+    const k = i * 4,
+      u = weight[i * 2],
+      v = weight[i * 2 + 1]
+    return (
+      (grid[cell[k]] * (1 - v) + grid[cell[k + 1]] * v) * (1 - u) +
+      (grid[cell[k + 2]] * (1 - v) + grid[cell[k + 3]] * v) * u
+    )
   }
 
   const hero = document.querySelector('.hero')
   const canvas = hero.querySelector('canvas')
   const ctx = canvas.getContext('2d')
-  const F = new Float32Array(NX * NY),
-    H = new Float32Array(NX * NY)
-  const FAR = 1 / 1.75,
-    TOP = 0.17,
-    DEPTH = 0.58
-  const near = Float32Array.from(
-    { length: NY },
-    (_, j) => 1 / (1.75 - (0.75 * j) / (NY - 1)),
-  )
-  const left = (w) =>
-    w < 680 ? w * 0.12 : Math.max(w * 0.46, Math.min(530, w * 0.55))
-  const center = (w) => (left(w) + w) / 2 + 4
-  const halfWidth = (w, scale) =>
-    ((w - left(w)) / 2 - 6) * (0.42 + 0.58 * scale)
+  const TILT = 0.42
+  const ct = Math.cos(TILT),
+    st = Math.sin(TILT)
+  // The sphere rises from below the hero.
+  function place(w, h) {
+    const r = Math.min(h * 1.3, w * 0.36)
+    return { x: w * 0.73, y: h * 0.15 + r, r }
+  }
 
-  let image, pixels
-  function draw(sway) {
+  let time = 1,
+    press = 0,
+    image,
+    pixels
+  const spin = () => time * 0.16
+  function draw() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       d = devicePixelRatio
@@ -1165,112 +1278,139 @@ route()
       canvas.width = fullWidth
       canvas.height = height
     }
-    const x0 = Math.floor(left(w) * d),
+    const { x, y, r } = place(w, h)
+    const x0 = Math.max(0, Math.floor((x - r * 1.2) * d)),
       width = fullWidth - x0
     if (!image || image.width !== width || image.height !== height) {
       image = ctx.createImageData(width, height)
       pixels = new Uint32Array(image.data.buffer)
     }
     pixels.fill(0)
-    for (let j = 0; j < NY; j++) {
-      const scale = near[j],
-        half = halfWidth(w, scale) * d,
-        base = h * d * (TOP + (DEPTH * (scale - FAR)) / (1 - FAR))
-      for (let i = 0; i < NX; i++) {
-        const k = j * NX + i,
-          f = F[k],
-          v = H[k],
-          u = (2 * i) / (NX - 1) - 1
-        // Distance to a still line, from the value and slope of the pattern.
-        const gx =
-          ((F[k + (i < NX - 1 ? 1 : 0)] - F[k - (i ? 1 : 0)]) * (NX - 1)) /
-          (2 * ASPECT)
-        const gy =
-          ((F[k + (j < NY - 1 ? NX : 0)] - F[k - (j ? NX : 0)]) * (NY - 1)) / 2
-        const still = Math.exp(-(f * f) / (gx * gx + gy * gy + 6) / 0.00022)
-        const stir = Math.min(1, Math.abs(v) * 1.1)
-        const z = f * sway + v
-        const lift = 2.1 * Math.tanh(z / 2.1) * h * d * 0.095 * scale
-        const side = Math.max(
-          1,
-          Math.round(
-            d * scale * (1.3 + 0.9 * still + 0.5 * stir * (1 - still)),
-          ),
+    // The squared slope of the pattern gives still lines an even width.
+    for (let i = 0; i < NT; i++) {
+      const north = Math.max(0, i - 1) * NP,
+        south = Math.min(NT - 1, i + 1) * NP,
+        row = i * NP,
+        s = Math.max(0.15, Math.sin(theta[i]))
+      for (let j = 0; j < NP; j++) {
+        const dt = ((F[south + j] - F[north + j]) * NT) / TAU
+        const dp =
+          ((F[row + ((j + 1) % NP)] - F[row + ((j + NP - 1) % NP)]) * NP) /
+          (2 * TAU * s)
+        slope[row + j] = dt * dt + dp * dp
+      }
+    }
+    const cp = Math.cos(spin()),
+      sp = Math.sin(spin()),
+      sway = Math.cos(time * 2.4) * (1 - 0.65 * press)
+    // Draw the far side first, so the near side covers it.
+    for (const front of [false, true])
+      for (let i = 0; i < COUNT; i++) {
+        const px = points[i * 3],
+          py = points[i * 3 + 1],
+          pz = points[i * 3 + 2]
+        const right = px * cp - py * sp,
+          far = px * sp + py * cp
+        const rise = pz * ct + far * st,
+          near = pz * st - far * ct
+        if (near > 0 !== front) continue
+        const f = interpolate(F, i),
+          v = interpolate(H, i),
+          z = f * sway + v
+        const still = Math.exp(
+          -(f * f) / (interpolate(slope, i) + 1.5) / 0.0009,
         )
-        const px = Math.round(center(w) * d - x0 + u * half - side / 2),
-          py = Math.round(base - lift - side / 2)
-        if (px < 0 || py < 0 || px + side > width || py + side > height)
+        const stir = Math.min(1, Math.abs(v) * 1.1)
+        const grow = r * d * (1 + 0.105 * Math.tanh(z / 2.1))
+        const size = front
+          ? 1.15 + 0.85 * still + 0.45 * stir * (1 - still)
+          : 0.9 + 0.4 * still
+        const side = Math.max(1, Math.round(1.15 * d * (1 + 0.12 * near) * size))
+        const left = Math.round(x * d - x0 + right * grow - side / 2),
+          top = Math.round(y * d - rise * grow - side / 2)
+        if (left < 0 || top < 0 || left + side > width || top + side > height)
           continue
-        const shade = 0.6 + 0.25 * f * sway + 0.5 * still + 0.5 * stir
+        const shade = 0.55 + 0.25 * f * sway + 0.5 * still + 0.45 * stir
         const alpha =
           255 *
-          (0.3 + 0.7 * scale) *
-          Math.min(1, Math.max(0.22, shade)) *
-          smooth((u + 1) * 3)
+          (front
+            ? Math.min(1, Math.max(0.25, shade)) * (0.55 + 0.45 * near)
+            : 0.1 + 0.2 * still) *
+          smooth((height - top) / (height * 0.3)) *
+          smooth((5 * left) / width)
         // Pixels are ABGR: #172e32, #00a881 and #007968.
         const color =
           still > 0.45 ? 0x322e17 : z > 0 || stir > 0.35 ? 0x81a800 : 0x687900
         const value = ((alpha << 24) | color) >>> 0
         for (let b = 0; b < side; b++)
           for (let a = 0; a < side; a++)
-            pixels[(py + b) * width + px + a] = value
+            pixels[(top + b) * width + left + a] = value
       }
-    }
     ctx.clearRect(0, 0, fullWidth, height)
     ctx.putImageData(image, x0, 0)
   }
 
   let pointer = null,
     strike = false
+  // The point under the pointer, in the frame of the spinning sphere.
+  function under() {
+    if (!pointer) return null
+    const { x, y, r } = place(canvas.clientWidth, canvas.clientHeight)
+    const a = (pointer[0] - x) / r,
+      b = (y - pointer[1]) / r,
+      distance = Math.hypot(a, b)
+    if (distance > 1.1) return null
+    const scale = Math.min(1, 0.995 / distance)
+    const right = a * scale,
+      rise = b * scale,
+      near = Math.sqrt(1 - right * right - rise * rise)
+    const far = rise * st - near * ct,
+      cp = Math.cos(spin()),
+      sp = Math.sin(spin())
+    return [right * cp + far * sp, far * cp - right * sp, rise * ct + near * st]
+  }
   function follow(e) {
-    // Undo the perspective to find the point on the plate.
-    const box = hero.getBoundingClientRect(),
-      w = box.width,
-      y = (e.clientY - box.top) / box.height
-    const scale = Math.max(0.3, FAR + ((y - TOP) / DEPTH) * (1 - FAR))
-    const v = Math.min(1, Math.max(0, (1.75 - 1 / scale) / 0.75))
-    const half = halfWidth(w, 1 / (1.75 - 0.75 * v))
-    const u = ((e.clientX - box.left - center(w)) / half + 1) / 2
-    pointer = u > -0.03 && u < 1.03 ? [u, v] : null
+    const box = hero.getBoundingClientRect()
+    pointer = [e.clientX - box.left, e.clientY - box.top]
   }
   const release = () => (pointer = null)
   hero.addEventListener('pointermove', follow)
   hero.addEventListener('pointerdown', (e) => {
     follow(e)
-    strike = pointer !== null
+    strike = under() !== null
   })
   hero.addEventListener('pointerleave', release)
   hero.addEventListener('pointercancel', release)
 
-  let time = 1,
-    spare = 0,
-    press = 0,
-    at = [0.5, 0.5],
+  let spare = 0,
+    at = null,
     taps = 0,
-    nextTap = 1.6
+    nextTap = 1.4
   function simulate(dt) {
     time += dt
-    if (pointer && press < 0.02) at = [...pointer]
+    const goal = under()
+    if (goal && (press < 0.02 || !at)) at = goal
     for (spare += dt; spare >= STEP; spare -= STEP) {
-      press += ((pointer ? 1 : 0) - press) * 0.06
-      if (pointer) {
-        at[0] += (pointer[0] - at[0]) * 0.16
-        at[1] += (pointer[1] - at[1]) * 0.16
+      press += ((goal ? 1 : 0) - press) * 0.06
+      if (goal) {
+        at = at.map((v, i) => v + (goal[i] - v) * 0.16)
+        const length = Math.hypot(...at) || 1
+        at = at.map((v) => v / length)
       }
       if (press > 0.02) {
-        locate(...at)
-        push((-2.3 - heightThere()) * 700 * press * STEP)
-        if (strike) push(-85)
+        locate(at)
+        push((-2.2 - heightThere()) * 700 * press * STEP)
+        if (strike) push(-80)
         strike = false
       } else if (time > nextTap) {
-        // Without a pointer, a light tap lands every few seconds.
-        nextTap = time + 3.4
+        // Without a pointer, a light tap lands on the near side now and then.
+        nextTap = time + 3.2
         taps++
-        locate(
-          0.15 + 0.7 * ((taps * 0.618) % 1),
-          0.2 + 0.6 * ((taps * 0.414) % 1),
-        )
-        push(-42)
+        const phi = 1.1 * (((taps * 0.618) % 1) - 0.5) - Math.PI / 2 - spin(),
+          z = 0.35 + 0.5 * ((taps * 0.414) % 1),
+          r = Math.sqrt(1 - z * z)
+        locate([r * Math.cos(phi), r * Math.sin(phi), z])
+        push(-44)
       }
       advance()
     }
@@ -1279,11 +1419,9 @@ route()
   // Averages over many frames hide the coarse clock that browsers expose.
   const live = $('live')
   const timing = { nperf: [0, 0], javascript: [0, 0] }
-  function synthesize(run, total) {
+  function timed(multiply, total) {
     const start = performance.now()
-    run(pattern, F)
-    run(wave, H)
-    if (!total) return
+    synthesize(multiply)
     total[0] += performance.now() - start
     total[1]++
   }
@@ -1291,7 +1429,7 @@ route()
     const [a, b] = Object.values(timing).map(([sum, n]) => sum / n)
     if (!(a > 0 && b > 0)) return
     const ms = (x) => x.toFixed(x < 1 ? 2 : 1) + ' ms'
-    live.innerHTML = `4 × sgemm per frame · <b>nperf ${ms(a)}</b> · JavaScript ${ms(b)} · <b>${(b / a).toFixed(1)}×</b>`
+    live.innerHTML = `${L + 3} × sgemm per frame · <b>nperf ${ms(a)}</b> · JavaScript ${ms(b)} · <b>${(b / a).toFixed(1)}×</b>`
     for (const total of Object.values(timing)) {
       total[0] /= 2
       total[1] /= 2
@@ -1304,17 +1442,17 @@ route()
     request = 0,
     visible = false
   function render() {
-    rest(time)
+    assemble(time)
     if (sgemm) {
       // Time the plain loop on the same data now and then. CSS hides the
       // readout on small screens.
       if (live.offsetParent && !reducedMotion.matches && frames % 12 === 0)
-        synthesize(withJavaScript, timing.javascript)
-      synthesize(withNperf, timing.nperf)
+        timed(withJavaScript, timing.javascript)
+      timed(withNperf, timing.nperf)
       if (frames % 90 === 89) report()
       frames++
     } else synthesize(withJavaScript)
-    draw(Math.cos(time * 2.4) * (1 - 0.65 * press))
+    draw()
   }
   function animate(now) {
     if (last) simulate(Math.min((now - last) / 1000, 0.05))
@@ -1341,7 +1479,7 @@ route()
   addEventListener('nperf', (e) => {
     sgemm = e.detail.cblas_sgemm
     // Warm up before the first timed call.
-    for (let i = 0; i < 5; i++) withNperf(pattern, F)
+    for (let i = 0; i < 5; i++) synthesize(withNperf)
   })
 })()
 </script>

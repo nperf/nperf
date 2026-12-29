@@ -344,7 +344,7 @@ const file = read('website/index.html')
     JSON.stringify({ api, suites, version }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
-  .replace('/*PLATE*/', () => read('website/plate.js'))
+  .replace('/*SPHERE*/', () => read('website/sphere.js'))
   .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', file)

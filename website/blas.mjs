@@ -1,5 +1,5 @@
 // Returns the single-threaded OpenBLAS Wasm build as one inline module script.
-// It exposes only cblas_sgemm, which plate.js uses.
+// It exposes only cblas_sgemm, which sphere.js uses.
 import { existsSync, readFileSync } from 'node:fs'
 
 const build = 'packages/openblas-wasm/build/'
