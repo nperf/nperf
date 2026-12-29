@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.4.0 covers all 144 numerical CBLAS entry points and all 1,265 numerical LAPACKE routines, including complex operations. OpenBLAS, Netlib, Accelerate, MKL and openblas-wasm each have at least 1,181 of the LAPACKE routines. See [provider availability](packages/lapack/README.md#provider-availability).
+Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.5.0 covers all 144 numerical CBLAS entry points and all 1,265 numerical LAPACKE routines, including complex operations. OpenBLAS, Netlib, Accelerate, MKL and openblas-wasm each have at least 1,181 of the LAPACKE routines. See [provider availability](packages/lapack/README.md#provider-availability).
 
 ```sh
 npm install @nperf/blas @nperf/openblas

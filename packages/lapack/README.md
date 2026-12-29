@@ -2,7 +2,7 @@
 
 [API reference](https://nperf.github.io/nperf/#api/gesv) · [Benchmarks](https://nperf.github.io/nperf/)
 
-Import the operation directly from `@nperf/lapack`. The backend export reports the selected implementation. Short names select single or double precision from your typed arrays. You can also use the original C symbols. Pass all arguments explicitly, including the layout and leading dimensions. For a dense matrix, use the row stride with `RowMajor` (101) and the column stride with `ColMajor` (102). Use version 0.4.0 or later of both the API and provider. Native operations may overwrite inputs.
+Import the operation directly from `@nperf/lapack`. The backend export reports the selected implementation. Short names select single or double precision from your typed arrays. You can also use the original C symbols. Pass all arguments explicitly, including the layout and leading dimensions. For a dense matrix, use the row stride with `RowMajor` (101) and the column stride with `ColMajor` (102). Use version 0.5.0 or later of both the API and provider. Native operations may overwrite inputs.
 
 For browsers, install `@nperf/lapack` and `@nperf/openblas-wasm`. Keep the same imports. Bundlers that support the `browser` export condition automatically select Wasm. Target ES modules with top-level await and SIMD128.
 
@@ -68,7 +68,7 @@ A total of 1,181 routines are available from every tested provider. The other 84
 | `gerfsx`, `gbrfsx`, `porfsx`, `syrfsx`, `herfsx`, `gesvxx`, `gbsvxx`, `posvxx`, `sysvxx`, `hesvxx` | 36 | | | | ✓ | |
 | `gecxx`, `gesvdmr3`, `bdsvdmr3`, `stebr`, `steds` | 14 | | | | | ✓ |
 
-The table describes Homebrew OpenBLAS 0.3.34 and LAPACK 3.12.1, Ubuntu 24.04, the current macOS SDK and oneMKL. Builds from source detect which of these routines the installed library exports. AOCL and Arm Performance Libraries were not tested with them.
+The table describes Homebrew OpenBLAS 0.3.34 and LAPACK 3.12.1, Ubuntu 24.04, the current macOS SDK and oneMKL. Builds from source detect which of these routines the installed library exports. AOCL 5.3 and Arm Performance Libraries 26.07 pass the shared test suite, but the table does not list which of these routines they export.
 
 - `latms` rejects general band matrices with a narrow band, where kl + ku is at most 0.3(m + n) and not zero. The LAPACK kernel writes past A in that case. Use `lagge` to generate them. Column-major `latms` also clears the padding, so reserve lda × n entries.
 - `lagsy` and `laghe` require k of at least 1 when n is greater than 1.
