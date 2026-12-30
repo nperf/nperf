@@ -1,0 +1,46 @@
+name: Accelerate diagnostics
+on:
+  workflow_dispatch:
+    inputs:
+      runners:
+        description: JSON array of macOS runner labels; use an affected self-hosted runner if available
+        default: '["macos-26","macos-latest"]'
+        type: string
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.runners) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install openblas
+      - name: Compare direct Fortran calls in both libraries
+        run: bash test/repro/run.sh coverage-out/accelerate-repro
+      - name: Check guarded adapters and zlassq workaround
+        if: ${{ !cancelled() }}
+        run: bash test/repro/adapter.sh
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: 24
+      - name: Build and exercise the exact JS conformance cases
+        if: ${{ !cancelled() }}
+        env:
+          NPERF_COVERAGE_CONTEXT: ${{ matrix.os }}
+          NPERF_PROVIDERS: openblas,accelerate
+          OPENBLAS_NUM_THREADS: 1
+        run: |
+          npm ci
+          npm run build
+          npm run coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accelerate-diagnostics-${{ strategy.job-index }}
+          path: coverage-out/
+          if-no-files-found: error

@@ -95,6 +95,48 @@ Each API selects the first installed compatible provider in table order. To choo
 
 The reference is the `lapack-netlib` tree at the OpenBLAS revision pinned in [the Wasm build](packages/openblas-wasm/Dockerfile). Run `node scripts/coverage.ts path/to/lapack-netlib --missing` after building the plugins to compare the exports with the headers. Omit `--missing` for totals or use `--csv coverage.csv` for one row per symbol.
 
+
+### Provider conformance
+
+Binding coverage is not numerical coverage. After building your installed providers, run:
+
+```sh
+npm run coverage
+# Or choose providers and a report directory:
+NPERF_PROVIDERS=accelerate,openblas NPERF_COVERAGE_DIR=coverage-out npm run coverage
+# One already-built provider:
+node scripts/coverage.ts --provider accelerate coverage-out/accelerate.json
+```
+
+The reports contain the actual exported CBLAS and LAPACKE symbols, OS/build, architecture,
+runtime, revision, linked library identities, and per-test evidence. States are:
+
+- **Verified** — exercised by passing numerical conformance tests with no identified restrictions in the report. This does not certify every parameter, layout or version.
+- **Available** — exported, but not exercised by a passing numerical test. Minimal ABI and invalid-buffer smoke tests do not count as numerical verification.
+- **Restricted** — documented limitations or involvement in a failed conformance check. A failing multi-routine test is not proof that each participating routine is defective.
+- **Missing** — not exposed by the measured provider build.
+
+CI uploads raw reports even when conformance fails, and the optional-provider workflow measures
+each of the four pinned browser Wasm binaries separately. The automatically selected Node Wasm
+build is a separate environment. FFT and vector math are not part of this CBLAS/LAPACKE inventory.
+
+The API reference uses the checked-in [coverage snapshot](website/coverage.json) of measured
+environments, rather than treating an exported declaration as verified. To refresh it from the
+raw JSON artifacts (including nested directories), run:
+
+```sh
+node scripts/coverage-snapshot.mjs coverage-out
+npm run docs
+```
+
+The release workflow produces a combined `provider-coverage-reference` artifact containing
+the snapshot and generated reference. Unmeasured providers are not marked verified; mixed
+results across builds or precision variants remain restricted. Local reports are identified as
+such and do not imply CI success.
+
+See [Accelerate diagnostics](test/repro/README.md) for reproducing the open numerical
+correctness issue independently of nperf and bindgen.
+
 | Interface | Implemented | Reference | Scope |
 | --- | ---: | ---: | --- |
 | CBLAS | 144 | 144 | Numerical entry points, excluding the variadic error handler |

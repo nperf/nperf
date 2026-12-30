@@ -1,6 +1,6 @@
-import test from 'node:test'
+import nodeTest from 'node:test'
 import assert from 'node:assert/strict'
-export function testBlas(api, abi) {
+export function testBlas(api, abi, test = nodeTest, smoke = test) {
   for (const [prefix, T] of [
     ['s', Float32Array],
     ['d', Float64Array],
@@ -44,7 +44,7 @@ export function testBlas(api, abi) {
       )
     })
   }
-  test('reject invalid native inputs', () => {
+  smoke('reject invalid native inputs', () => {
     const x = new Float64Array(2)
     for (const n of [0, -1, 1.5, NaN, Infinity, 2 ** 31])
       assert.throws(() => api.cblas_ddot(n, x, 1, x, 1), TypeError)
@@ -99,7 +99,7 @@ export function testBlas(api, abi) {
       assert.deepEqual([...out], [2, 1, 4, 3])
     })
   }
-  test('every generated preset accepts a minimal problem and checks each buffer', async () => {
+  smoke('every generated preset accepts a minimal problem and checks each buffer', async () => {
     for (const fn of abi) {
       const args = fn.args.map((arg) => {
         if (arg.array) return new globalThis[arg.ts](5).fill(1)

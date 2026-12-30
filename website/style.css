@@ -993,7 +993,8 @@ code {
   background: var(--tint);
   border-color: var(--teal);
 }
-#detail .support .no {
+#detail .support .missing,
+#detail .support .unknown {
   color: var(--muted);
   border-style: dashed;
 }
@@ -1003,8 +1004,18 @@ code {
   font-style: normal;
   font-weight: 700;
 }
-.support .no i {
+.support .missing i,
+.support .unknown i {
   color: inherit;
+}
+.support .restricted i {
+  color: #b67a20;
+}
+.coverage-details {
+  margin: 8px 0 16px;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .hide {
   position: absolute;

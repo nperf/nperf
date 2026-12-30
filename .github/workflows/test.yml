@@ -16,6 +16,7 @@ jobs:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04"]' || '["ubuntu-24.04","ubuntu-24.04-arm","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
+      NPERF_COVERAGE_CONTEXT: ${{ matrix.os }}
       MKL_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
@@ -78,7 +79,28 @@ jobs:
           } >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run sync && git diff --exit-code
-      - run: npm test
+      - run: npm run build
+        id: build
+      - name: Record provider coverage
+        run: npm run coverage
+      - name: Test providers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:all
+      - name: Accelerate adapter regression tests
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.build.outcome == 'success' }}
+        run: bash test/repro/adapter.sh
+      - name: Direct Accelerate diagnostics
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.build.outcome == 'success' }}
+        # Raw kernels are expected to fail on affected versions. The actual
+        # public adapter and numerical suite above still gate the release.
+        continue-on-error: true
+        run: bash test/repro/run.sh coverage-out/accelerate-repro
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-cpu-${{ matrix.os }}
+          path: coverage-out/
+          if-no-files-found: warn
       - if: runner.os == 'Linux' && runner.arch == 'X64'
         name: Check CBLAS and LAPACKE coverage
         run: |
@@ -164,4 +186,24 @@ jobs:
         with:
           name: verified-cpu
           path: release/cpu/
+          if-no-files-found: error
+
+  coverage:
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-cpu-*
+          path: coverage-reports
+      - run: node scripts/coverage-snapshot.mjs coverage-reports coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-coverage-summary-cpu
+          path: coverage.json
           if-no-files-found: error

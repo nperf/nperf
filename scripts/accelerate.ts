@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import type { Binding, Size } from '@nperf/bindgen'
 import { optional } from '../packages/lapack/src/index.ts'
+import { accelerateMinimumOS, guardedAccelerate, unavailableStatus } from './accelerate-policy.mjs'
 
 const sdk = execFileSync('xcrun', ['--show-sdk-path'], {
   encoding: 'utf8',
@@ -100,8 +101,13 @@ function generate(fn: Binding) {
     }
     return type + ' ' + a.id
   })
-  if (op === 'trsyl3')
-    body.unshift('if(__builtin_available(macOS 15.0,*)) {')
+  const guarded = guardedAccelerate.has(fn.name)
+  const minimum = guarded ? accelerateMinimumOS : op === 'trsyl3' ? '15.0' : undefined
+  if (minimum)
+    body.unshift('if(__builtin_available(macOS ' + minimum + ',*)) {')
+  // Only test builds may force the guarded branch on a new OS.
+  if (guarded)
+    body.unshift('#ifdef NP_TEST_ACCELERATE_RESTRICTED', 'return ' + unavailableStatus + ';', '#endif')
   if (!norm) body.push('int info=0;')
   const twoQueries = /^(gesvdq|trsyl3)$/.test(op)
   const call = (query: boolean) =>
@@ -347,7 +353,12 @@ function generate(fn: Binding) {
     )
   body.push(...restore)
   if (!norm) body.push('return info;')
-  if (op === 'trsyl3') body.push('}', 'return -1010;')
+  if (minimum) body.push('}', 'return ' + unavailableStatus + ';')
+  if (name === 'zlassq') {
+    // LAPACK's scaled sum of squares is identical over the real and imaginary
+    // components. Do not enter the problematic Accelerate complex routine.
+    body.splice(0, body.length, 'return np_zlassq(n,x,incx,scale,sumsq);')
+  }
   return (
     (norm ? real : 'int') +
     ' ' +
