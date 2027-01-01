@@ -35,6 +35,7 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/lapack" rev-parse HEAD)" = 04b044e020a3560ccfa9988c8a80a1fb7083fc2e
           cmake -S "$RUNNER_TEMP/lapack" -B "$RUNNER_TEMP/build" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=ON -DCBLAS=ON -DLAPACKE=ON \
+            -DBUILD_DEPRECATED=ON -DLAPACKE_WITH_TMG=ON \
             -DCMAKE_INSTALL_PREFIX="$NETLIB_PREFIX" -DCMAKE_INSTALL_NAME_DIR="$NETLIB_PREFIX/lib" -DCMAKE_INSTALL_RPATH="$NETLIB_PREFIX/lib"
           cmake --build "$RUNNER_TEMP/build" --parallel 3
           cmake --install "$RUNNER_TEMP/build"
