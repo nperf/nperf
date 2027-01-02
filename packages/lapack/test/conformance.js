@@ -2,7 +2,7 @@ import nodeTest from 'node:test'
 import assert from 'node:assert/strict'
 import { testExpert } from './expert.js'
 import { testOptional } from './optional.js'
-export function testLapack(api, abi, test = nodeTest, smoke = test, unavailable = {}) {
+export function testLapack(api, abi, test = nodeTest, smoke = test, unavailable = {}, partial = false) {
   for (const [prefix, T] of [
     ['s', Float32Array],
     ['d', Float64Array],
@@ -85,6 +85,10 @@ export function testLapack(api, abi, test = nodeTest, smoke = test, unavailable 
         close(w, [(5 - Math.sqrt(5)) / 2, (5 + Math.sqrt(5)) / 2])
       }
     })
+  }
+  if (partial) {
+    testDenseSolvers(api, test)
+    return testPresets(api, abi, smoke, unavailable)
   }
   // Independent reference multiplication for reconstruction checks.
   function matmul(a, b, k) {
@@ -440,6 +444,10 @@ export function testLapack(api, abi, test = nodeTest, smoke = test, unavailable 
   testScalars(api, test, smoke)
   testExpert(api, test, unavailable)
   testOptional(api, test)
+  testPresets(api, abi, smoke, unavailable)
+}
+
+function testPresets(api, abi, smoke, unavailable) {
   const checkPreset = (fn) => {
     const bandDriver = /^[sh]bgvd$/.test(fn.family)
     const args = fn.args.map((arg) => {
@@ -703,4 +711,239 @@ function testScalars(api, test, smoke) {
     )
     assert.deepEqual([...a], [1, 2])
   })
+}
+
+// Numerical coverage for the dense solver subset, including column-major
+// inputs, interleaved complex arrays and multiple right-hand sides.
+function testDenseSolvers(api, test) {
+  for (const p of 'sdcz') {
+    const T = 'sc'.includes(p) ? Float32Array : Float64Array
+    const complex = 'cz'.includes(p)
+    const array = (...xs) => T.from(complex ? xs.flatMap((x) => [x, 0]) : xs)
+    const call = (op, ...args) => api['LAPACKE_' + p + op](...args)
+    const close = (values, expected) => {
+      assert.equal(values.length, expected.length)
+      values.forEach((v, i) =>
+        assert.ok(Math.abs(v - expected[i]) < 1e-4, v + ' != ' + expected[i]),
+      )
+    }
+    for (const layout of [101, 102]) {
+      test(
+        p + ' packed and banded positive definite solves in layout ' + layout,
+        () => {
+          for (const uplo of ['U', 'L']) {
+            const rhs = array(6, 7, 5)
+            const ld = layout === 101 ? 1 : 3
+            const a = array(4, 1, 1, 1, 5, 1, 1, 1, 3)
+            const ap = array(0, 0, 0, 0, 0, 0)
+            assert.equal(call('trttp', layout, uplo, 3, a, 3, ap), 0)
+            const packedByRow = (layout === 101) === (uplo === 'U')
+            close(
+              ap,
+              packedByRow ? array(4, 1, 1, 5, 1, 3) : array(4, 1, 5, 1, 1, 3),
+            )
+            assert.equal(call('ppsv', layout, uplo, 3, 1, ap, rhs, ld), 0)
+            close(rhs, array(1, 1, 1))
+            const x = array(5, 7, 4)
+            const ab =
+              layout === 101
+                ? uplo === 'U'
+                  ? array(99, 1, 1, 4, 5, 3)
+                  : array(4, 5, 3, 1, 1, 99)
+                : uplo === 'U'
+                  ? array(99, 4, 1, 5, 1, 3)
+                  : array(4, 1, 5, 1, 3, 99)
+            assert.equal(
+              call(
+                'pbsv',
+                layout,
+                uplo,
+                3,
+                1,
+                1,
+                ab,
+                layout === 101 ? 3 : 2,
+                x,
+                ld,
+              ),
+              0,
+            )
+            close(x, array(1, 1, 1))
+            assert.equal(ab[uplo === 'U' ? 0 : complex ? 10 : 5], 99)
+          }
+        },
+      )
+      test(p + ' selected spectrum and wide SVD in layout ' + layout, () => {
+        const w = new T(2),
+          count = new Int32Array(1)
+        assert.equal(
+          call(
+            complex ? 'heevr' : 'syevr',
+            layout,
+            'V',
+            'I',
+            'L',
+            2,
+            array(3, 0, 0, 5),
+            2,
+            0,
+            0,
+            2,
+            2,
+            0,
+            count,
+            w,
+            array(0, 0, 0, 0),
+            2,
+            new Int32Array(4),
+          ),
+          0,
+        )
+        assert.equal(count[0], 1)
+        assert.ok(Math.abs(w[0] - 5) < 1e-4)
+        const wide =
+          layout === 101 ? array(3, 0, 0, 0, 2, 0) : array(3, 0, 0, 2, 0, 0)
+        if (complex) wide[1] = 4
+        const u = array(0, 0, 0, 0),
+          vt = array(0, 0, 0, 0, 0, 0)
+        const ld = layout === 101 ? 3 : 2
+        assert.equal(
+          call('gesdd', layout, 'S', 2, 3, wide.slice(), ld, w, u, 2, vt, ld),
+          0,
+        )
+        close(w, [complex ? 5 : 3, 2])
+        const index = (i, j, stride) =>
+          (complex ? 2 : 1) * (layout === 101 ? i * stride + j : j * stride + i)
+        const result = new T(wide.length)
+        for (let i = 0; i < 2; i++)
+          for (let j = 0; j < 3; j++)
+            for (let k = 0; k < 2; k++) {
+              const a = index(i, k, 2),
+                b = index(k, j, ld),
+                c = index(i, j, ld)
+              result[c] += w[k] * u[a] * vt[b]
+              if (complex) {
+                result[c] -= w[k] * u[a + 1] * vt[b + 1]
+                result[c + 1] += w[k] * (u[a + 1] * vt[b] + u[a] * vt[b + 1])
+              }
+            }
+        close(result, wide)
+      })
+      test(
+        p + ' least squares, minimum norm and LQ in layout ' + layout,
+        () => {
+          for (const wide of [true, false]) {
+            const [m, n] = wide ? [2, 3] : [3, 2]
+            const a =
+              (layout === 101) === wide
+                ? array(2, 0, 0, 0, 3, 0)
+                : array(2, 0, 0, 3, 0, 0)
+            const ld = layout === 101 ? n : m
+            for (const trans of ['N', complex ? 'C' : 'T']) {
+              const b = array(4, 9, 7)
+              assert.equal(
+                call(
+                  'gels',
+                  layout,
+                  trans,
+                  m,
+                  n,
+                  1,
+                  a.slice(),
+                  ld,
+                  b,
+                  layout === 101 ? 1 : 3,
+                ),
+                0,
+              )
+              close(b.subarray(0, complex ? 4 : 2), array(2, 3))
+              if ((trans === 'N') === wide) close(b, array(2, 3, 0))
+            }
+            if (wide) {
+              const tau = array(0, 0)
+              assert.equal(call('gelqf', layout, m, n, a, ld, tau), 0)
+              assert.equal(
+                call(complex ? 'unglq' : 'orglq', layout, m, n, m, a, ld, tau),
+                0,
+              )
+              close(
+                a.map(Math.abs),
+                layout === 101
+                  ? array(1, 0, 0, 0, 1, 0)
+                  : array(1, 0, 0, 1, 0, 0),
+              )
+            }
+          }
+        },
+      )
+      test(p + ' general eigenvalues in layout ' + layout, () => {
+        const a = array(2, 0, 0, 3),
+          w = array(0, 0),
+          right = array(0, 0, 0, 0)
+        const eigen = complex ? [w] : [w, new T(2)]
+        const run = (left) =>
+          call(
+            'geev',
+            layout,
+            left,
+            'V',
+            2,
+            a,
+            2,
+            ...eigen,
+            array(0),
+            1,
+            right,
+            2,
+          )
+        assert.throws(() => run('V'), TypeError)
+        assert.equal(run('N'), 0)
+        close(
+          [w[0], w[complex ? 2 : 1]].sort((a, b) => a - b),
+          [2, 3],
+        )
+      })
+      test(p + ' LU, inverse and triangular solves in layout ' + layout, () => {
+        const a = array(2, 0, 0, 4)
+        const piv = new Int32Array(2)
+        assert.equal(call('getrf', layout, 2, 2, a, 2, piv), 0)
+        const b = array(2, 0, 0, 8)
+        assert.equal(call('getrs', layout, 'N', 2, 2, a, 2, piv, b, 2), 0)
+        close(b, array(1, 0, 0, 2))
+        assert.equal(call('getri', layout, 2, a, 2, piv), 0)
+        close(a, array(0.5, 0, 0, 0.25))
+        assert.equal(call('trtrs', layout, 'U', 'N', 'N', 2, 2, a, 2, b, 2), 0)
+        close(b, array(2, 0, 0, 8))
+        assert.throws(
+          () => call('getri', layout, 2, a, 2, Int32Array.of(1, 3)),
+          TypeError,
+        )
+      })
+      test(
+        p +
+          ' QR, Cholesky and symmetric or Hermitian spectrum in layout ' +
+          layout,
+        () => {
+          const a = array(4, 0, 0, 9),
+            b = array(4, 0, 0, 18)
+          assert.equal(call('posv', layout, 'U', 2, 2, a, 2, b, 2), 0)
+          close(b, array(1, 0, 0, 2))
+          const w = new T(2)
+          assert.equal(
+            call(complex ? 'heevd' : 'syevd', layout, 'V', 'U', 2, a, 2, w),
+            0,
+          )
+          close(w, [2, 3])
+          const q = array(3, 4, 4, 3),
+            tau = array(0, 0)
+          assert.equal(call('geqrf', layout, 2, 2, q, 2, tau), 0)
+          assert.equal(
+            call(complex ? 'ungqr' : 'orgqr', layout, 2, 2, 2, q, 2, tau),
+            0,
+          )
+          close(q.map(Math.abs), array(0.6, 0.8, 0.8, 0.6))
+        },
+      )
+    }
+  }
 }

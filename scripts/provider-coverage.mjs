@@ -52,13 +52,14 @@ for (const kind of kinds) {
   const collected = await collectCoverage({
     api: api[kind], abi, symbols, provider, osVersion,
     unavailable: accelerateUnavailable(provider, osVersion),
-    suite: kind === 'blas' ? testBlas : testLapack,
+    suite: kind === 'blas' ? testBlas : (api, abi, test, smoke, unavailable) =>
+      testLapack(api, abi, test, smoke, unavailable, provider === 'cuda'),
   })
   const failed = collected.evidence.filter((e) => !e.passed)
   report.interfaces[kind] = collected
   // Include linked library identities in native reports, not the SDK inventory.
   if (!provider.endsWith('-wasm')) {
-    const file = 'packages/' + provider + '/build/' + kind + '/bindings.node'
+    const file = 'packages/' + provider + '/build/' + (provider === 'cuda' ? 'gpu' : kind) + '/bindings.node'
     collected.linkage = command(process.platform === 'darwin' ? 'otool' : 'ldd',
       process.platform === 'darwin' ? ['-L', file] : [file]).replaceAll(homedir(), '~')
   }

@@ -7,6 +7,7 @@ export const providers = {
   fftw: ['fft'],
   mkl: ['blas', 'lapack', 'fft'],
   blis: ['blas'],
+  cuda: ['blas', 'lapack', 'fft'],
   netlib: ['blas', 'lapack'],
   aocl: ['blas', 'lapack'],
   armpl: ['blas', 'lapack'],
@@ -34,7 +35,7 @@ export function backend(
     throw Error('Accelerate requires macOS')
   const available = options.filter(
     (p) =>
-      (!name || name === p) &&
+      (name === undefined ? p !== 'cuda' : name === p) &&
       (p !== 'accelerate' || process.platform === 'darwin'),
   )
   for (const p of available) {

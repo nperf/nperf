@@ -42713,4 +42713,4 @@ export declare function steds(layout: 101 | 102, n: number, d: Float32Array, e: 
 export declare function steds(layout: 101 | 102, n: number, d: Float64Array, e: Float64Array, m: number, isel: Int32Array, z: Float64Array, ldz: number): number;
 
 
-export declare const backend: "accelerate" | "openblas" | "mkl" | "netlib" | "aocl" | "armpl" | "openblas-wasm"
+export declare const backend: "accelerate" | "openblas" | "mkl" | "cuda" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

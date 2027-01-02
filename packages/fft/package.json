@@ -32,6 +32,7 @@
     "@nperf/accelerate": "^0.5.0",
     "@nperf/fftw": "^0.5.0",
     "@nperf/mkl": "^0.5.0",
+    "@nperf/cuda": "^0.5.0",
     "@nperf/pocketfft-wasm": "^0.5.0"
   },
   "peerDependenciesMeta": {
@@ -42,6 +43,9 @@
       "optional": true
     },
     "@nperf/mkl": {
+      "optional": true
+    },
+    "@nperf/cuda": {
       "optional": true
     },
     "@nperf/pocketfft-wasm": {

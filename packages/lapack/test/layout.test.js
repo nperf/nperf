@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ColMajor, gesv, gesdd } from '@nperf/lapack'
+import { backend, ColMajor, gesv, gesdd } from '@nperf/lapack'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' column-major multiple right-hand sides and thin SVD',
@@ -97,7 +97,7 @@ for (const T of [Float32Array, Float64Array]) {
             new T(1),
             1,
           ),
-        TypeError,
+        backend === 'cuda' ? /cuda does not implement/ : TypeError,
       )
     },
   )

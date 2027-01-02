@@ -109,7 +109,8 @@ for (const [name, kinds] of Object.entries(providers)) {
   pkg.devDependencies = Object.fromEntries(
     kinds.map((k) => ['@nperf/' + k, '^' + pkg.version]),
   )
-  if (name.endsWith('-wasm')) {
+  if (name.endsWith('-wasm') || name === 'cuda') {
+    // These providers own their entry points and metadata exports.
     writeFileSync(dir + 'package.json', JSON.stringify(pkg, null, 2) + '\n')
     continue
   }

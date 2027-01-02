@@ -16,12 +16,14 @@ const version = tag.slice(1)
 const url = 'git+https://github.com/nperf/nperf.git'
 
 // Dependencies come first, so an interrupted release never exposes a package without its parts.
+// CUDA archives are verified separately on the manual GPU runner.
+const releaseTargets = Object.keys(targets).filter((name) => name !== 'cuda')
 const names = [
-  ...Object.entries(targets).flatMap(([name, platforms]) =>
-    platforms.map((platform) => name + '-' + platform),
+  ...releaseTargets.flatMap((name) =>
+    targets[name as keyof typeof targets].map((platform) => name + '-' + platform),
   ),
   'highway-wasm',
-  ...Object.keys(targets),
+  ...releaseTargets,
   'blas',
   'lapack',
   'fft',

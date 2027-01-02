@@ -7,6 +7,10 @@ export function restrictions(symbol, provider, osVersion = '') {
   if (!symbol.startsWith('LAPACKE_')) return []
   const name = symbol.slice(8), op = name.slice(1)
   const reasons = []
+  if (provider === 'cuda' && op === 'geev')
+    reasons.push('Eigenvalues and right eigenvectors only')
+  if (provider === 'cuda' && /^(sy|he|sp|hp)(evr|evx|gvx)/.test(op))
+    reasons.push('cuSOLVER chooses the eigenvalue tolerance')
   if (/^(gesvdq|(or|un)gtsqr_row|.*_aa_2stage|.*rfsx|tpmqrt|tprfb|trsen|tgsen)$/.test(op))
     reasons.push('Column-major storage only')
   if (/^(ormrz|unmrz)$/.test(op)) reasons.push('Left application only')

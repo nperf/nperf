@@ -40,14 +40,14 @@ test('direct provider and selected functions are identical', () => {
     Object.keys(api)
       .filter((n) => n.startsWith('LAPACKE_') && !missing.includes(n))
       .sort(),
-    Object.keys(provider.lapack).sort(),
+    Object.keys(provider.lapack).filter((n) => n.startsWith('LAPACKE_')).sort(),
   )
   for (const [name, fn] of Object.entries(provider.lapack))
-    assert.equal(api[name], fn, name)
+    if (name.startsWith('LAPACKE_')) assert.equal(api[name], fn, name)
 })
 test('routines that the provider lacks fail explicitly', () => {
   for (const name of missing) {
-    assert.match(name, optional)
+    if (api.backend !== 'cuda') assert.match(name, optional)
     assert.throws(() => api[name](), {
       message: api.backend + ' does not implement lapack.' + name,
     })
@@ -59,7 +59,7 @@ const unavailable = accelerateUnavailable(
     ? execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()
     : '',
 )
-testLapack(provider.lapack, abi, test, test, unavailable)
+testLapack(provider.lapack, abi, test, test, unavailable, api.backend === 'cuda')
 
 if (api.backend === 'accelerate')
   test('zlassq real adapter preserves mixed-scale accumulated norms and handles a large stride', () => {

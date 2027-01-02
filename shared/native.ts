@@ -47,6 +47,9 @@ export function enabled(name: Backend) {
     case 'openblas-wasm':
     case 'pocketfft-wasm':
       return false
+    case 'cuda':
+      // Compilation and testing require different hardware. Opt in explicitly.
+      return false
     case 'accelerate':
       return process.platform === 'darwin'
     case 'mkl':

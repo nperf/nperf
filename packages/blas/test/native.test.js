@@ -37,10 +37,10 @@ test('direct provider and selected functions are identical', () => {
     Object.keys(api)
       .filter((n) => n.startsWith('cblas_'))
       .sort(),
-    Object.keys(provider.blas).sort(),
+    Object.keys(provider.blas).filter((n) => n.startsWith('cblas_')).sort(),
   )
   assert.equal(abi.length, cblas.symbols.length)
   for (const [name, fn] of Object.entries(provider.blas))
-    assert.equal(api[name], fn, name)
+    if (name.startsWith('cblas_')) assert.equal(api[name], fn, name)
 })
 testBlas(api, abi)

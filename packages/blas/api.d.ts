@@ -3962,4 +3962,4 @@ export declare function cabs1(z: Float32Array): number;
 export declare function cabs1(z: Float64Array): number;
 
 
-export declare const backend: "accelerate" | "openblas" | "mkl" | "blis" | "netlib" | "aocl" | "armpl" | "openblas-wasm"
+export declare const backend: "accelerate" | "openblas" | "mkl" | "blis" | "cuda" | "netlib" | "aocl" | "armpl" | "openblas-wasm"

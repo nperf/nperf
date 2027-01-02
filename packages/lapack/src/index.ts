@@ -1197,11 +1197,7 @@ for (const [p, form] of [
 }
 // The Fortran kernels dereference these indices directly. Check them after
 // bindgen has verified every input length, on both native and Wasm.
-const preamble = String.raw`
-#include <float.h>
-#include <limits.h>
-#include <string.h>
-#include <stdlib.h>
+export const pivotChecks = String.raw`
 static int np_blocks(char uplo,int n,const int *p,int rook){
     int step=uplo=='U'?-1:1;
     for(int i=step<0?n-1:0; i>=0 && i<n; i+=step){
@@ -1217,6 +1213,22 @@ static int np_blocks(char uplo,int n,const int *p,int rook){
 }
 static int np_pivots(char u,int n,const int *p){return np_blocks(u,n,p,0);}
 static int np_rook(char u,int n,const int *p){return np_blocks(u,n,p,1);}
+static int np_swaps(int layout,int lda,int k1,int k2,const int *p,int inc){
+    int rows=layout==101?k2:lda;
+    if(k2>rows) return 0;
+    for(int i=k1;i<=k2;i++){
+        int row=p[k1-1+(size_t)(i-k1)*inc];
+        if(row<1 || row>rows) return 0;
+    }
+    return 1;
+}
+`
+const preamble = String.raw`
+#include <float.h>
+#include <limits.h>
+#include <string.h>
+#include <stdlib.h>
+${pivotChecks}
 static int np_permutation(int n,const int *k){
     unsigned char *seen=calloc(n,1);
     if(!seen) return 0;
@@ -1286,15 +1298,6 @@ static int np_estimate(int n,const int *kase,const int *save){
     if(!*kase) return 1;
     if(save[0]<1 || save[0]>5) return 0;
     return save[0]!=4 || (save[1]>=1 && save[1]<=n);
-}
-static int np_swaps(int layout,int lda,int k1,int k2,const int *p,int inc){
-    int rows=layout==101?k2:lda;
-    if(k2>rows) return 0;
-    for(int i=k1;i<=k2;i++){
-        int row=p[k1-1+(size_t)(i-k1)*inc];
-        if(row<1 || row>rows) return 0;
-    }
-    return 1;
 }
 // T starts with five entries, including both block sizes.
 static int np_reflectors(char side,int m,int n,int k,double panel,double width,int size){

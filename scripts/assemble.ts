@@ -8,12 +8,14 @@ import { targets } from './targets.ts'
 import type { Backend } from '../shared/backend.ts'
 
 const inputs = process.argv.slice(2)
-const extra = (['aocl', 'armpl'] as const).find((n) => inputs[0] === '--' + n)
+const extra = (['cuda', 'aocl', 'armpl'] as const).find(
+  (n) => inputs[0] === '--' + n,
+)
 if (extra) inputs.shift()
 const selected: Backend[] = extra
   ? [extra]
   : (Object.keys(targets) as Backend[]).filter(
-      (n) => !n.endsWith('-wasm') && !['aocl', 'armpl'].includes(n),
+      (n) => !n.endsWith('-wasm') && !['cuda', 'aocl', 'armpl'].includes(n),
     )
 const platforms = new Set(selected.flatMap((n) => targets[n]))
 const files = new Map<string, { path: string; hash: string }>()
