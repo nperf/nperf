@@ -19,7 +19,7 @@
     "release:assemble": "node scripts/assemble.ts"
   },
   "devDependencies": {
-    "@nperf/bindgen": "git+https://github.com/nperf/bindgen.git#ba7c6df7bba028d94fa277c38d17d810712c147a",
+    "@nperf/bindgen": "^0.1.4",
     "@types/node": "24.19.5",
     "typescript": "7.1.2"
   }
