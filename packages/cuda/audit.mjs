@@ -1,11 +1,10 @@
 // Look for exact routine matches, including generic 64-bit entry points.
 // An unfamiliar match needs review for precision and argument compatibility.
-import { readFileSync } from 'node:fs'
-import { declarations, metadata } from './generate.mjs'
+import { solverSymbols, metadata } from './generate.mjs'
 import { lapacke } from '@nperf/lapack/bindgen'
 
 const root = process.env.CUDA_HOME ?? process.env.CUDA_PATH ?? '/usr/local/cuda'
-const sdk = declarations(readFileSync(root + '/include/cusolverDn.h', 'utf8'))
+const sdk = solverSymbols()
 const typed = new Set([...sdk].map((fn) => fn.toLowerCase()))
 const missing = []
 let enabled = 0

@@ -8,8 +8,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./blas/abi": "./build/blas.json",
-    "./lapack/abi": "./build/lapack.json",
+    "./blas/abi": "./build/gpu/numerical.blas.json",
+    "./lapack/abi": "./build/gpu/numerical.lapack.json",
     "./bindgen": "./bindgen.config.ts"
   },
   "scripts": {

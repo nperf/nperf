@@ -9,8 +9,14 @@ for (const [kind, api] of [
 ]) {
   test(kind + ' metadata matches exported host bindings', () => {
     const abi = JSON.parse(
-      readFileSync(new URL('../build/' + kind + '.json', import.meta.url)),
+      readFileSync(
+        new URL(import.meta.resolve('@nperf/cuda/' + kind + '/abi')),
+      ),
     )
+    for (const fn of abi) {
+      assert.ok(fn.signature.startsWith(fn.name + '('))
+      assert.ok(fn.args.every((a) => a.id !== 'ctx' && a.id !== 'answer'))
+    }
     const names = abi.map((fn) => fn.name)
     if (kind === 'blas') names.push('cblas_scabs1', 'cblas_dcabs1')
     assert.deepEqual(names.sort(), Object.keys(api).sort())
@@ -157,3 +163,17 @@ for (const layout of [101, 102]) {
     })
   }
 }
+
+test('optional declarations and exported CUDA adapters agree', () => {
+  const { available, missing } = JSON.parse(
+    readFileSync(new URL('../build/gpu/availability.json', import.meta.url)),
+  )
+  for (const symbol of [...available, ...missing]) {
+    if (!symbol.startsWith('nv_LAPACKE_')) continue
+    assert.equal(
+      Object.hasOwn(lapack, symbol.slice(3)),
+      available.includes(symbol),
+      symbol,
+    )
+  }
+})

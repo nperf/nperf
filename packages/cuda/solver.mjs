@@ -1,18 +1,21 @@
-// Each group lists the arrays whose contents LAPACKE makes observable.
-export const solvers = new Map()
-function group(names, writes) {
-  for (const name of names.split(' ')) solvers.set(name, writes)
-}
-group('gelqf gelq2', 'a tau')
-group('orglq unglq', 'a')
-group('ormlq unmlq', 'c')
-group('sgesv cgesv', 'a ipiv x iter')
-group('hetrf', 'a ipiv')
-group('hptrf', 'ap ipiv')
-group('hetrs hetrs2 hptrs', 'b')
-group('hesv', 'a ipiv b')
-group('hpsv', 'ap ipiv b')
-group('stedc steqr stev stevd sterf', 'd e z')
+// LAPACKE families with a CUDA adapter. The CPU ABI supplies argument directions.
+export const solvers = new Set(
+  `
+gelqf gelq2 orglq unglq ormlq unmlq sgesv cgesv hetrf hptrf hetrs hetrs2 hptrs
+hesv hpsv stedc steqr stev stevd sterf gels getrf getrf2 getf2 sytrf gesv sysv
+posv getrs potrs trtrs sytrs sytrs2 getri potrf potrf2 potri lauum trtri sytri
+sytri2 laswp geqrf geqr2 orgqr ungqr orgbr ungbr orgtr ungtr ormqr unmqr ormtr
+unmtr gebrd sytrd hetrd gesvd geev larft gesdd trttp tpttr ppsv pptrf pptri
+tptri sptri pptrs tptrs sptrs pbtrs tbtrs pbsv pbtrf spsv sptrf sptrd hptrd
+opgtr upgtr opmtr upmtr spev spevd spgv spgvd sbev sbevd spevx spgvx hpev hpevd
+hpgv hpgvd hbev hbevd hpevx hpgvx syevx syevx_2stage syevr syevr_2stage sygvx
+syev syevd syev_2stage syevd_2stage sygv sygvd sygv_2stage heevx heevx_2stage
+heevr heevr_2stage hegvx heev heevd heev_2stage heevd_2stage hegv hegvd
+hegv_2stage
+`
+    .trim()
+    .split(/\s+/),
+)
 
 // Some toolkits ship only a subset of the generic dense drivers.
 export function drivers(family) {
@@ -36,51 +39,6 @@ export function drivers(family) {
     default:
       return []
   }
-}
-
-group('gels', 'a b')
-group('getrf getrf2 getf2 sytrf', 'a ipiv')
-group('gesv sysv', 'a ipiv b')
-group('posv', 'a b')
-group('getrs potrs trtrs sytrs sytrs2', 'b')
-group('getri potrf potrf2 potri lauum trtri sytri sytri2 laswp', 'a')
-group('geqrf geqr2', 'a tau')
-group('orgqr ungqr orgbr ungbr orgtr ungtr', 'a')
-group('ormqr unmqr ormtr unmtr', 'c')
-group('gebrd', 'a d e tauq taup')
-group('sytrd hetrd', 'a d e tau')
-group('gesvd', 'a s u vt superb')
-group('geev', 'a wr wi w vr')
-group('larft', 't')
-group('gesdd', 'a s u vt')
-group('trttp', 'ap')
-group('tpttr', 'a')
-group('ppsv', 'ap b')
-group('pptrf pptri tptri sptri', 'ap')
-group('pptrs tptrs sptrs pbtrs tbtrs', 'b')
-group('pbsv', 'ab b')
-group('pbtrf', 'ab')
-group('spsv', 'ap ipiv b')
-group('sptrf', 'ap ipiv')
-group('sptrd hptrd', 'ap d e tau')
-group('opgtr upgtr', 'q')
-group('opmtr upmtr', 'c')
-for (const p of ['s', 'h']) {
-  group(`${p}pev ${p}pevd`, 'ap w z')
-  group(`${p}pgv ${p}pgvd`, 'ap bp w z')
-  group(`${p}bev ${p}bevd`, 'ab w z')
-  group(p + 'pevx', 'ap w z m ifail')
-  group(p + 'pgvx', 'ap bp w z m ifail')
-}
-for (const p of ['sy', 'he']) {
-  group(`${p}evx ${p}evx_2stage`, 'a w z m ifail')
-  group(`${p}evr ${p}evr_2stage`, 'a w z m isuppz')
-  group(p + 'gvx', 'a b w z m ifail')
-  group(
-    [p + 'ev', p + 'evd', p + 'ev_2stage', p + 'evd_2stage'].join(' '),
-    'a w',
-  )
-  group([p + 'gv', p + 'gvd', p + 'gv_2stage'].join(' '), 'a b w')
 }
 
 export function solver({ op, prefix, type, real, complex, emit, args }) {

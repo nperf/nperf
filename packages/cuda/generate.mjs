@@ -1,6 +1,7 @@
 // The public declarations give argument order and precision. Reuse the CPU
 // plugins for validated extents, flag domains, comparisons and pivot checks.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync } from 'node:fs'
+import { analyze, prepare, probeSymbols } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
 import { lapacke } from '@nperf/lapack/bindgen'
 import { drivers, solver, solvers } from './solver.mjs'
@@ -40,53 +41,6 @@ function matrix(shape) {
   ]
 }
 
-const output = {
-  axpy: 'y',
-  copy: 'y',
-  scal: 'x',
-  real_scal: 'x',
-  swap: 'x y',
-  rot: 'x y',
-  rotm: 'x y',
-  rotg: 'a b c s',
-  rotmg: 'd1 d2 b1 p',
-  dotu_sub: 'output',
-  dotc_sub: 'output',
-  gemv: 'y',
-  gbmv: 'y',
-  symv: 'y',
-  hemv: 'y',
-  sbmv: 'y',
-  hbmv: 'y',
-  spmv: 'y',
-  hpmv: 'y',
-  trmv: 'x',
-  trsv: 'x',
-  tbmv: 'x',
-  tbsv: 'x',
-  tpmv: 'x',
-  tpsv: 'x',
-  ger: 'a',
-  geru: 'a',
-  gerc: 'a',
-  syr: 'a',
-  her: 'a',
-  syr2: 'a',
-  her2: 'a',
-  spr: 'ap',
-  spr2: 'ap',
-  hpr: 'ap',
-  hpr2: 'ap',
-  trmm: 'b',
-  trsm: 'b',
-  gemm: 'c',
-  symm: 'c',
-  hemm: 'c',
-  syrk: 'c',
-  syr2k: 'c',
-  herk: 'c',
-  her2k: 'c',
-}
 function blas({ short, op, args, type, real, scalar, emit, device, mixed }) {
   const name = mixed
     ? 'Ddot'
@@ -138,212 +92,197 @@ function blas({ short, op, args, type, real, scalar, emit, device, mixed }) {
 const root = process.env.CUDA_HOME ?? process.env.CUDA_PATH ?? '/usr/local/cuda'
 // Importing the catalog for coverage must not change an installed build.
 const report = !import.meta.main
-export function declarations(header) {
+export function solverSymbols() {
+  const names = probeSymbols(
+    prepare({
+      headers: [root + '/include/cusolverDn.h'],
+      includeDirs: [root + '/include'],
+    }),
+  )
   return new Set(
-    Array.from(header.matchAll(/\bcusolverDn(\w+)\s*\(/g), (m) => m[1]),
+    names
+      .filter((n) => n.startsWith('cusolverDn'))
+      .map((n) => n.slice('cusolverDn'.length)),
   )
 }
-const sdk = report
-  ? null
-  : declarations(readFileSync(root + '/include/cusolverDn.h', 'utf8'))
+const sdk = report ? null : solverSymbols()
+const { descriptions } = analyze(
+  prepare({
+    headers: ['host.h'],
+    generate: { convenience: false },
+    plugins: [cblas, lapacke].map(({ name, symbols, describe }) => ({
+      name,
+      describe,
+      symbols: symbols.filter(
+        (s) => s.startsWith('cblas_') || solvers.has(s.slice(9)),
+      ),
+    })),
+  }),
+)
 export const metadata = {}
 const header = ['#pragma once', '#include "../gpu.h"']
 const source = []
-for (const [kind, plugin] of [
-  ['blas', cblas],
-  ['lapack', lapacke],
-]) {
-  const lap = kind === 'lapack'
-  const api = readFileSync(`../${kind}/api.d.ts`, 'utf8')
-  for (const [, name, params, returns] of api.matchAll(
-    /^export declare function ((?:cblas_|LAPACKE_)\w+)\((.*)\): (number|void);/gm,
-  )) {
-    if (!plugin.symbols.includes(name)) continue
-    const short = name.slice(lap ? 8 : 6)
-    const mixed = ['sdsdot', 'dsdot'].includes(short)
-    // Index reductions and complex norms encode the result type first.
-    const prefix =
-      !lap && /^(i[sdcz]amax|[sd][cz](asum|nrm2))$/.test(short)
-        ? short[1]
-        : short[0]
-    const type = types[prefix],
-      complex = 'cz'.includes(prefix)
-    const real = mixed || 'sc'.includes(prefix) ? 'float' : 'double'
-    const family = short.slice(1)
-    if (lap && !solvers.has(family)) continue
-    const requires = lap ? drivers(family) : []
-    if (!report && requires.some((fn) => !sdk.has(fn))) continue
-    const scalar = !lap && returns === 'number'
-    const args = params.split(', ').map((pair) => {
-      const [id, ts] = pair.split(': ')
-      const array = ts.endsWith('Array')
-      const base = ts === 'Int32Array' ? 'int' : real
-      const c = array
-        ? base + ' *'
-        : ts.startsWith('"')
-          ? 'char'
-          : scalars.has(id)
-            ? real
-            : 'int'
-      return { id, ts, array, c }
-    })
-    const rule = plugin.describe({
-      name,
-      parameters: args.map(({ id, c }) => ({ name: id, type: c })),
-    })
-    if (lap && family === 'geev') {
-      rule.parameters.jobvl.values = ['N']
-      rule.buffers.vl = { count: 1 }
-    }
-    const op = rule.family.replace(/^complex_/, '')
-    const writes = (lap ? solvers.get(family) : (output[op] ?? '')).split(' ')
-    const body = []
-    const emit = (line) => body.push('    ' + line)
-    const decl = ['GpuContext *ctx']
-    const stage = []
-    const device = (id) => 'dev_' + id
-    for (const { id, c, array, ts } of args) {
-      const writable = writes.includes(id)
-      decl.push(`${array && !writable ? 'const ' : ''}${c} ${id}`)
-      if (!array) continue
-      const shape = rule.buffers[id]
-      if (!shape) throw Error(`${name} ${id}`)
-      if (lap) rule.buffers[id] = { ...shape }
-      if (
-        lap &&
-        complex &&
-        ts !== 'Int32Array' &&
-        (!['w', 'd', 'e', 's', 'superb'].includes(id) || family === 'geev')
-      )
-        rule.buffers[id].components = 2
-      // cuSOLVER writes eigenvalue counts on the host. The adapter supplies
-      // LAPACK's auxiliary support/failure indices after successful execution.
-      if (lap && ['m', 'isuppz', 'ifail', 'iter'].includes(id)) continue
-      if (id === 'ipiv' && requires.length) continue
-      if (
-        !lap &&
-        (['alpha', 'beta', 'p', 'output'].includes(id) ||
-          ['rotmg', 'rotg'].includes(op))
-      )
-        continue
-      const bytes = `sizeof(${
-        mixed
-          ? 'double'
-          : rule.buffers[id].components === 2
-            ? type
-            : c.slice(0, -2)
-      })`
-      emit(`void *dev_${id};`)
-      if (
-        lap &&
-        ['ap', 'ab', 'bp'].includes(id) &&
-        !['tpttr', 'trttp'].includes(op)
-      ) {
-        const order = /pmtr$/.test(op) ? "(side=='L'?m:n)" : 'n'
-        const band = id === 'ab' ? 'ldab,kd' : '0,' + order
-        stage.push(
-          `RUN(triangle(&call,&dev_${id},${id},${bytes},layout,uplo,${order},${band},${Number(writable)}));`,
-        )
-        continue
-      }
-      if (!lap && id === 'a' && /^(gbmv|hbmv|sbmv|tbmv|tbsv)$/.test(op)) {
-        const dims =
-          op === 'gbmv' ? 'm,n,kl,ku' : 'n,n,uplo==121?0:k,uplo==121?k:0'
-        emit(`int ld_a = ${size(shape.width)};`)
-        stage.push(`RUN(band(&call,&dev_a,a,${bytes},layout,${dims},lda));`)
-        continue
-      }
-      let dims
-      if (id === 'a' && requires.includes('Xhetrf')) {
-        emit('int ld_a = n;')
-        stage.push(
-          `RUN(stage(&call,&dev_a,a,${bytes},n,n,lda,layout==ROW?DENSE_ROW:DENSE_COLUMN,1,1));`,
-        )
-        stage.push("call.args[call.count-1].upper = uplo=='U';")
-        continue
-      }
-      if (shape.width) {
-        dims = matrix(shape)
-        if (lap && ['gesvd', 'gesdd'].includes(op)) {
-          const [rows, cols, ld] = dims
-          dims = [
-            `m<n?${cols}:${rows}`,
-            `m<n?${rows}:${cols}`,
-            ld,
-            'm<n?(layout==ROW?COLUMN:ROW):layout',
-          ]
-        }
-        if (!['z', 'q'].includes(id)) emit(`int ld_${id} = ${dims[0]};`)
-      } else if (id === 'ap')
-        dims = [
-          size(shape.count),
-          1,
-          'n',
-          lap
-            ? "layout==101?(uplo=='U'?PACK_UPPER:PACK_LOWER):COLUMN"
-            : 'layout==101?uplo:COLUMN',
-        ]
-      else if (mixed) dims = ['n', 1, shape.stride, 'WIDEN']
-      else dims = [1, size(shape.count), shape.stride ?? 1, 'COLUMN']
-      let upload = '1'
-      if (!lap && op === 'copy' && id === 'y') upload = '0'
-      if (
-        !lap &&
-        writable &&
-        /^(gemm|symm|hemm|gemv|gbmv|symv|hemv|sbmv|hbmv|spmv|hpmv)$/.test(op)
-      )
-        upload = complex ? 'beta[0]!=0 || beta[1]!=0' : 'beta!=0'
+for (const { binding, rule } of descriptions) {
+  const { name, result } = binding
+  const lap = name.startsWith('LAPACKE_')
+  const kind = lap ? 'lapack' : 'blas'
+  const short = name.slice(lap ? 8 : 6)
+  const mixed = ['sdsdot', 'dsdot'].includes(short)
+  // Index reductions and complex norms encode the result type first.
+  const prefix =
+    !lap && /^(i[sdcz]amax|[sd][cz](asum|nrm2))$/.test(short)
+      ? short[1]
+      : short[0]
+  const type = types[prefix],
+    complex = 'cz'.includes(prefix)
+  const real = mixed || 'sc'.includes(prefix) ? 'float' : 'double'
+  const family = short.slice(1)
+  const requires = lap ? drivers(family) : []
+  const scalar = !lap && result !== 'void'
+  // The CUDA shims accept interleaved components through plain real pointers.
+  const args = binding.args.map((a) => ({
+    ...a,
+    c: a.c.replace('const ', '').replace('_Complex ', ''),
+  }))
+  if (lap && family === 'geev') {
+    rule.parameters.jobvl.values = ['N']
+    rule.buffers.vl = complex ? { count: 1, components: 2 } : { count: 1 }
+  }
+  const op = rule.family.replace(/^complex_/, '')
+  const body = []
+  const emit = (line) => body.push('    ' + line)
+  const decl = ['GpuContext *ctx']
+  const stage = []
+  const device = (id) => 'dev_' + id
+  for (const { id, c, array, direction } of args) {
+    // Left eigenvectors are disabled. Mixed-precision GESV preserves B.
+    const writable =
+      direction !== 'in' &&
+      !(family === 'geev' && id === 'vl') &&
+      !(['sgesv', 'cgesv'].includes(family) && id === 'b')
+    decl.push(`${array && !writable ? 'const ' : ''}${c} ${id}`)
+    if (!array) continue
+    const shape = rule.buffers[id]
+    if (!shape) throw Error(`${name} ${id}`)
+    // cuSOLVER writes eigenvalue counts on the host. The adapter supplies
+    // LAPACK's auxiliary support/failure indices after successful execution.
+    if (lap && ['m', 'isuppz', 'ifail', 'iter'].includes(id)) continue
+    if (id === 'ipiv' && requires.length) continue
+    if (
+      !lap &&
+      (['alpha', 'beta', 'p', 'output'].includes(id) ||
+        ['rotmg', 'rotg'].includes(op))
+    )
+      continue
+    const bytes = `sizeof(${
+      mixed
+        ? 'double'
+        : rule.buffers[id].components === 2
+          ? type
+          : c.slice(0, -2)
+    })`
+    emit(`void *dev_${id};`)
+    if (
+      lap &&
+      ['ap', 'ab', 'bp'].includes(id) &&
+      !['tpttr', 'trttp'].includes(op)
+    ) {
+      const order = /pmtr$/.test(op) ? "(side=='L'?m:n)" : 'n'
+      const band = id === 'ab' ? 'ldab,kd' : '0,' + order
       stage.push(
-        `RUN(stage(&call,&dev_${id},${id},${bytes},${dims.join(',')},${Number(writable)},${upload}));`,
+        `RUN(triangle(&call,&dev_${id},${id},${bytes},layout,uplo,${order},${band},${Number(writable)}));`,
       )
+      continue
     }
-    if (scalar) {
-      decl.push('double *answer')
-      rule.buffers.answer = { count: 1 }
+    if (!lap && id === 'a' && /^(gbmv|hbmv|sbmv|tbmv|tbsv)$/.test(op)) {
+      const dims =
+        op === 'gbmv' ? 'm,n,kl,ku' : 'n,n,uplo==121?0:k,uplo==121?k:0'
+      emit(`int ld_a = ${size(shape.width)};`)
+      stage.push(`RUN(band(&call,&dev_a,a,${bytes},layout,${dims},lda));`)
+      continue
     }
-    const signature = `int nv_${name}(${decl.join(', ')})`
-    header.push(signature + ';')
-    metadata['nv_' + name] = {
-      kind,
-      requires,
-      name,
-      params:
-        family === 'geev'
-          ? params.replace('jobvl: "V" | "N"', 'jobvl: "N"')
-          : params,
-      returns,
-      scalar,
-      rule,
+    let dims
+    if (id === 'a' && requires.includes('Xhetrf')) {
+      emit('int ld_a = n;')
+      stage.push(
+        `RUN(stage(&call,&dev_a,a,${bytes},n,n,lda,layout==ROW?DENSE_ROW:DENSE_COLUMN,1,1));`,
+      )
+      stage.push("call.args[call.count-1].upper = uplo=='U';")
+      continue
     }
-    emit('if (!current(ctx)) return INVALID;')
-    if (lap)
-      emit('if (!ctx->solver) CHECK(SOLVER,cusolverDnCreate(&ctx->solver));')
-    emit('Call call = {.ctx=ctx};')
-    emit('int status = 0;')
-    stage.forEach(emit)
-    const options = {
-      op,
-      short,
-      args,
-      type,
-      prefix,
-      real,
-      scalar,
-      emit,
-      device,
-      mixed,
-      complex,
-    }
-    if (lap) solver(options)
-    else blas(options)
-    source.push(
-      signature + ' {',
-      ...body,
-      'done:',
-      '    return complete(&call,status);',
-      '}',
+    if (shape.width) {
+      dims = matrix(shape)
+      if (lap && ['gesvd', 'gesdd'].includes(op)) {
+        const [rows, cols, ld] = dims
+        dims = [
+          `m<n?${cols}:${rows}`,
+          `m<n?${rows}:${cols}`,
+          ld,
+          'm<n?(layout==ROW?COLUMN:ROW):layout',
+        ]
+      }
+      if (!['z', 'q'].includes(id)) emit(`int ld_${id} = ${dims[0]};`)
+    } else if (id === 'ap')
+      dims = [
+        size(shape.count),
+        1,
+        'n',
+        lap
+          ? "layout==101?(uplo=='U'?PACK_UPPER:PACK_LOWER):COLUMN"
+          : 'layout==101?uplo:COLUMN',
+      ]
+    else if (mixed) dims = ['n', 1, shape.stride, 'WIDEN']
+    else dims = [1, size(shape.count), shape.stride ?? 1, 'COLUMN']
+    let upload = '1'
+    if (!lap && op === 'copy' && id === 'y') upload = '0'
+    if (
+      !lap &&
+      writable &&
+      /^(gemm|symm|hemm|gemv|gbmv|symv|hemv|sbmv|hbmv|spmv|hpmv)$/.test(op)
+    )
+      upload = complex ? 'beta[0]!=0 || beta[1]!=0' : 'beta!=0'
+    stage.push(
+      `RUN(stage(&call,&dev_${id},${id},${bytes},${dims.join(',')},${Number(writable)},${upload}));`,
     )
   }
+  if (scalar) {
+    decl.push('double *answer')
+    // The C return is now an integer status, even for index reductions.
+    delete rule.numberResult
+    rule.parameters.answer = { out: true }
+  }
+  const signature = `int nv_${name}(${decl.join(', ')})`
+  metadata['nv_' + name] = { kind, requires, name, scalar, rule }
+  if (sdk && requires.some((fn) => !sdk.has(fn))) continue
+  header.push(signature + ';')
+  emit('if (!current(ctx)) return INVALID;')
+  if (lap)
+    emit('if (!ctx->solver) CHECK(SOLVER,cusolverDnCreate(&ctx->solver));')
+  emit('Call call = {.ctx=ctx};')
+  emit('int status = 0;')
+  stage.forEach(emit)
+  const options = {
+    op,
+    short,
+    args,
+    type,
+    prefix,
+    real,
+    scalar,
+    emit,
+    device,
+    mixed,
+    complex,
+  }
+  if (lap) solver(options)
+  else blas(options)
+  source.push(
+    signature + ' {',
+    ...body,
+    'done:',
+    '    return complete(&call,status);',
+    '}',
+  )
 }
 if (!report) {
   mkdirSync('build', { recursive: true })

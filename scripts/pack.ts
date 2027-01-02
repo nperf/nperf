@@ -19,8 +19,9 @@ import { relocate } from './relocate.ts'
 import { providers, type Backend } from '../shared/backend.ts'
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
 const { name, version, type } = pkg
-const bindgen = JSON.parse(readFileSync('../../package.json', 'utf8'))
-  .devDependencies['@nperf/bindgen']
+// Public CPU plugins remain compatible with the released bindgen API.
+// Keep the workspace's development Git pin out of published peer ranges.
+const bindgen = '^0.1.3'
 const native = pkg.files ? [] : binaries(name)
 const host = name + '-' + process.platform + '-' + process.arch
 if (!pkg.files && !native.includes(host))

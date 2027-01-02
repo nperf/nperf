@@ -47,7 +47,11 @@ npm run test:packages
 
 ## Generating and checking coverage
 
-The build uses `generate.mjs` to map the shared signatures and bindgen rules to CUDA calls. Bindgen generates the Node-API wrappers, types and ABI metadata. `npm run coverage` with `NPERF_PROVIDERS=cuda` checks the actual exports on a GPU. It distinguishes numerical tests from smoke checks and records missing and restricted routines.
+The workspace pins [bindgen PR #2](https://github.com/nperf/bindgen/pull/2) until the new API is released. Bindgen analyzes `host.h` with the shared BLAS and LAPACK plugins. The CUDA generator reuses the resulting parameter types, directions and validation rules. After an OpenBLAS build, run `node host.mjs` in this directory to refresh the portable header or `node host.mjs --check` to check for drift. CUDA builds only need the checked-in header.
+
+Bindgen probes cuSOLVER declarations through Clang and reports unavailable optional adapters in `build/gpu/availability.json`. Its facade generates the JS calls, types and public ABI metadata together. BLAS returns scalar outputs directly. LAPACK preserves routine status codes and throws for backend failures.
+
+`npm run coverage` with `NPERF_PROVIDERS=cuda` checks the actual exports on a GPU. It distinguishes numerical tests from smoke checks and records missing and restricted routines.
 
 To update the symbol report without a GPU, build the shared plugins first with `npm run build -w @nperf/blas -w @nperf/lapack`, then run `npm run gaps -w @nperf/cuda`. CI passes `-- --check` to detect drift.
 
