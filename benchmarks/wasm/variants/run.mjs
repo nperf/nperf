@@ -1,6 +1,8 @@
 import puppeteer from 'puppeteer-core'
 import { createServer } from 'node:http'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { release, version } from 'node:os'
+import { execFileSync } from 'node:child_process'
 import { resolve, sep } from 'node:path'
 const root = resolve('site')
 const server = createServer((req, res) => {
@@ -71,12 +73,12 @@ try {
     page.on('pageerror', (err) => console.log(err.message.slice(0, 240)))
     await page.goto('http://127.0.0.1:' + server.address().port)
     const result = await page.evaluate(
-      ({ variant, smoke }) =>
+      ({ variant, smoke, coverage }) =>
         new Promise((resolve, reject) => {
           const worker = new Worker('./worker.js', { type: 'module' })
           const timeout = setTimeout(
             () => reject(Error('timeout')),
-            smoke ? 20000 : 160000,
+            coverage ? 120000 : smoke ? 20000 : 160000,
           )
           worker.onerror = (e) => reject(Error(e.message))
           worker.onmessage = ({ data }) => {
@@ -86,14 +88,49 @@ try {
               resolve(data.result)
             } else console.log(JSON.stringify(data))
           }
-          worker.postMessage({ variant, smoke })
+          worker.postMessage({ variant, smoke, coverage })
         }),
-      { variant, smoke: !!process.env.SMOKE },
+      { variant, smoke: !!process.env.SMOKE, coverage: !!process.env.COVERAGE },
     )
     if (variant === 'current') {
       console.log('Selected', ...requested)
       if (process.env.EXPECT && !requested.has(process.env.EXPECT))
         throw Error('Expected ' + process.env.EXPECT)
+    }
+    if (process.env.COVERAGE) {
+      if (variant !== 'current' && (requested.size !== 1 || !requested.has(variant)))
+        throw Error('Pinned variant did not load exactly ' + variant)
+      const dir = resolve(process.env.NPERF_COVERAGE_DIR ?? '../../../coverage-out')
+      mkdirSync(dir, { recursive: true })
+      const report = {
+        schema: 1, provider: 'openblas-wasm',
+        environment: {
+          platform: process.platform, arch: process.arch,
+          osVersion: process.platform === 'darwin'
+            ? execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()
+            : release(),
+          osBuild: process.platform === 'darwin'
+            ? execFileSync('sw_vers', ['-buildVersion'], { encoding: 'utf8' }).trim()
+            : version(),
+          runtime: await browser.version(), variant,
+          source: process.env.GITHUB_SHA ? 'CI' : 'local',
+          ...(process.env.GITHUB_JOB ? { job: process.env.GITHUB_JOB } : {}),
+          ...(process.env.NPERF_COVERAGE_CONTEXT ? { context: process.env.NPERF_COVERAGE_CONTEXT } : {}),
+          dirty: !!execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim(),
+          revision: process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+          packageVersion: JSON.parse(readFileSync('../../../packages/openblas-wasm/package.json')).version,
+        },
+        interfaces: result.coverage,
+      }
+      writeFileSync(resolve(dir, 'openblas-wasm-browser-' + variant + '.json'), JSON.stringify(report, null, 2) + '\n')
+      for (const [kind, record] of Object.entries(result.coverage)) {
+        const failed = record.evidence.filter((e) => !e.passed)
+        console.log(variant, kind, Object.fromEntries(Object.entries(record.states).map(([k, v]) => [k, v.length])), failed.length + ' failed tests')
+        for (const test of failed) console.error(test.name, test.error)
+        if (failed.length) process.exitCode = 1
+      }
+      await page.close()
+      continue
     }
     writeFileSync(
       (process.env.SMOKE ? 'smoke-' : 'result-') + variant + '.json',

@@ -1,8 +1,10 @@
 name: Test and benchmark
 on:
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -14,6 +16,7 @@ jobs:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-24.04"]' || '["ubuntu-24.04","ubuntu-24.04-arm","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     env:
+      NPERF_COVERAGE_CONTEXT: ${{ matrix.os }}
       MKL_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
       OPENBLAS_NUM_THREADS: 1
@@ -32,6 +35,7 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/lapack" rev-parse HEAD)" = 04b044e020a3560ccfa9988c8a80a1fb7083fc2e
           cmake -S "$RUNNER_TEMP/lapack" -B "$RUNNER_TEMP/build" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=ON -DCBLAS=ON -DLAPACKE=ON \
+            -DBUILD_DEPRECATED=ON -DLAPACKE_WITH_TMG=ON \
             -DCMAKE_INSTALL_PREFIX="$NETLIB_PREFIX" -DCMAKE_INSTALL_NAME_DIR="$NETLIB_PREFIX/lib" -DCMAKE_INSTALL_RPATH="$NETLIB_PREFIX/lib"
           cmake --build "$RUNNER_TEMP/build" --parallel 3
           cmake --install "$RUNNER_TEMP/build"
@@ -76,7 +80,37 @@ jobs:
           } >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run sync && git diff --exit-code
-      - run: npm test
+      - run: npm run build
+        id: build
+      - name: Record provider coverage
+        run: npm run coverage
+      - name: Test providers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:all
+      - name: Accelerate adapter regression tests
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.build.outcome == 'success' }}
+        run: bash test/repro/adapter.sh
+      - name: Direct Accelerate diagnostics
+        if: ${{ !cancelled() && runner.os == 'macOS' && steps.build.outcome == 'success' }}
+        # Raw kernels are expected to fail on affected versions. The actual
+        # public adapter and numerical suite above still gate the release.
+        continue-on-error: true
+        run: bash test/repro/run.sh coverage-out/accelerate-repro
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-cpu-${{ matrix.os }}
+          path: coverage-out/
+          if-no-files-found: warn
+      - if: runner.os == 'Linux' && runner.arch == 'X64'
+        name: Check CBLAS and LAPACKE coverage
+        run: |
+          revision=$(grep -oE 'OpenBLAS.git [0-9a-f]{40}' packages/openblas-wasm/Dockerfile | cut -d' ' -f2)
+          for file in CBLAS/include/cblas.h LAPACKE/include/lapacke.h; do
+            curl -fsSL --retry 3 --create-dirs -o "$RUNNER_TEMP/reference/$file" \
+              "https://raw.githubusercontent.com/OpenMathLib/OpenBLAS/$revision/lapack-netlib/$file"
+          done
+          node scripts/coverage.ts "$RUNNER_TEMP/reference" --check
       - if: github.event_name != 'workflow_dispatch'
         run: node scripts/run.ts package && npm run test:packages
       - if: github.event_name != 'workflow_dispatch'
@@ -153,4 +187,24 @@ jobs:
         with:
           name: verified-cpu
           path: release/cpu/
+          if-no-files-found: error
+
+  coverage:
+    needs: test
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-cpu-*
+          path: coverage-reports
+      - run: node scripts/coverage-snapshot.mjs coverage-reports coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-coverage-summary-cpu
+          path: coverage.json
           if-no-files-found: error

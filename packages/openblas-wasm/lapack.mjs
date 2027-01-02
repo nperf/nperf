@@ -1,11 +1,17 @@
 import { prepare, build } from './dist/index.js'
-import { lapacke } from './lapack/index.js'
+import { lapacke, extraPrecise } from './lapack/index.js'
 
 build(
   prepare({
     backend: 'wasm',
     headers: ['lapack-netlib/LAPACKE/include/lapacke.h'],
-    plugins: [lapacke],
+    // OpenBLAS needs XBLAS for these.
+    plugins: [
+      {
+        ...lapacke,
+        symbols: lapacke.symbols.filter((s) => !extraPrecise.test(s)),
+      },
+    ],
     libraryDirs: ['.'],
     link: ['openblas'],
   }),

@@ -1,7 +1,13 @@
-import { shortName } from '../scripts/dispatch.ts'
+import { shortName, single } from '../scripts/dispatch.ts'
 import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { lacks } from './availability.mjs'
+import { snapshot, readReports } from '../scripts/coverage-snapshot.mjs'
+import { reportedRestriction } from '../scripts/coverage-rules.mjs'
+import { inlineBlas } from './blas.mjs'
+import { examples } from './examples.mjs'
 import { routine } from '../scripts/reference.ts'
 const read = (path) => readFileSync(path, 'utf8')
 const json = (path) => JSON.parse(read(path))
@@ -9,23 +15,17 @@ const api = []
 for (const pkg of ['blas', 'lapack']) {
   for (const [, name, params, type] of read(
     'packages/' + pkg + '/api.d.ts',
-  ).matchAll(/export declare function (\w+)\(([^)]*)\): (\w+);/g)) {
+  ).matchAll(/export declare function (\w+)\((.*)\): (\w+);/g)) {
     if (!/^(cblas_|LAPACKE_)/.test(name)) continue
     const raw = { ...routine(name, params), pkg, type }
     api.push(raw)
     const short = shortName(name)
     if (!api.some((r) => r.name === short)) {
-      const mixed = ['dsdot', 'sdsdot'].includes(short)
+      const mixed = single.test(short)
       api.push({
         ...raw,
         name: short,
         alias: name,
-        group: pkg.toUpperCase() + ' · Short names',
-        summary:
-          raw.summary +
-          (mixed
-            ? ''
-            : ' Array precision selects the single or double precision routine.'),
         args: raw.args.map((p) => ({
           ...p,
           type: mixed
@@ -152,8 +152,36 @@ for (const v of vectors) {
     op: v.op + v.bits,
   })
 }
+// Short names list the routines they call, and those routines link back.
+for (const r of api) {
+  if (r.alias) {
+    r.calls = api
+      .filter((raw) => raw.pkg === r.pkg && !raw.alias && shortName(raw.name) === r.name)
+      .map((raw) => raw.name)
+    r.complex = r.calls.every((name) =>
+      /^(cblas_|LAPACKE_)(i?[cz]|sc|dz)/.test(name),
+    )
+    r.group = r.pkg.toUpperCase() + (r.complex ? ' · Complex numbers' : '')
+  } else if (r.pkg === 'blas' || r.pkg === 'lapack') r.short = shortName(r.name)
+}
+const coverage = process.env.NPERF_COVERAGE_DIR
+  ? snapshot(readReports(process.env.NPERF_COVERAGE_DIR))
+  : json('website/coverage.json')
+if (!Object.keys(coverage).length) throw Error('No provider coverage reports')
+const reported = { accelerate: {} }
+for (const r of api) {
+  const limitation = reportedRestriction(r.name, 'accelerate')
+  if (limitation) reported.accelerate[r.name] = limitation
+}
+// Everyday functions come before their complex versions.
+const packages = ['blas', 'lapack', 'fft', 'math']
+const place = (r) => (r.module ? packages.length : packages.indexOf(r.pkg))
 api.sort(
-  (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
+  (a, b) =>
+    place(a) - place(b) ||
+    !!a.complex - !!b.complex ||
+    a.group.localeCompare(b.group) ||
+    a.name.localeCompare(b.name),
 )
 const expected = ['blas','lapack'].reduce((total, pkg) => total + new Set(
   Array.from(read('packages/' + pkg + '/api.d.ts').matchAll(/export declare function (\w+)\(/g), m => m[1])
@@ -336,18 +364,102 @@ for (const s of suites) {
       throw Error(s.title + ' ' + op)
   }
 }
+// The first menu picks a machine and the second picks what to compare. The page
+// opens on the first suite.
+const menu = {
+  'Apple M2 Pro · JS vs Wasm vs native': [
+    'Apple M2 Pro',
+    'JavaScript, Wasm and native',
+    'js-wasm-native',
+  ],
+  'Apple M2 Pro · Native': ['Apple M2 Pro', 'Native libraries', 'm2-native'],
+  'Apple M2 Pro · Browser vs Node': [
+    'Apple M2 Pro',
+    'Browser and Node',
+    'browser-node',
+  ],
+  'Apple M2 Pro · Wasm vs native': [
+    'Apple M2 Pro',
+    'Wasm builds and native',
+    'wasm-builds',
+  ],
+  'Vectors · Accelerate': ['Apple M2 Pro', 'Vector math · Accelerate'],
+  'Vectors · Highway Wasm': ['Apple M2 Pro', 'Vector math · Browser Wasm'],
+  'API · Accelerate': ['Apple M2 Pro', 'nperf functions · Accelerate'],
+  'API · Browser Wasm': ['Apple M2 Pro', 'nperf functions · Browser Wasm'],
+  'AMD EPYC 9V74 · Native': [
+    'AMD EPYC 9V74',
+    'Native libraries',
+    'epyc-native',
+  ],
+  'AMD EPYC 9V74 · AOCL vs OpenBLAS': [
+    'AMD EPYC 9V74',
+    'AOCL and OpenBLAS',
+    'aocl-openblas',
+  ],
+  'Vectors · VML + AOCL-LibM': [
+    'AMD EPYC 7763',
+    'Vector math · VML and AOCL-LibM',
+  ],
+  'Intel Xeon 6973P-C · Native': [
+    'Intel Xeon 6973P-C',
+    'Native libraries',
+    'xeon-native',
+  ],
+  'API · Intel oneMKL': ['Intel Xeon 6975P-C', 'nperf functions · oneMKL'],
+  'API · AMD AOCL': ['Intel Xeon 6975P-C', 'nperf functions · AOCL'],
+  'Neoverse N2 · ArmPL vs OpenBLAS': [
+    'Arm Neoverse N2',
+    'ArmPL and OpenBLAS',
+    'armpl-openblas',
+  ],
+}
+const titles = Object.keys(menu)
+for (const s of suites) {
+  if (!menu[s.title]) throw Error('Missing menu entry: ' + s.title)
+  const [machine, compare, route] = menu[s.title]
+  Object.assign(s, { machine, compare, route: s.route ?? s.vector ?? route })
+}
+suites.sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title))
+if (new Set(suites.map((s) => s.route)).size !== titles.length)
+  throw Error('Every suite needs its own route')
+// The benchmark view links to vector routines before the reference loads.
+const vectorRoutines = api
+  .filter((r) => r.op)
+  .map(({ name, op, pkg }) => ({ name, op, pkg }))
 const version = json('packages/blas/package.json').version
+// A script rather than JSON, so the page also works from the file system.
+const reference =
+  'globalThis.nperfApi=' +
+  JSON.stringify(api) +
+  '\nglobalThis.apiData=' +
+  JSON.stringify({ coverage, reported, lacks, examples }) +
+  '\n'
 const file = read('website/index.html')
   .replace('/*STYLE*/', () => read('website/style.css'))
   .replace('/*DATA*/', () =>
-    JSON.stringify({ api, suites, version }).replaceAll('<', '\\u003c'),
+    JSON.stringify({
+      // Keeps a cached script from an earlier version off this page.
+      reference: createHash('sha256').update(reference).digest('hex').slice(0, 8),
+      vectorRoutines,
+      suites,
+      version,
+    }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
+  .replace('/*REFERENCE*/', () =>
+    read('website/coverage-view.mjs').replace(/^export /gm, '') + '\n' +
+    read('website/reference.js'),
+  )
+  .replace('/*SPHERE*/', () => read('website/sphere.js'))
+  .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })
 writeFileSync('docs/index.html', file)
+writeFileSync('docs/api.js', reference)
+copyFileSync('website/preview.png', 'docs/preview.png')
 console.log(
   api.length,
   'routines and',
   suites.length,
-  'benchmark suites in docs/index.html',
+  'benchmark suites in docs/',
 )

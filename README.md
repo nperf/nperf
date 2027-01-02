@@ -1,15 +1,20 @@
-# nperf
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/logo-dark.svg">
+    <img src="website/logo.svg" alt="nperf" height="72">
+  </picture>
+</h1>
 
-Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.4.0 covers all 144 numerical CBLAS entry points and 1,046 LAPACKE routines, including complex operations.
+Low-level BLAS, LAPACK, FFT and vector math for Node.js and browsers. Version 0.5.0 covers all 144 numerical CBLAS entry points and all 1,265 numerical LAPACKE routines, including complex operations. OpenBLAS, Netlib, Accelerate, MKL and openblas-wasm each have at least 1,181 of the LAPACKE routines. See [provider availability](packages/lapack/README.md#provider-availability).
 
 ```sh
 npm install @nperf/blas @nperf/openblas
 ```
 
 ```js
-import { cblas_ddot } from '@nperf/blas'
+import { dot } from '@nperf/blas'
 const x = new Float64Array([3, 4])
-console.log(cblas_ddot(2, x, 1, x, 1)) // 25
+console.log(dot(2, x, 1, x, 1)) // 25
 ```
 
 | Provider | [BLAS](packages/blas) | [LAPACK](packages/lapack) | [FFT](packages/fft) |
@@ -41,9 +46,9 @@ console.log(c) // [14, 32]
 
 With `RowMajor` (101), a dense leading dimension is the stride between rows. With `ColMajor` (102), it is the stride between columns. Include any padding. LAPACK solvers overwrite their inputs, so copy arrays you need to keep and check the returned status.
 
-[API reference](https://nperf.github.io/nperf/#api) · [Interactive benchmarks](https://nperf.github.io/nperf/)
+[API reference](https://nperf.github.io/nperf/#api) · [Interactive benchmarks](https://nperf.github.io/nperf/#benchmarks)
 
-Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs/index.html`.
+Hover over a routine in VS Code to see its parameters and return value. The BLAS and LAPACK entries link to the corresponding Netlib routines. Run `npm run docs` to rebuild the offline site in `docs`. The page embeds two routines from OpenBLAS Wasm. To update them, build [packages/openblas-wasm](packages/openblas-wasm/README.md#development) first.
 
 ### Vector math
 
@@ -91,16 +96,58 @@ Each API selects the first installed compatible CPU provider in table order. CUD
 
 The reference is the `lapack-netlib` tree at the OpenBLAS revision pinned in [the Wasm build](packages/openblas-wasm/Dockerfile). Run `node scripts/coverage.ts path/to/lapack-netlib --missing` after building the plugins to compare the exports with the headers. Omit `--missing` for totals or use `--csv coverage.csv` for one row per symbol.
 
+
+### Provider conformance
+
+Binding coverage is not numerical coverage. After building your installed providers, run:
+
+```sh
+npm run coverage
+# Or choose providers and a report directory:
+NPERF_PROVIDERS=accelerate,openblas NPERF_COVERAGE_DIR=coverage-out npm run coverage
+# One already-built provider:
+node scripts/coverage.ts --provider accelerate coverage-out/accelerate.json
+```
+
+The reports contain the actual exported CBLAS and LAPACKE symbols, OS/build, architecture,
+runtime, revision, linked library identities, and per-test evidence. States are:
+
+- **Verified** — exercised by passing numerical conformance tests with no identified restrictions in the report. This does not certify every parameter, layout or version.
+- **Available** — exported, but not exercised by a passing numerical test. Minimal ABI and invalid-buffer smoke tests do not count as numerical verification.
+- **Restricted** — documented limitations or involvement in a failed conformance check. A failing multi-routine test is not proof that each participating routine is defective.
+- **Missing** — not exposed by the measured provider build.
+
+CI uploads raw reports even when conformance fails, and the optional-provider workflow measures
+each of the four pinned browser Wasm binaries separately. The automatically selected Node Wasm
+build is a separate environment. FFT and vector math are not part of this CBLAS/LAPACKE inventory.
+
+The API reference uses the checked-in [coverage snapshot](website/coverage.json) of measured
+environments, rather than treating an exported declaration as verified. To refresh it from the
+raw JSON artifacts (including nested directories), run:
+
+```sh
+node scripts/coverage-snapshot.mjs coverage-out
+npm run docs
+```
+
+The release workflow produces a combined `provider-coverage-reference` artifact containing
+the snapshot and generated reference. Unmeasured providers are not marked verified; mixed
+results across builds or precision variants remain restricted. Local reports are identified as
+such and do not imply CI success.
+
+See [Accelerate diagnostics](test/repro/README.md) for reproducing the open numerical
+correctness issue independently of nperf and bindgen.
+
 | Interface | Implemented | Reference | Scope |
 | --- | ---: | ---: | --- |
 | CBLAS | 144 | 144 | Numerical entry points, excluding the variadic error handler |
-| LAPACKE | 1046 | 1265 | Numerical routines, excluding explicit `_work` and administrative APIs |
+| LAPACKE | 1265 | 1265 | Numerical routines, excluding explicit `_work` and administrative APIs |
 
 The two CABS1 adapters use a one-element complex ASUM. Other CBLAS operations bind the provider directly. The LAPACKE count includes each precision separately. Some modes are restricted, and complex arrays use adjacent real and imaginary values. See [BLAS](packages/blas/README.md) and [LAPACK](packages/lapack/README.md).
 
-Bindgen 0.1.2 checks dimensions, flags and input values before calling native or Wasm routines. For provider availability, append `--symbols provider=path-to-nm-output` for each library and optionally `--accelerate path-to-sdk-lapack.h`. Use defined text symbols from `nm`. The CSV separates declared coverage from symbol availability. An exported symbol alone cannot establish compatibility.
+Bindgen 0.1.3 checks dimensions, flags and input values before calling native or Wasm routines. For provider availability, append `--symbols provider=path-to-nm-output` for each library and optionally `--accelerate path-to-sdk-lapack.h`. Use defined text symbols from `nm`. The CSV separates declared coverage from symbol availability. An exported symbol alone cannot establish compatibility.
 
-To extend the supported set, add a shape and its allowed flags in the API plugin and update the routine documentation in `scripts/reference.ts`. Build the plugins and OpenBLAS. Refresh declarations with `npm run sync -- lapack packages/openblas/build/lapack/index.d.ts` or the corresponding BLAS command. On macOS, regenerate the Accelerate declarations and layout adapters with `node scripts/accelerate.ts` before rebuilding the providers. The generator reads the OpenBLAS ABI and the Apple SDK to obtain argument order and workspace queries. Review the workspace rules for each new routine. The conformance suites exercise every generated binding and reject undersized arrays.
+To extend the supported set, add a shape and its allowed flags in the API plugin and update the routine documentation in `scripts/reference.ts`. Build the plugins and OpenBLAS. Refresh BLAS declarations with `npm run sync -- blas packages/openblas/build/blas/index.d.ts`. LAPACK declarations combine several providers. See [packages/lapack](packages/lapack/README.md). On macOS, regenerate the Accelerate declarations and layout adapters with `node scripts/accelerate.ts` before rebuilding the providers. The generator reads the OpenBLAS ABI and the Apple SDK to obtain argument order and workspace queries. Review the workspace rules for each new routine. The conformance suites exercise every generated binding and reject undersized arrays.
 
 ## Development
 

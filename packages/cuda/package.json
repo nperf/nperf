@@ -1,6 +1,6 @@
 {
   "name": "@nperf/cuda",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -16,8 +16,8 @@
     "bench": "node bench.js"
   },
   "devDependencies": {
-    "@nperf/blas": "^0.4.0",
-    "@nperf/lapack": "^0.4.0",
-    "@nperf/fft": "^0.4.0"
+    "@nperf/blas": "^0.5.0",
+    "@nperf/lapack": "^0.5.0",
+    "@nperf/fft": "^0.5.0"
   }
 }

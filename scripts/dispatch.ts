@@ -12,9 +12,30 @@ const constants = {
   Right: 142,
 }
 
+// These have one precision, convert between two, or take no array to dispatch on.
+export const single =
+  /^(dsdot|sdsdot|ds(gesv|posv)|zc(gesv|posv)|[sdcz]lag2[sdcz]|ztrsyl3|[sd](lamch|lapy[23]))$/
+
+// Callback types contain commas, so split only outside parentheses.
+export function parameters(signature: string) {
+  const out: { arg: string; type: string }[] = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i <= signature.length; i++) {
+    if (signature[i] === '(') depth++
+    if (signature[i] === ')') depth--
+    if (i < signature.length && (depth || signature[i] !== ',')) continue
+    const pair = signature.slice(start, i).trim()
+    const colon = pair.indexOf(': ')
+    out.push({ arg: pair.slice(0, colon), type: pair.slice(colon + 2) })
+    start = i + 1
+  }
+  return out
+}
+
 export function shortName(name: string) {
   const id = name.replace(/^(cblas_|LAPACKE_)/, '')
-  if (id === 'dsdot' || id === 'sdsdot') return id
+  if (single.test(id)) return id
   if (/^i[cz]amax$/.test(id)) return 'icamax'
   if (/^(sc|dz)(asum|nrm2)$/.test(id)) return 'c' + id.slice(2)
   if (id === 'csscal' || id === 'zdscal') return 'crscal'
@@ -34,7 +55,7 @@ export function dispatch(kind: string, types: string) {
   }
   const pairs = new Map<string, string[]>()
   for (const [, comment, raw, sig, result] of types.matchAll(
-    /(\/\*\*[\s\S]*?\*\/\n)export declare function (\w+)\(([^)]*)\): (\w+);/g,
+    /(\/\*\*[\s\S]*?\*\/\n)export declare function (\w+)\((.*)\): (\w+);/g,
   )) {
     const name = shortName(raw)
     declarations +=
@@ -54,17 +75,15 @@ export function dispatch(kind: string, types: string) {
     if (pair.length > 2) throw Error('Ambiguous precision dispatch for ' + name)
     const [first, second] = pair
     if (!second) {
-      if (!['dsdot', 'sdsdot'].includes(name))
+      if (!single.test(name))
         throw Error('Missing precision for ' + name)
       js += 'export { ' + first + ' as ' + name + ' }\n'
       continue
     }
-    const sig = types
-      .split('function ' + first + '(')[1]
-      .split(')')[0]
-      .split(', ')
-    const args = sig.map((a) => a.split(':')[0]).join(', ')
-    const input = sig.find((a) => a.endsWith('Float32Array'))!.split(':')[0]
+    const line = types.split('function ' + first + '(')[1].split('\n')[0]
+    const sig = parameters(line.slice(0, line.lastIndexOf('): ')))
+    const args = sig.map((p) => p.arg).join(', ')
+    const input = sig.find((p) => p.type === 'Float32Array')!.arg
     js +=
       'export function ' +
       name +

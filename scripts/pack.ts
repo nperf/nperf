@@ -63,6 +63,12 @@ function pack(
       {
         type,
         version,
+        // npm provenance requires the repository that runs the release.
+        repository: {
+          type: 'git',
+          url: 'git+https://github.com/nperf/nperf.git',
+          directory: 'packages/' + name.split('/')[1],
+        },
         publishConfig: { access: 'public' },
         ...manifest,
         ...runtime,
@@ -80,6 +86,11 @@ function pack(
     { cwd: dir, stdio: 'inherit' },
   )
 }
+const metadata = Object.fromEntries(
+  Object.entries(pkg.exports as Record<string, string>).filter(([key]) =>
+    key.endsWith('/abi'),
+  ),
+)
 try {
   if (name === '@nperf/math') {
     const { exports, dependencies, peerDependencies, peerDependenciesMeta } =
@@ -89,7 +100,12 @@ try {
       [...pkg.files, 'README.md'],
     )
   } else if (name.endsWith('-wasm')) {
-    pack({ name, exports: pkg.exports }, [...pkg.files, 'README.md'])
+    pack(
+      { name, exports: pkg.exports },
+      [...pkg.files, 'README.md'],
+      undefined,
+      metadata,
+    )
   } else if (pkg.files) {
     pack(
       {
@@ -140,11 +156,6 @@ try {
         'index.js',
         ...files.flatMap((dir) => [dir + '/bindings.node', dir + '/index.js']),
       ],
-    )
-    const metadata = Object.fromEntries(
-      Object.entries(pkg.exports as Record<string, string>).filter(([key]) =>
-        key.endsWith('/abi'),
-      ),
     )
     pack(
       {

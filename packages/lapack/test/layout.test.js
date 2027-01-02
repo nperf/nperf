@@ -1,16 +1,21 @@
+import { backend } from '@nperf/lapack'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ColMajor, gesv, gesdd, backend } from '@nperf/lapack'
+import { ColMajor, gesv, gesdd } from '@nperf/lapack'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' column-major multiple right-hand sides and thin SVD',
-    { skip: backend === 'cuda' },
     () => {
       const a = T.of(3, 1, 77, 2, 4)
       const b = T.of(12, 14, 77, 10, 5)
       const piv = new Int32Array(2)
       assert.throws(() => gesv(ColMajor, 2, 1, a, 3, piv, b, 1))
       assert.throws(() => gesv(ColMajor, 2, 2, a, 3, piv, b, 4))
+      if (backend === 'cuda') {
+        assert.throws(() => gesv(ColMajor, 2, 2, a, 3, piv, b, 3), /row-major/)
+        assert.equal(gesv(RowMajor, 2, 2, a, 3, piv, b, 3), 0)
+        return
+      }
       assert.equal(gesv(ColMajor, 2, 2, a, 3, piv, b, 3), 0)
       for (const [i, t] of [2, 3, 77, 3, 0.5].entries())
         assert.ok(Math.abs(b[i] - t) < 1e-5)
@@ -45,13 +50,12 @@ import { cgesv, cheev, RowMajor, syev, gesvd, sbgvd } from '@nperf/lapack'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' complex dispatch, eigenvalues only and full SVD',
-    { skip: backend === 'cuda' },
     () => {
       const b = T.of(0, 2)
-      assert.equal(
-        cgesv(RowMajor, 1, 1, T.of(1, 1), 1, new Int32Array(1), b, 1),
-        0,
-      )
+      const run = () => cgesv(RowMajor, 1, 1, T.of(1, 1), 1, new Int32Array(1), b, 1)
+      if (backend === 'cuda')
+        return assert.throws(run, /cuda does not implement/)
+      assert.equal(run(), 0)
       // A complex solve can round even when the exact solution is 1 + i.
       const epsilon = T === Float32Array ? 2 ** -23 : Number.EPSILON
       for (const component of b) assert.ok(Math.abs(component - 1) <= 4 * epsilon)

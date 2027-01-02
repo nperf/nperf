@@ -1,6 +1,9 @@
 name: Optional numerical providers
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -13,9 +16,14 @@ jobs:
           - { name: armpl, os: ubuntu-24.04-arm }
           - { name: openblas-wasm, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    # Without cached layers the Wasm build compiles OpenBLAS six times.
+    timeout-minutes: 90
     env:
       PROVIDER: ${{ matrix.name }}
+      NPERF_COVERAGE_CONTEXT: ${{ matrix.name }}
       NPERF_PROVIDERS: ${{ matrix.name == 'openblas-wasm' && 'openblas-wasm,pocketfft-wasm' || format('openblas,fftw,{0}', matrix.name) }}
       OPENBLAS_NUM_THREADS: 1
       OMP_NUM_THREADS: 1
@@ -47,7 +55,45 @@ jobs:
           root="$RUNNER_TEMP/vendor/opt/arm/arm-performance-libraries"
           echo "ARMPL_DIR=$root" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$root/lib" >> "$GITHUB_ENV"
-      - run: npm test && node scripts/run.ts package && npm run test:packages
+      - if: matrix.name == 'openblas-wasm'
+        name: Reuse compiled Wasm layers from GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # The default builder cannot export a registry cache with every layer.
+          docker buildx create --use --driver docker-container
+          echo "NPERF_DOCKER_CACHE=ghcr.io/$GITHUB_REPOSITORY/wasm-build-cache" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "NPERF_DOCKER_CACHE_PUSH=1" >> "$GITHUB_ENV"
+          fi
+      - run: npm run build
+        id: build
+      - name: Record provider coverage
+        run: npm run coverage
+      - name: Test providers
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run test:all
+      - name: Record all four browser Wasm variants
+        if: ${{ !cancelled() && matrix.name == 'openblas-wasm' && steps.build.outcome == 'success' }}
+        working-directory: benchmarks/wasm/variants
+        run: |
+          npm install --prefix "$PWD" --no-save --package-lock=false puppeteer-core@26.3.0
+          node prepare.mjs
+          export COVERAGE=1 CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          status=0
+          for variant in 1-0 1-1 4-0 4-1; do
+            node run.mjs "$variant" || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-optional-${{ matrix.name }}
+          path: coverage-out/
+          if-no-files-found: warn
+      - run: node scripts/run.ts package && npm run test:packages
       - if: matrix.name != 'openblas-wasm'
         run: npm run release:assemble -- --"$PROVIDER" release
       - name: Benchmark native CPU providers
@@ -75,4 +121,24 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: release/nperf-${{ matrix.name == 'openblas-wasm' && '*-wasm' || matrix.name }}-*.tgz
+          if-no-files-found: error
+
+  coverage:
+    needs: provider
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-optional-*
+          path: coverage-reports
+      - run: node scripts/coverage-snapshot.mjs coverage-reports coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-coverage-summary-optional
+          path: coverage.json
           if-no-files-found: error

@@ -1,6 +1,6 @@
 {
   "name": "@nperf/blas",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "private": true,
   "exports": {
@@ -32,15 +32,15 @@
     "bench": "node benchmarks/run.js"
   },
   "peerDependencies": {
-    "@nperf/accelerate": "^0.4.0",
-    "@nperf/openblas": "^0.4.0",
-    "@nperf/mkl": "^0.4.0",
-    "@nperf/blis": "^0.4.0",
-    "@nperf/cuda": "^0.4.0",
-    "@nperf/netlib": "^0.4.0",
-    "@nperf/aocl": "^0.4.0",
-    "@nperf/armpl": "^0.4.0",
-    "@nperf/openblas-wasm": "^0.4.0"
+    "@nperf/accelerate": "^0.5.0",
+    "@nperf/openblas": "^0.5.0",
+    "@nperf/mkl": "^0.5.0",
+    "@nperf/blis": "^0.5.0",
+    "@nperf/cuda": "^0.5.0",
+    "@nperf/netlib": "^0.5.0",
+    "@nperf/aocl": "^0.5.0",
+    "@nperf/armpl": "^0.5.0",
+    "@nperf/openblas-wasm": "^0.5.0"
   },
   "peerDependenciesMeta": {
     "@nperf/accelerate": {

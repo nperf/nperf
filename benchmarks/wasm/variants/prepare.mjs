@@ -17,6 +17,21 @@ for (const kind of ['blas', 'lapack'])
     site + 'test-' + kind + '.js',
     nodeModules(read(packages + kind + '/test/conformance.js')),
   )
+for (const name of ['expert.js', 'optional.js'])
+  writeFileSync(
+    site + name,
+    nodeModules(read(packages + 'lapack/test/' + name)),
+  )
+
+// Portable coverage collector and the full declared symbol inventory.
+for (const name of ['coverage-evidence.mjs', 'coverage-rules.mjs', 'accelerate-policy.mjs'])
+  copyFileSync(root + 'scripts/' + name, site + name)
+const symbols = Object.fromEntries(['blas', 'lapack'].map((kind) => [
+  kind, Array.from(read(packages + kind + '/api.d.ts').matchAll(
+    /^export declare function ((?:cblas_|LAPACKE_)\w+)\(/gm,
+  ), (m) => m[1]),
+]))
+writeFileSync(site + 'symbols.json', JSON.stringify(symbols))
 
 // 'current' exercises the package selector. The other cases pin a binary.
 for (const key of ['current', '1-0', '1-1', '4-0', '4-1']) {
@@ -31,10 +46,10 @@ for (const key of ['current', '1-0', '1-1', '4-0', '4-1']) {
     if (key === 'current')
       copyFileSync(src + 'module.mjs', target + 'module.mjs')
     else {
-      copyFileSync(src + 'module.mjs', target + 'select.mjs')
+      copyFileSync(packages + 'openblas-wasm/select.mjs', target + 'select.mjs')
       writeFileSync(
         target + 'module.mjs',
-        `import init from './select.mjs'\nexport default () => init(${key[0] === '4'},${key[2] === '1'})\n`,
+        `import init from './select.mjs'\nexport default () => init(${key[0] === '4'},${key[2] === '1'},true)\n`,
       )
     }
     for (const id of key === 'current' ? ['1-0', '1-1', '4-0', '4-1'] : [key])

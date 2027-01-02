@@ -2,13 +2,15 @@ import { vector } from '../../shared/vector.ts'
 import { defineLibrary } from '@nperf/bindgen'
 import { fftLibrary } from '@nperf/fft/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { lapacke } from '@nperf/lapack/bindgen'
+import { available } from '../../shared/lapack.ts'
 
 if (process.platform !== 'darwin') throw Error('Accelerate requires macOS')
 const options = {
   frameworks: ['Accelerate'],
   defines: ['ACCELERATE_NEW_LAPACK'],
 }
+
+const lapack = { ...options, headers: ['lapack.h'], sources: ['lapack.c'] }
 
 export default [
   defineLibrary({
@@ -17,13 +19,7 @@ export default [
     headers: ['blas.h'],
     plugins: [cblas],
   }),
-  defineLibrary({
-    ...options,
-    name: 'lapack',
-    headers: ['lapack.h'],
-    sources: ['lapack.c'],
-    plugins: [lapacke],
-  }),
+  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(import.meta.dirname, lapack)] }),
   defineLibrary({ ...fftLibrary, ...options }),
   defineLibrary({
     ...options,

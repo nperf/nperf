@@ -2,7 +2,7 @@ import { vector } from '../../shared/vector.ts'
 import { existsSync } from 'node:fs'
 import { defineLibrary } from '@nperf/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { lapacke } from '@nperf/lapack/bindgen'
+import { available } from '../../shared/lapack.ts'
 import { fftLibrary } from '@nperf/fft/bindgen'
 import { mkl } from '../../shared/native.ts'
 
@@ -24,6 +24,7 @@ const options = {
   libraryDirs,
   link,
 }
+const lapack = { ...options, headers: ['lapack.h'] }
 export default [
   defineLibrary({
     ...options,
@@ -32,10 +33,10 @@ export default [
     plugins: [cblas],
   }),
   defineLibrary({
-    ...options,
+    ...lapack,
     name: 'lapack',
-    headers: ['lapack.h'],
-    plugins: [lapacke],
+    sources: ['lapack.c'],
+    plugins: [available(import.meta.dirname, { ...lapack, sources: ['lapack.c'] })],
   }),
   defineLibrary({ ...options, ...fftLibrary }),
   defineLibrary({

@@ -58,7 +58,6 @@ export function backend(
 // Resolve the public exports once, retaining direct function identities.
 // A partial provider must never silently dispatch an unsupported call to another provider.
 export function surface(name: Backend, kind: Capability, api: object) {
-  if (name !== 'cuda') return api
   return new Proxy(api, {
     get(target, key) {
       return (

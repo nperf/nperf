@@ -15,7 +15,9 @@ console.log(rhs) // [2, 3]
 
 Run `npm test` from the [workspace root](../../README.md). After building, use `npm test -w @nperf/accelerate` for this provider.
 
-Requires macOS 13.3 or later and the Accelerate SDK. The LAPACK adapter passes column-major arrays directly to Accelerate. It packs logical row-major elements into column-major scratch storage and queries workspace sizes. No OpenBLAS installation is required.
+Requires macOS 13.3 or later and the Accelerate SDK. The `trsyl3` routines need macOS 15 at runtime and an SDK for macOS 15 or later to build. They return -1010 on earlier versions. The LAPACK adapter passes column-major arrays directly to Accelerate. It packs logical row-major elements into column-major scratch storage and queries workspace sizes. No OpenBLAS installation is required.
+
+For [issue #1](https://github.com/nperf/nperf/issues/1), Accelerate returned silent incorrect results on macOS 26.7.3 in six complex-double routines: `zgejsv`, `zgesvj`, `zhetri2x`, `zhetrf_aa_2stage`, `zhetrs_aa_2stage`, and `zhesv_aa_2stage`. Until earlier OS versions are verified, these routines require **macOS 27.3 or later** (the observed-good baseline). On earlier systems they return -1010 before changing any buffers. The status convention is the same as the existing `trsyl3` runtime restriction. The affected `zlassq` routine instead computes the scaled sum of squares over the real and imaginary components using Accelerate's double-precision `dlassq`. No alternate provider is selected silently. Direct diagnostic results and public adapter restrictions are tracked separately.
 
 ## FFT
 

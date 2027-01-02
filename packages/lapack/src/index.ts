@@ -62,6 +62,39 @@ const flags: Record<string, string> = {
   compq: 'INV',
   type: 'GLUH',
 }
+// Flags whose meaning depends on the routine.
+const jobs = { jobu1: 'YN', jobu2: 'YN', jobv1t: 'YN', jobv2t: 'YN' }
+const special: Record<string, Record<string, string>> = {
+  gees: { jobvs: 'VN', sort: 'NS' },
+  geesx: { jobvs: 'VN', sort: 'NS' },
+  gges: { jobvsl: 'VN', jobvsr: 'VN', sort: 'NS' },
+  gges3: { jobvsl: 'VN', jobvsr: 'VN', sort: 'NS' },
+  ggesx: { jobvsl: 'VN', jobvsr: 'VN', sort: 'NS' },
+  // jobt T would need both U and V as workspace, which LAPACKE does not always pass.
+  gejsv: {
+    joba: 'CEFGAR',
+    jobu: 'UFN',
+    jobv: 'VJN',
+    jobr: 'NR',
+    jobt: 'N',
+    jobp: 'NP',
+  },
+  gesvj: { joba: 'GUL', jobu: 'UCN', jobv: 'VAN' },
+  gesvdq: { joba: 'HAME', jobp: 'NP', jobr: 'NT', jobu: 'SAURFN', jobv: 'VARN' },
+  hsein: { job: 'RLB', eigsrc: 'QN', initv: 'NU' },
+  tgsja: { jobu: 'UIN', jobv: 'VIN', jobq: 'QIN' },
+  bbcsd: { ...jobs, trans: 'NT' },
+  orbdb: { trans: 'NT', signs: 'DO' },
+  unbdb: { trans: 'NT', signs: 'DO' },
+  orcsd: { ...jobs, trans: 'NT', signs: 'DO' },
+  uncsd: { ...jobs, trans: 'NT', signs: 'DO' },
+  orcsd2by1: jobs,
+  uncsd2by1: jobs,
+  lamch: { cmach: 'ESBPNRMULO' },
+  latms: { dist: 'USN', sym: 'NSHP', pack: 'NULCRBQZ' },
+  gecxx: { fact: 'PCX', usesd: 'NRCA' },
+  gesvdmr3: { jobu: 'VN', jobvt: 'VN' },
+}
 const families = new Map<
   string,
   { family: string; buffers: Shape; checks?: Checks }
@@ -237,7 +270,7 @@ add(
   ],
 )
 add('lasrt', { d: diag }, 'sd')
-add('laset', { a }, 'sd')
+add('laset', { a })
 add('lascl', { a })
 const ev = { w: diag, z: matrix('n', 'n', 'ldz') }
 const selection = { ...ev, m: vector(1) }
@@ -415,9 +448,12 @@ add(
   'gemqrt',
   { v: matrix(order, 'k', 'ldv'), t: matrix('nb', 'k', 'ldt'), c },
   'sdcz',
+  // Some row-major wrappers reuse the row strides for the converted matrices.
   [
     ['nb', '<=', 'k'],
     ['k', '<=', order],
+    [choose('layout', 101, order, 1), '<=', 'ldv'],
+    [choose('layout', 101, 'm', 1), '<=', 'ldc'],
   ],
 )
 add('lacp2', pairs, 'cz')
@@ -706,10 +742,23 @@ add(
   bounds,
 )
 
-const validators = new Map<string, { name: string; args: string[] }>()
+const validators = new Map<
+  string,
+  { name: string; args: string[]; typed?: boolean }[]
+>()
+function addValidator(
+  op: string,
+  validator: { name: string; args: string[]; typed?: boolean },
+) {
+  validators.set(op, [...(validators.get(op) ?? []), validator])
+}
 function validate(names: string, name: string, ...args: string[]) {
   for (const op of names.split(' '))
-    validators.set(op, { name: 'np_' + name, args })
+    addValidator(op, { name: 'np_' + name, args })
+}
+// Predicates that read floating-point buffers have one variant per precision.
+function validateTyped(op: string, name: string, ...args: string[]) {
+  addValidator(op, { name: 'np_' + name + '_', args, typed: true })
 }
 for (const [p, s, h] of [
   ['sdcz', 'sy', 'sp'],
@@ -754,14 +803,25 @@ const rfpRank = {
 }
 add('sfrk', rfpRank, 'sd')
 add('hfrk', rfpRank, 'cz')
+// LAPACKE sizes A by n even when it has order m on the left. The NaN check then
+// reads n(n + 1)/2 entries, and row-major conversion only works when m equals n.
+const tfsmOrder: Size = { max: [order, 'n'] }
 add(
   'tfsm',
   {
-    a: vector({ divide: [{ multiply: [order, { add: [order, 1] }] }, 2] }),
+    a: vector({
+      divide: [{ multiply: [tfsmOrder, { add: [tfsmOrder, 1] }] }, 2],
+    }),
     b: pairs.b,
   },
-  'sd',
+  'sdcz',
+  [
+    [choose('layout', 101, order, 'n'), '<=', 'n'],
+    [choose('layout', 101, 'n', order), '<=', order],
+  ],
 )
+add('syr', { ...square, x: { count: 'n', stride: 'incx' } }, 'cz')
+add('larfx', { v: vector(order), c, work: vector(choose('side', 'L', 'n', 'm')) })
 add('gbbrd', {
   ab: compact,
   d: vector(rank),
@@ -825,9 +885,322 @@ add(
 add('disna', { d: vector(rank), sep: vector(rank) }, 'sd')
 add('gebak', { scale: diag, v: matrix('n', 'm', 'ldv') }, 'sdcz', indices)
 add('ggbak', { ...scales, v: matrix('n', 'm', 'ldv') }, 'sdcz', indices)
+// Schur drivers. The selector chooses which eigenvalues to move to the front.
+for (const complex of [false, true]) {
+  const p = complex ? 'cz' : 'sd'
+  const sdim = one
+  const schurForm = {
+    ...square,
+    sdim,
+    ...(complex ? { w: diag } : { wr: diag, wi: diag }),
+    vs: vectors('jobvs', 'ldvs'),
+  }
+  const pair = {
+    ...generalized,
+    sdim,
+    beta: diag,
+    ...(complex ? { alpha: diag } : { alphar: diag, alphai: diag }),
+    vsl: vectors('jobvsl', 'ldvsl'),
+    vsr: vectors('jobvsr', 'ldvsr'),
+  }
+  add('gees', schurForm, p)
+  add('geesx', { ...schurForm, rconde: one, rcondv: one }, p)
+  add('gges gges3', pair, p)
+  add('ggesx', { ...pair, rconde: vector(2), rcondv: vector(2) }, p)
+}
+validate('gees', 'selector', 'sort', 'select')
+validate('geesx', 'cluster', 'sort', 'select', 'sense')
+validate('gges gges3', 'selector', 'sort', 'selctg')
+validate('ggesx', 'cluster', 'sort', 'selctg', 'sense')
+
+const tall: Checks = [['n', '<=', 'm']]
+add(
+  'gejsv',
+  {
+    a,
+    sva: diag,
+    u: matrix(
+      choose('jobu', 'N', 1, 'm'),
+      choose('jobu', 'N', 1, choose('jobu', 'F', 'm', 'n')),
+      'ldu',
+    ),
+    v: matrix(
+      choose('jobv', 'N', 1, 'n'),
+      choose('jobv', 'N', 1, 'n'),
+      'ldv',
+    ),
+    stat: vector(7),
+    istat: vector(3),
+  },
+  'sdcz',
+  tall,
+)
+add(
+  'gesvj',
+  {
+    a,
+    sva: diag,
+    v: matrix(
+      choose('jobv', 'V', 'n', choose('jobv', 'A', 'mv', 1)),
+      choose('jobv', 'N', 1, 'n'),
+      'ldv',
+    ),
+    stat: vector(6),
+  },
+  'sdcz',
+  tall,
+)
+validate('gejsv', 'jacobi', 'jobu', 'jobv')
+validate('gesvdq', 'ranked', 'jobu', 'jobv')
+// These kernels report infinite entries and overflowing column norms through
+// XERBLA, which ends the process in some libraries.
+for (const op of ['gejsv', 'gesvj', 'gesvdq'])
+  validateTyped(op, 'bounded', 'layout', 'm', 'n', 'a', 'lda')
+validateTyped('gesvj', 'threshold', 'jobu', 'stat')
+// With joba E, V is workspace even when it is not requested.
+const rightVectors = choose('joba', 'E', 'n', choose('jobv', 'N', 1, 'n'))
+add(
+  'gesvdq',
+  {
+    a,
+    s: diag,
+    u: matrix(
+      choose('jobu', 'N', 1, choose('jobu', 'F', 'n', 'm')),
+      choose('jobu', 'N', 1, choose('jobu', 'A', 'm', 'n')),
+      'ldu',
+    ),
+    v: matrix(rightVectors, rightVectors, 'ldv'),
+    numrank: one,
+  },
+  'sdcz',
+  tall,
+)
+
+const tallSkinny = { t: vector('tsize'), c }
+add('gemqr', { a: matrix(order, 'k'), ...tallSkinny }, 'sdcz', [
+  ['k', '<=', order],
+])
+// Row-major LAPACKE converts A with m columns even when it has n.
+const converted = choose('layout', 101, other, 'n')
+add('gemlq', { a: matrix('k', order), ...tallSkinny }, 'sdcz', [
+  ['k', '<=', order],
+  [choose('side', 'R', converted, 'n'), '<=', 'n'],
+  ['n', '<=', choose('side', 'R', converted, 'n')],
+])
+validateTyped('gemqr', 'qr', 'side', 'm', 'n', 'k', 't', 'tsize')
+validateTyped('gemlq', 'lq', 'side', 'm', 'n', 'k', 't', 'tsize')
+const span = { subtract: ['mb', 'n'] } satisfies Size
+const blocks: Size = {
+  max: [
+    1,
+    {
+      divide: [
+        { add: [{ subtract: ['m', 'n'] }, { subtract: [span, 1] }] },
+        span,
+      ],
+    },
+  ],
+}
+for (const [p, name] of [
+  ['sd', 'orgtsqr_row'],
+  ['cz', 'ungtsqr_row'],
+])
+  add(name, { a, t: matrix('nb', { multiply: ['n', blocks] }, 'ldt') }, p, [
+    ['n', '<', 'mb'],
+    ...tall,
+  ])
+
+for (const real of [true, false])
+  add(
+    'hsein',
+    {
+      h: matrix('n', 'n', 'ldh'),
+      select: mask,
+      ...(real ? { wr: diag, wi: diag } : { w: diag }),
+      vl: matrix('n', 'mm', 'ldvl'),
+      vr: matrix('n', 'mm', 'ldvr'),
+      m: one,
+      ifaill: vector('mm'),
+      ifailr: vector('mm'),
+    },
+    real ? 'sd' : 'cz',
+    // Row-major LAPACKE does not copy the supplied starting vectors.
+    [[choose('initv', 'U', choose('layout', 101, 1, 0), 0), '<', 1]],
+  )
+validate('hsein', 'marked', 'n', 'mm', 'select')
+for (const p of 'sd')
+  validateTyped(
+    'LAPACKE_' + p + 'hsein',
+    'conjugates',
+    'n',
+    'mm',
+    'select',
+    'wi',
+  )
+add(
+  'stein',
+  {
+    d: diag,
+    e: diag,
+    w: diag,
+    iblock: diag,
+    isplit: diag,
+    z: matrix('n', 'm', 'ldz'),
+    ifailv: vector('m'),
+  },
+  'sdcz',
+  [['m', '<=', 'n']],
+)
+validateTyped('stein', 'split', 'n', 'm', 'w', 'iblock', 'isplit')
+add(
+  'tgsja',
+  {
+    a,
+    b: matrix('p', 'n', 'ldb'),
+    alpha: diag,
+    beta: diag,
+    u: matrix('m', 'm', 'ldu'),
+    v: matrix('p', 'p', 'ldv'),
+    q,
+    ncycle: one,
+  },
+  'sdcz',
+  [
+    ['k', '<=', 'm'],
+    ['l', '<=', 'p'],
+    [{ add: ['k', 'l'] }, '<=', 'n'],
+  ],
+)
+
+// Mixed-precision solvers factor in single precision and refine in double.
+const refined = { ...rhs, x: refine.x, iter: one }
+add('sgesv', { ...refined, ipiv }, 'd')
+add('cgesv', { ...refined, ipiv }, 'z')
+add('sposv', refined, 'd')
+add('cposv', refined, 'z')
+const narrow = { a, sa: matrix('m', 'n', 'ldsa') }
+add('lag2s', narrow, 'd')
+add('lag2d', narrow, 's')
+add('lag2c', narrow, 'z')
+add('lag2z', narrow, 'c')
+
+add('trsyl3', sylvester, 'sdz')
+add('lamch lapy2 lapy3', {}, 'sd')
+const estimate = { v: diag, x: diag, est: one, kase: one, isave: vector(3) }
+add('lacn2', { ...estimate, isgn: diag }, 'sd')
+add('lacn2', estimate, 'cz')
+validate('lacn2', 'estimate', 'n', 'kase', 'isave')
+// A has no row count. Its stride bounds the rows in column-major order. In
+// row-major order every interchange must stay within the first k2 rows.
+add(
+  'laswp',
+  {
+    a: matrix(choose('layout', 101, 'k2', 'lda'), 'n'),
+    ipiv: vector({
+      add: ['k1', { multiply: [{ subtract: ['k2', 'k1'] }, 'incx'] }],
+    }),
+  },
+  'sdcz',
+  [['k1', '<=', 'k2']],
+)
+validate('laswp', 'swaps', 'layout', 'lda', 'k1', 'k2', 'ipiv', 'incx')
+
+for (const [p, s, h] of [
+  ['sdcz', 'sy', 's'],
+  ['cz', 'he', 'h'],
+]) {
+  const aasen = { ...square, tb: vector('ltb'), ipiv, ipiv2: ipiv }
+  const capacity: Checks = [[{ multiply: [4, 'n'] }, '<=', 'ltb']]
+  add(s + 'trf_aa_2stage', aasen, p, capacity)
+  add(s + 'sv_aa_2stage', { ...aasen, b }, p, capacity)
+  add(
+    s + 'trs_aa_2stage',
+    { ...aasen, ipiv: pivots, ipiv2: pivots, b },
+    p,
+    capacity,
+  )
+  validateTyped(s + 'trs_aa_2stage', 'aasen', 'n', 'tb', 'ltb')
+  add(s + 'tri2x', { ...square, ipiv }, p, [['nb', '<=', 'n']])
+  validate(s + 'tri2x', 'pivots', 'uplo', 'n', 'ipiv')
+  const expert = p === 'cz' ? 'c' : 's'
+  const rule = families.get('LAPACKE_' + expert + h + 'bevx')!
+  add(h + 'bevx_2stage', rule.buffers, p === 'cz' ? 'cz' : 'sd', rule.checks)
+}
+
+// CS decomposition of an m by m unitary matrix split after row p and column q.
+// Row-major and transposed column-major inputs share the same storage.
+const block = (rows: Size, cols: Size, stride: string): Extent => ({
+  count: choose('layout', 101, rows, choose('trans', 'T', rows, cols)),
+  width: choose('layout', 101, cols, choose('trans', 'T', cols, rows)),
+  stride,
+})
+const p2: Size = { subtract: ['m', 'p'] }
+const q2: Size = { subtract: ['m', 'q'] }
+const partition = {
+  x11: block('p', 'q', 'ldx11'),
+  x12: block('p', q2, 'ldx12'),
+  x21: block(p2, 'q', 'ldx21'),
+  x22: block(p2, q2, 'ldx22'),
+}
+const wanted = (flag: string, size: Size, stride: string) => {
+  const active = choose(flag, 'Y', size, 1)
+  return matrix(active, active, stride)
+}
+const factors = {
+  u1: wanted('jobu1', 'p', 'ldu1'),
+  u2: wanted('jobu2', p2, 'ldu2'),
+  v1t: wanted('jobv1t', 'q', 'ldv1t'),
+}
+const allFactors = { ...factors, v2t: wanted('jobv2t', q2, 'ldv2t') }
+const angles = vector({ min: [{ min: ['p', p2] }, { min: ['q', q2] }] })
+const leading: Checks = [
+  ['q', '<=', 'p'],
+  ['q', '<=', p2],
+  ['q', '<=', q2],
+]
+const bidiagonal = Object.fromEntries(
+  ['11', '12', '21', '22'].flatMap((id) =>
+    ['d', 'e'].map((part) => ['b' + id + part, vector('q')]),
+  ),
+)
+validate('LAPACKE_zuncsd2by1', 'reducible', 'm', 'p', 'q')
+const cosines = { theta: vector('q'), phi: vector('q') }
+add('bbcsd', { ...cosines, ...allFactors, ...bidiagonal }, 'sdcz', leading)
+for (const [p, form] of [
+  ['sd', 'or'],
+  ['cz', 'un'],
+]) {
+  add(
+    form + 'bdb',
+    {
+      ...partition,
+      ...cosines,
+      taup1: vector('p'),
+      taup2: vector(p2),
+      tauq1: vector('q'),
+      tauq2: vector(q2),
+    },
+    p,
+    leading,
+  )
+  add(form + 'csd', { ...partition, theta: angles, ...allFactors }, p)
+  add(
+    form + 'csd2by1',
+    {
+      x11: matrix('p', 'q', 'ldx11'),
+      x21: matrix(p2, 'q', 'ldx21'),
+      theta: angles,
+      ...factors,
+    },
+    p,
+  )
+}
 // The Fortran kernels dereference these indices directly. Check them after
 // bindgen has verified every input length, on both native and Wasm.
-const preamble = `
+const preamble = String.raw`
+#include <float.h>
+#include <limits.h>
+#include <string.h>
 #include <stdlib.h>
 static int np_blocks(char uplo,int n,const int *p,int rook){
     int step=uplo=='U'?-1:1;
@@ -858,7 +1231,510 @@ static int np_seed(const int *s){
     for(int i=0;i<4;i++) if(s[i]<0 || s[i]>4095) return 0;
     return s[3]&1;
 }
+static int np_selector(char sort,int supplied){return sort!='S' || supplied;}
+// Condition estimates describe the selected cluster, so they need ordering.
+static int np_cluster(char sort,int supplied,char sense){
+    return sort=='S'?supplied:sense=='N';
+}
+static int np_jacobi(char jobu,char jobv){return jobv!='J' || jobu!='N';}
+static int np_ranked(char jobu,char jobv){return jobu!='R' || jobv=='R' || jobv=='N';}
+// LAPACK 3.12.1 ZUNBDB3 omits a conjugation and returns wrong factors with
+// status 0. It runs only when M-P is the strict minimum.
+static int np_reducible(int m,int p,int q){
+    int rest=m-p;
+    return rest>=p || rest>=q || rest>=m-q;
+}
+static int np_interval(char range,double vl,double vu){
+    return range!='V' || (vl>=0 && vu>vl);
+}
+static int np_increasing(int m,int n,const int *isel){
+    for(int i=0;i<m;i++)
+        if(isel[i]<1 || isel[i]>n || (i && isel[i]<=isel[i-1])) return 0;
+    return 1;
+}
+// Preselected columns must fit in the rows that remain after deselection.
+static int np_columns(char usesd,int m,int n,const int *rows,const int *cols,double abstol,double reltol){
+    int left=m, chosen=0;
+    if(usesd=='R' || usesd=='A') for(int i=0;i<m;i++) left-=rows[i]==-1;
+    if(usesd=='C' || usesd=='A') for(int i=0;i<n;i++) chosen+=cols[i]==1;
+    return left>0 && chosen<=left && abstol==abstol && reltol==reltol;
+}
+// The xLATMS kernels stop on these combinations. Compact storage follows
+// column-major positions, which the row-major wrapper would scramble.
+static int np_generator(int layout,int m,int n,char sym,int mode,double cond,int kl,int ku,char pack,int lda){
+    int general=sym=='N', lower=kl<m-1?kl:m-1, upper=ku<n-1?ku:n-1;
+    if(!general && (m!=n || kl!=ku)) return 0;
+    // Narrow general bands use rotations that write past the end of A.
+    if(general && lower+upper>0){
+        int rows=m<n+lower?m:n+lower, cols=n<m+upper?n:m+upper;
+        if(10LL*(lower+upper)<=3LL*(rows+cols)) return 0;
+    }
+    if(mode && mode!=6 && mode!=-6 && !(cond>=1)) return 0;
+    if(pack!='N' && m!=n) return 0;
+    if((pack=='U' || pack=='L') && general) return 0;
+    if((pack=='C' || pack=='Q') && general && kl) return 0;
+    if((pack=='R' || pack=='B') && general && ku) return 0;
+    if(layout==101) return pack=='N' || pack=='U' || pack=='L';
+    return pack!='Z' || lda>lower+upper;
+}
+static int np_marked(int n,int capacity,const int *select){
+    int count=0;
+    for(int i=0;i<n;i++) count+=select[i]!=0;
+    return count<=capacity;
+}
+static int np_estimate(int n,const int *kase,const int *save){
+    if(!*kase) return 1;
+    if(save[0]<1 || save[0]>5) return 0;
+    return save[0]!=4 || (save[1]>=1 && save[1]<=n);
+}
+static int np_swaps(int layout,int lda,int k1,int k2,const int *p,int inc){
+    int rows=layout==101?k2:lda;
+    if(k2>rows) return 0;
+    for(int i=k1;i<=k2;i++){
+        int row=p[k1-1+(size_t)(i-k1)*inc];
+        if(row<1 || row>rows) return 0;
+    }
+    return 1;
+}
+// T starts with five entries, including both block sizes.
+static int np_reflectors(char side,int m,int n,int k,double panel,double width,int size){
+    int order=side=='L'?m:n;
+    if(!(panel>=1 && panel<=order && width>=1 && width<=k)) return 0;
+    int step=(int)panel-k;
+    long long blocks=step>0 && order>k ? (order-k+step-1)/step : 1;
+    return 5+blocks*k*(int)width<=size;
+}
+#define NP_TYPED(p,real,step,limit) \
+static inline int np_qr_##p(char side,int m,int n,int k,const void *data,int size){ \
+    const real *t=(const real *)data; \
+    return np_reflectors(side,m,n,k,t[step],t[2*step],size); \
+} \
+static inline int np_lq_##p(char side,int m,int n,int k,const void *data,int size){ \
+    const real *t=(const real *)data; \
+    return np_reflectors(side,m,n,k,t[2*step],t[step],size); \
+} \
+static inline int np_aasen_##p(int n,const void *data,int size){ \
+    double width=*(const real *)data; \
+    return width>=1 && 3*width+1<=size/n; \
+} \
+static inline int np_conjugates_##p(int n,int capacity,const int *select,const void *data){ \
+    const real *imag=(const real *)data; \
+    int count=0; \
+    for(int i=0;i<n;i++){ \
+        if(imag[i]==0){count+=select[i]!=0; continue;} \
+        if(++i==n) return 0; \
+        if(select[i-1] || select[i]) count+=2; \
+    } \
+    return count<=capacity; \
+} \
+static inline int np_bounded_##p(int layout,int m,int n,const void *data,int stride){ \
+    int rows=layout==101?m:n,cols=(layout==101?n:m)*step; \
+    for(int i=0;i<rows;i++){ \
+        const real *x=(const real *)data+(size_t)i*stride*step; \
+        for(int j=0;j<cols;j++) if(!(x[j]>=-limit/m && x[j]<=limit/m)) return 0; \
+    } \
+    return 1; \
+} \
+static inline int np_threshold_##p(char jobu,const void *data){ \
+    return jobu!='C' || *(const real *)data>1; \
+} \
+static inline int np_split_##p(int n,int m,const void *data,const int *block,const int *split){ \
+    const real *w=(const real *)data; \
+    for(int j=0;j<m;j++){ \
+        if(block[j]<(j?block[j-1]:1) || block[j]>n) return 0; \
+        if(j && block[j]==block[j-1] && !(w[j]>=w[j-1])) return 0; \
+    } \
+    for(int i=0;i<block[m-1];i++) \
+        if(split[i]<=(i?split[i-1]:0) || split[i]>n) return 0; \
+    return 1; \
+}
+NP_TYPED(s,float,1,FLT_MAX)
+NP_TYPED(d,double,1,DBL_MAX)
+NP_TYPED(c,float,2,FLT_MAX)
+NP_TYPED(z,double,2,DBL_MAX)
+static inline void np_move(size_t bytes,int rows,int cols,const void *src,int from,int ldsrc,
+    void *dst,int to,int lddst){
+    for(size_t i=0;i<(size_t)rows;i++) for(size_t j=0;j<(size_t)cols;j++)
+        memcpy((char *)dst+bytes*(to==101?i*lddst+j:j*lddst+i),
+            (const char *)src+bytes*(from==101?i*ldsrc+j:j*ldsrc+i),bytes);
+}
+// Released *orbdb3 mixes up the two leading dimensions and writes out of bounds
+// when they differ. Stack both blocks in one matrix with a single stride.
+#define NP_CSD2BY1(name,real,parts) \
+static inline int np_##name(int layout,char jobu1,char jobu2,char jobv1t,int m,int p,int q, \
+    const void *x11,int ldx11,const void *x21,int ldx21,real *theta, \
+    void *u1,int ldu1,void *u2,int ldu2,void *v1t,int ldv1t){ \
+    size_t bytes=(parts)*sizeof(real); \
+    int n1=jobu1=='Y'?p:1,n2=jobu2=='Y'?m-p:1,n3=jobv1t=='Y'?q:1; \
+    char *x=malloc(bytes*m*q),*f1=calloc((size_t)n1*n1,bytes); \
+    char *f2=calloc((size_t)n2*n2,bytes),*f3=calloc((size_t)n3*n3,bytes); \
+    int info=-1010; \
+    if(x && f1 && f2 && f3){ \
+        np_move(bytes,p,q,x11,layout,ldx11,x,102,m); \
+        np_move(bytes,m-p,q,x21,layout,ldx21,x+bytes*p,102,m); \
+        info=LAPACKE_##name(102,jobu1,jobu2,jobv1t,m,p,q,(void *)x,m,(void *)(x+bytes*p),m, \
+            theta,(void *)f1,n1,(void *)f2,n2,(void *)f3,n3); \
+        if(jobu1=='Y') np_move(bytes,n1,n1,f1,102,n1,u1,layout,ldu1); \
+        if(jobu2=='Y') np_move(bytes,n2,n2,f2,102,n2,u2,layout,ldu2); \
+        if(jobv1t=='Y') np_move(bytes,n3,n3,f3,102,n3,v1t,layout,ldv1t); \
+    } \
+    free(x); free(f1); free(f2); free(f3); \
+    return info; \
+}
+NP_CSD2BY1(sorcsd2by1,float,1)
+NP_CSD2BY1(dorcsd2by1,double,1)
+NP_CSD2BY1(cuncsd2by1,float,2)
+NP_CSD2BY1(zuncsd2by1,double,2)
+#define LAPACKE_sorcsd2by1 np_sorcsd2by1
+#define LAPACKE_dorcsd2by1 np_dorcsd2by1
+#define LAPACKE_cuncsd2by1 np_cuncsd2by1
+#define LAPACKE_zuncsd2by1 np_zuncsd2by1
+#ifndef NP_ADAPTERS
+// Released LAPACKE_*tri2x allocates n+nb+1 entries for a workspace of
+// (n+nb+1)(nb+3) entries. Released *bevx_2stage queries return too little for
+// the bisection fallback, and MKL crashes in the query itself. *gesvdq queries
+// write two entries where LAPACKE provides one. Complex *gejsv wrappers pass a
+// workspace that the kernel rejects. Call the workspace variants with
+// sufficient memory. Row-major *hetri2x and *syconv transpose LDA rows, so pass
+// them matrices without padding.
+#define NP_TRI2X(name,bytes) \
+static inline int np_##name(int layout,char uplo,int n,void *a,int lda,const int *ipiv,int nb){ \
+    void *work=malloc(((size_t)n+nb+1)*((size_t)nb+3)*(bytes)); \
+    void *dense=malloc((size_t)n*n*(bytes)); \
+    int info=-1010; \
+    if(work && dense){ \
+        np_move(bytes,n,n,a,layout,lda,dense,layout,n); \
+        info=LAPACKE_##name##_work(layout,uplo,n,dense,n,ipiv,work,nb); \
+        np_move(bytes,n,n,dense,layout,n,a,layout,lda); \
+    } \
+    free(dense); \
+    free(work); \
+    return info; \
+}
+#define NP_SYCONV(name,bytes) \
+static inline int np_##name(int layout,char uplo,char way,int n,void *a,int lda,const int *ipiv,void *e){ \
+    if(layout!=101 || lda==n) return LAPACKE_##name(layout,uplo,way,n,a,lda,ipiv,e); \
+    void *dense=malloc((size_t)n*n*(bytes)); \
+    if(!dense) return -1010; \
+    np_move(bytes,n,n,a,layout,lda,dense,layout,n); \
+    int info=LAPACKE_##name(layout,uplo,way,n,dense,n,ipiv,e); \
+    np_move(bytes,n,n,dense,layout,n,a,layout,lda); \
+    free(dense); \
+    return info; \
+}
+NP_SYCONV(ssyconv,sizeof(float))
+NP_SYCONV(dsyconv,sizeof(double))
+NP_SYCONV(csyconv,2*sizeof(float))
+NP_SYCONV(zsyconv,2*sizeof(double))
+#define LAPACKE_ssyconv np_ssyconv
+#define LAPACKE_dsyconv np_dsyconv
+#define LAPACKE_csyconv np_csyconv
+#define LAPACKE_zsyconv np_zsyconv
+// Row-major MKL wrappers of *hr_col return without writing T.
+#define NP_HRCOL(name,bytes) \
+static inline int np_##name(int layout,int m,int n,int nb,void *a,int lda,void *t,int ldt,void *d){ \
+    if(layout!=101) return LAPACKE_##name(layout,m,n,nb,a,lda,t,ldt,d); \
+    void *x=malloc((size_t)m*n*(bytes)), *y=calloc((size_t)nb*n,bytes); \
+    int info=-1011; \
+    if(x && y){ \
+        np_move(bytes,m,n,a,101,lda,x,102,m); \
+        info=LAPACKE_##name(102,m,n,nb,x,m,y,nb,d); \
+        if(!info){ \
+            np_move(bytes,m,n,x,102,m,a,101,lda); \
+            np_move(bytes,nb,n,y,102,nb,t,101,ldt); \
+        } \
+    } \
+    free(y); \
+    free(x); \
+    return info; \
+}
+NP_HRCOL(sorhr_col,sizeof(float))
+NP_HRCOL(dorhr_col,sizeof(double))
+NP_HRCOL(cunhr_col,2*sizeof(float))
+NP_HRCOL(zunhr_col,2*sizeof(double))
+#define LAPACKE_sorhr_col np_sorhr_col
+#define LAPACKE_dorhr_col np_dorhr_col
+#define LAPACKE_cunhr_col np_cunhr_col
+#define LAPACKE_zunhr_col np_zunhr_col
+#ifdef NP_LAGGE
+// Released kernels clear entries outside A when one dimension exceeds the other
+// by more than the bandwidth. Generate A inside a square matrix.
+#define NP_GENERATE(name,real,bytes) \
+static inline int np_##name(int layout,int m,int n,int kl,int ku,const real *d,void *a,int lda,int *iseed){ \
+    int k=m>n?m:n; \
+    void *x=calloc((size_t)k*k,bytes); \
+    if(!x) return -1011; \
+    int info=LAPACKE_##name(102,m,n,kl,ku,d,x,k,iseed); \
+    if(!info) np_move(bytes,m,n,x,102,k,a,layout,lda); \
+    free(x); \
+    return info; \
+}
+NP_GENERATE(slagge,float,sizeof(float))
+NP_GENERATE(dlagge,double,sizeof(double))
+NP_GENERATE(clagge,float,2*sizeof(float))
+NP_GENERATE(zlagge,double,2*sizeof(double))
+#define LAPACKE_slagge np_slagge
+#define LAPACKE_dlagge np_dlagge
+#define LAPACKE_clagge np_clagge
+#define LAPACKE_zlagge np_zlagge
+#endif
+#define NP_NOTHING
+#define NP_RWORK rwork,
+#define NP_BEVX(name,real,parts,extra) \
+static inline int np_##name(int layout,char job,char range,char uplo,int n,int kd, \
+    void *ab,int ldab,void *q,int ldq,real vl,real vu,int il,int iu,real abstol, \
+    int *m,real *w,void *z,int ldz,int *ifail){ \
+    real query[2]={0}; \
+    int info=-1010,*iwork=malloc(5*(size_t)n*sizeof(int)); \
+    real *rwork=malloc(7*(size_t)n*sizeof(real)); \
+    void *work=NULL; \
+    if(iwork && rwork) \
+        info=LAPACKE_##name##_work(layout,job,range,uplo,n,kd,ab,ldab,q,ldq,vl,vu,il,iu, \
+            abstol,m,w,z,ldz,(void *)query,-1,extra iwork,ifail); \
+    if(!info){ \
+        double size=query[0]+7.0*n; \
+        info=-1010; \
+        if(size<=INT_MAX && (work=malloc((size_t)size*(parts)*sizeof(real)))) \
+            info=LAPACKE_##name##_work(layout,job,range,uplo,n,kd,ab,ldab,q,ldq,vl,vu,il,iu, \
+                abstol,m,w,z,ldz,work,(int)size,extra iwork,ifail); \
+    } \
+    free(work); \
+    free(rwork); \
+    free(iwork); \
+    return info; \
+}
+#define NP_REAL_WORK work,(int)lwork,iwork
+#define NP_COMPLEX_WORK work,(int)lwork,rwork,(int)lrwork,iwork
+#define NP_GEJSV(name,real,parts,buffers,output) \
+static inline int np_##name(int layout,char joba,char jobu,char jobv,char jobr,char jobt,char jobp, \
+    int m,int n,void *a,int lda,real *sva,void *u,int ldu,void *v,int ldv,real *stat,int *istat){ \
+    double lwork=2.0*m+2.0*n*n+7.0*n+7,lrwork=2.0*m+3.0*n+7,liwork=m+3.0*n+4; \
+    if(lwork>INT_MAX || lrwork>INT_MAX) return -1010; \
+    int info=-1010,*iwork=calloc((size_t)liwork,sizeof(int)); \
+    void *work=calloc((size_t)lwork*(parts),sizeof(real)); \
+    real *rwork=calloc((size_t)lrwork,sizeof(real)); \
+    if(iwork && work && rwork){ \
+        info=LAPACKE_##name##_work(layout,joba,jobu,jobv,jobr,jobt,jobp,m,n,a,lda,sva, \
+            u,ldu,v,ldv,buffers); \
+        memcpy(stat,output,7*sizeof(real)); \
+        memcpy(istat,iwork,3*sizeof(int)); \
+    } \
+    free(rwork); \
+    free(work); \
+    free(iwork); \
+    return info; \
+}
+NP_GEJSV(sgejsv,float,1,NP_REAL_WORK,work)
+NP_GEJSV(dgejsv,double,1,NP_REAL_WORK,work)
+NP_GEJSV(cgejsv,float,2,NP_COMPLEX_WORK,rwork)
+NP_GEJSV(zgejsv,double,2,NP_COMPLEX_WORK,rwork)
+#define LAPACKE_sgejsv np_sgejsv
+#define LAPACKE_dgejsv np_dgejsv
+#define LAPACKE_cgejsv np_cgejsv
+#define LAPACKE_zgejsv np_zgejsv
+#define NP_GESVDQ(name,real,parts) \
+static inline int np_##name(int layout,char joba,char jobp,char jobr,char jobu,char jobv, \
+    int m,int n,void *a,int lda,real *s,void *u,int ldu,void *v,int ldv,int *rank){ \
+    real query[4]={0},rquery[2]={0}; \
+    int iquery=0; \
+    int info=LAPACKE_##name##_work(layout,joba,jobp,jobr,jobu,jobv,m,n,a,lda,s,u,ldu,v,ldv, \
+        rank,&iquery,-1,(void *)query,-1,rquery,-1); \
+    if(info) return info; \
+    double lwork=query[0]>query[parts]?query[0]:query[parts]; \
+    double lrwork=rquery[0]>2?rquery[0]:2; \
+    int liwork=iquery>1?iquery:1; \
+    if(!(lwork>=1 && lwork<=INT_MAX && lrwork<=INT_MAX)) return -1010; \
+    int *iwork=malloc((size_t)liwork*sizeof(int)); \
+    void *work=malloc((size_t)lwork*(parts)*sizeof(real)); \
+    real *rwork=malloc((size_t)lrwork*sizeof(real)); \
+    info=-1010; \
+    if(iwork && work && rwork) \
+        info=LAPACKE_##name##_work(layout,joba,jobp,jobr,jobu,jobv,m,n,a,lda,s,u,ldu,v,ldv, \
+            rank,iwork,liwork,work,(int)lwork,rwork,(int)lrwork); \
+    free(rwork); \
+    free(work); \
+    free(iwork); \
+    return info; \
+}
+NP_GESVDQ(sgesvdq,float,1)
+NP_GESVDQ(dgesvdq,double,1)
+NP_GESVDQ(cgesvdq,float,2)
+NP_GESVDQ(zgesvdq,double,2)
+#define LAPACKE_sgesvdq np_sgesvdq
+#define LAPACKE_dgesvdq np_dgesvdq
+#define LAPACKE_cgesvdq np_cgesvdq
+#define LAPACKE_zgesvdq np_zgesvdq
+NP_TRI2X(ssytri2x,sizeof(float))
+NP_TRI2X(dsytri2x,sizeof(double))
+NP_TRI2X(csytri2x,2*sizeof(float))
+NP_TRI2X(zsytri2x,2*sizeof(double))
+NP_TRI2X(chetri2x,2*sizeof(float))
+NP_TRI2X(zhetri2x,2*sizeof(double))
+NP_BEVX(ssbevx_2stage,float,1,NP_NOTHING)
+NP_BEVX(dsbevx_2stage,double,1,NP_NOTHING)
+NP_BEVX(chbevx_2stage,float,2,NP_RWORK)
+NP_BEVX(zhbevx_2stage,double,2,NP_RWORK)
+#define LAPACKE_ssytri2x np_ssytri2x
+#define LAPACKE_dsytri2x np_dsytri2x
+#define LAPACKE_csytri2x np_csytri2x
+#define LAPACKE_zsytri2x np_zsytri2x
+#define LAPACKE_chetri2x np_chetri2x
+#define LAPACKE_zhetri2x np_zhetri2x
+#define LAPACKE_ssbevx_2stage np_ssbevx_2stage
+#define LAPACKE_dsbevx_2stage np_dsbevx_2stage
+#define LAPACKE_chbevx_2stage np_chbevx_2stage
+#define LAPACKE_zhbevx_2stage np_zhbevx_2stage
+#endif
 `
+
+// Reconstruct Householder vectors from a matrix with orthonormal columns.
+for (const [p, form] of [
+  ['sd', 'or'],
+  ['cz', 'un'],
+])
+  add(
+    form + 'hr_col',
+    { a, t: matrix('nb', 'n', 'ldt'), d: diag },
+    p,
+    // Some kernels clear nb rows of T even when nb is greater than n.
+    [
+      ['n', '<=', 'm'],
+      ['nb', '<=', 'n'],
+    ],
+  )
+add('lassq', { x: { count: 'n', stride: 'incx' }, scale: one, sumsq: one })
+add('geqpf', { ...factor, jpvt: diag })
+add('ggsvd', { ...gsvd, alpha: diag, beta: diag, iwork: diag })
+// The row-major wrapper allocates and copies V with m columns.
+add(
+  'ggsvp',
+  { ...gsvd, v: matrix('p', choose('layout', 101, { max: ['m', 'p'] }, 'p'), 'ldv') },
+  'sdcz',
+  [[choose('layout', 101, choose('jobv', 'V', 'p', 1), 1), '<=', 'm']],
+)
+const seeded = { iseed: vector(4) }
+add('lagge', { a, d: vector(rank), ...seeded }, 'sdcz', [
+  ['kl', '<', 'm'],
+  ['ku', '<', 'n'],
+])
+// The kernels pass a negative size to BLAS when they reduce the band to k = 0.
+const bandwidth: Checks = [
+  ['k', '<', 'n'],
+  [{ min: [1, { subtract: ['n', 1] }] }, '<=', 'k'],
+]
+add('lagsy', { ...square, d: diag, ...seeded }, 'sdcz', bandwidth)
+add('laghe', { ...square, d: diag, ...seeded }, 'cz', bandwidth)
+// The kernel clears all lda rows, including the padding of the last column.
+add(
+  'latms',
+  {
+    a: matrix(choose('layout', 101, 'm', 'lda'), 'n'),
+    d: vector(rank),
+    ...seeded,
+  },
+  'sdcz',
+  [[choose('layout', 101, 1, 'm'), '<=', 'lda']],
+)
+validate('lagge lagsy laghe latms', 'seed', 'iseed')
+validate(
+  'latms', 'generator', 'layout', 'm', 'n', 'sym', 'mode', 'cond', 'kl', 'ku', 'pack', 'lda',
+)
+
+// Extra-precise iterative refinement.
+const errorBounds = vector({ multiply: ['nrhs', 'n_err_bnds'] })
+const extra = {
+  b,
+  x: refine.x,
+  rcond: one,
+  berr: vector('nrhs'),
+  err_bnds_norm: errorBounds,
+  err_bnds_comp: errorBounds,
+  params: vector({ max: ['nparams', 1] }),
+}
+const solved = { ...extra, equed: one, rpvgrw: one }
+const rowsAndColumns = { r: diag, c: diag }
+add('gerfsx', { ...square, af, ipiv: pivots, ...rowsAndColumns, ...extra })
+add('gbrfsx', { ...gb, ipiv: pivots, ...rowsAndColumns, ...extra })
+add('porfsx', { ...square, af, s: diag, ...extra })
+add('gesvxx', { ...square, af, ipiv, ...rowsAndColumns, ...solved })
+// Transposed condition estimates use kl and ku the wrong way around. They read
+// unused band entries, which the row-major wrapper leaves uninitialized.
+const transposed = (x: string) =>
+  choose('layout', 101, choose('trans', 'N', 0, x), 0)
+add('gbsvxx', { ...gb, ipiv, ...rowsAndColumns, ...solved }, 'sdcz', [
+  [transposed('kl'), '<=', 'ku'],
+  [transposed('ku'), '<=', 'kl'],
+])
+add('posvxx', { ...square, af, s: diag, ...solved })
+for (const [p, s] of [
+  ['sdcz', 'sy'],
+  ['cz', 'he'],
+]) {
+  add(s + 'rfsx', { ...square, af, ipiv, s: diag, ...extra }, p)
+  validate(s + 'rfsx', 'pivots', 'uplo', 'n', 'ipiv')
+  add(s + 'svxx', { ...square, af, ipiv, s: diag, ...solved }, p)
+}
+
+// Newer drivers that only recent LAPACK sources contain.
+const formed = (flag: string, equals: string, rows: Size, cols: Size, stride: string) =>
+  matrix(choose(flag, equals, rows, 1), choose(flag, equals, cols, 1), stride)
+const unused = choose('fact', 'P', 1, 'm')
+add(
+  'gecxx',
+  {
+    a,
+    desel_rows: vector('m'),
+    sel_desel_cols: diag,
+    k: one,
+    maxc2nrmk: one,
+    relmaxc2nrmk: one,
+    fnrmk: one,
+    ipiv: vector('m'),
+    jpiv: diag,
+    tau: vector(rank),
+    c: matrix(unused, choose('fact', 'P', 1, 'n'), 'ldc'),
+    qrc: formed('fact', 'X', 'm', rank, 'ldqrc'),
+    x: formed('fact', 'X', 'm', 'n', 'ldx'),
+  },
+  'sdcz',
+  // The row-major wrapper checks every stride, even for unused factors.
+  [
+    [choose('layout', 101, 'n', 1), '<=', 'ldc'],
+    [choose('layout', 101, rank, 1), '<=', 'ldqrc'],
+    [choose('layout', 101, 'n', 1), '<=', 'ldx'],
+  ],
+)
+validate(
+  'gecxx', 'columns', 'usesd', 'm', 'n', 'desel_rows', 'sel_desel_cols', 'abstol', 'reltol',
+)
+for (const [name, p] of [
+  ['gesvd', 'sdcz'],
+  ['bdsvd', 'sd'],
+]) {
+  const { buffers, checks } = families.get('LAPACKE_s' + name + 'x')!
+  const { superb, ...shared } = buffers
+  add(name + 'mr3', name === 'gesvd' ? { ...shared, superb } : shared, p, checks)
+  validate(name + 'mr3 ' + name + 'x', 'interval', 'range', 'vl', 'vu')
+}
+add('stebr', { d: diag, e: diag }, 'sd')
+add(
+  'steds',
+  { d: diag, e: diag, isel: vector('m'), z: matrix('n', 'm', 'ldz') },
+  'sd',
+  [['m', '<=', 'n']],
+)
+validate('steds', 'increasing', 'm', 'n', 'isel')
+
+// Row-major LAPACKE passes unconverted matrices to gesvdq, fills T from A in
+// *gtsqr_row, discards TB in the two-stage Aasen routines and writes the error
+// bounds of *rfsx with the wrong stride.
+const columnMajor = /^(gesvdq|(or|un)gtsqr_row|.*_aa_2stage|.*rfsx)$/
+
+// Some libraries leave these out. Providers bind the ones that they export.
+export const extraPrecise = /^LAPACKE_[sdcz]\w+(rfsx|svxx)$/
+export const recent = /^LAPACKE_[sdcz](gecxx|(ge|bd)svdmr3|ste(br|ds))$/
+export const optional =
+  /^LAPACKE_[sdcz](lassq|geqpf|ggsv[dp]|lag(ge|sy|he)|latms|gecxx|(ge|bd)svdmr3|ste(br|ds)|\w+(rfsx|svxx))$/
 
 export const lapacke: Plugin = {
   name: 'lapack',
@@ -883,13 +1759,31 @@ export const lapacke: Plugin = {
       }
       // Older LAPACKE builds underallocate workspace for these 1x1 drivers.
       if (id === 'n' && /^[sh]bgvd$/.test(family)) rule.min = 2
+      if (id === (family === 'tgsja' ? 'k' : family === 'tpqrt' ? 'l' : ''))
+        rule.min = 0
+      if (id === 'selctg' || (id === 'select' && /^gees/.test(family)))
+        rule.callback = {
+          scalars: id === 'select' ? (complex ? [0] : [0, 1]) : complex ? [0, 1] : [0, 1, 2],
+          logical: true,
+          nullable: true,
+          abort: 0,
+        }
       if (id === 'idist') rule.values = complex ? [1, 2, 3, 4, 5] : [1, 2, 3]
       if (id === 'forwrd') {
         rule.min = 0
         rule.values = [1, 0]
       }
-      if (id === 'equed') rule.element = 'Uint8'
-      if (id === 'isgn') {
+      if (id === 'equed' && p.type.includes('*')) rule.element = 'Uint8'
+      if (id === 'kmaxfree' || id === 'nparams') rule.min = 0
+      if (id === 'k' && /^lag(sy|he)$/.test(family)) rule.min = 0
+      if (id === 'nparams') rule.values = [3, 2, 1, 0]
+      // The kernels write the second column even when only one is requested.
+      if (id === 'n_err_bnds') rule.values = [3, 2]
+      if (id === 'mode') {
+        rule.min = -6
+        rule.values = [0, 1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6]
+      }
+      if (id === 'isgn' && !p.type.includes('*')) {
         rule.min = -1
         rule.values = [1, -1]
       }
@@ -898,9 +1792,11 @@ export const lapacke: Plugin = {
         rule.values = family === 'tgsen' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]
       }
       if (id === 'layout')
-        rule.values = ['tpmqrt', 'tprfb', 'trsen', 'tgsen'].includes(family)
-          ? [102]
-          : [101, 102]
+        rule.values =
+          ['tpmqrt', 'tprfb', 'trsen', 'tgsen'].includes(family) ||
+          columnMajor.test(family)
+            ? [102]
+            : [101, 102]
       if (id === 'tsize') rule.min = 5
       if (id === 'wantq' || id === 'wantz') {
         rule.min = 0
@@ -927,7 +1823,7 @@ export const lapacke: Plugin = {
         if (id === 'compq' && family === 'bdsdc') options = 'IN'
         if (
           id === 'transr' ||
-          (id === 'trans' && /^(sfrk|hfrk|larfb|tpmqrt|tprfb)$/.test(family))
+          (id === 'trans' && /^(sfrk|hfrk|tfsm|larfb|tpmqrt|tprfb)$/.test(family))
         )
           options = complex ? 'NC' : 'NT'
         if (/^ggs/.test(family) && /^job[uvq]$/.test(id))
@@ -951,19 +1847,25 @@ export const lapacke: Plugin = {
           options = complex ? 'NC' : 'NT'
         if (id === 'uplo' && ['lacpy', 'laset'].includes(family))
           options = 'ULA'
+        if (id === 'fact' && family.endsWith('svxx')) options = 'NE'
+        if (id === 'equed') options = /^g/.test(family) ? 'NRCB' : 'NY'
+        options = special[family]?.[id] ?? options
         if (!options) throw Error('Missing flag rule ' + fn.name + '.' + id)
         rule.values = [...options]
       }
-      if (p.type.includes('*') && /complex/i.test(p.type)) {
-        rule.element = prefix === 'c' ? 'Float32' : 'Float64'
+      if (!rule.callback && p.type.includes('*') && /complex/i.test(p.type)) {
+        rule.element = /float|Complex8/.test(p.type) ? 'Float32' : 'Float64'
         buffers[id] = { ...base[id], components: 2 }
       }
       parameters[p.name] = rule
     }
-    const validator = validators.get(family)
+    const validator = validators.get(fn.name) ?? validators.get(family)
     return {
       family,
-      predicates: validator ? [validator] : undefined,
+      predicates: validator?.map(({ name, args, typed }) => ({
+        name: name + (typed ? prefix : ''),
+        args,
+      })),
       parameters,
       buffers,
       comparisons: checks,

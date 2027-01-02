@@ -1,3 +1,4 @@
+import { backend } from '@nperf/blas'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -11,18 +12,21 @@ import {
   dot,
   iamax,
   cgemm,
-  backend,
 } from '@nperf/blas'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' layout, padding, transposition and dispatch',
-    { skip: backend === 'cuda' },
     () => {
       const a = T.of(1, 4, 99, 2, 5, 99, 3, 6)
       const b = T.of(1, 2, 3, 99, 4, 5, 6)
       const c = T.of(0, 0, 99, 0, 0)
       const run = (lda = 3, ldc = 3) =>
         gemm(ColMajor, NoTrans, NoTrans, 2, 2, 3, 1, a, lda, b, 4, 0, c, ldc)
+      if (backend === 'cuda') {
+        assert.throws(() => run(), /row-major/)
+        assert.equal(dot(2, a, 1, b, 1), 9)
+        return
+      }
       run()
       assert.deepEqual([...c], [14, 32, 99, 32, 77])
       assert.throws(() => run(1))
@@ -107,10 +111,9 @@ import { cgemv, ConjTrans, cabs1 } from '@nperf/blas'
 for (const T of [Float32Array, Float64Array]) {
   test(
     T.name + ' complex conjugate dispatch',
-    { skip: backend === 'cuda' },
     () => {
       const out = new T(2)
-      cgemv(
+      const run = () => cgemv(
         RowMajor,
         ConjTrans,
         1,
@@ -124,6 +127,9 @@ for (const T of [Float32Array, Float64Array]) {
         out,
         1,
       )
+      if (backend === 'cuda')
+        return assert.throws(run, /cuda does not implement/)
+      run()
       assert.deepEqual([...out], [4, 3])
       assert.equal(cabs1(out), 7)
     },

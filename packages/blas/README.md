@@ -1,8 +1,8 @@
 # @nperf/blas
 
-[API reference](https://nperf.github.io/nperf/#api/gemm) · [Benchmarks](https://nperf.github.io/nperf/)
+[API reference](https://nperf.github.io/nperf/#api/gemm) · [Benchmarks](https://nperf.github.io/nperf/#benchmarks)
 
-Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. Short names select single or double precision from your typed arrays. You can also use the original C symbols. Pass all arguments explicitly, including the layout and leading dimensions. For a dense matrix, use the row stride with `RowMajor` (101) and the column stride with `ColMajor` (102). Use version 0.4.0 or later of both the API and provider. Native operations may overwrite inputs.
+Import the operation directly from `@nperf/blas`. The backend export reports the selected implementation. Short names select single or double precision from your typed arrays. You can also use the original C symbols. Pass all arguments explicitly, including the layout and leading dimensions. For a dense matrix, use the row stride with `RowMajor` (101) and the column stride with `ColMajor` (102). Use version 0.5.0 or later of both the API and provider. Native operations may overwrite inputs.
 
 ## Installation
 

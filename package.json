@@ -10,6 +10,7 @@
     "test": "npm run build && node scripts/run.ts test",
     "test:all": "node scripts/run.ts test",
     "bench": "node scripts/run.ts bench",
+    "coverage": "node scripts/run.ts coverage",
     "docs": "node website/build.mjs",
     "sync": "node scripts/sync.ts && npm run docs",
     "package": "npm run build && node scripts/run.ts package",
@@ -18,7 +19,7 @@
     "release:assemble": "node scripts/assemble.ts"
   },
   "devDependencies": {
-    "@nperf/bindgen": "^0.1.2",
+    "@nperf/bindgen": "^0.1.3",
     "@types/node": "24.19.5",
     "typescript": "7.1.2"
   }

@@ -384,6 +384,8 @@ import {
   LAPACKE_dlasrt,
   LAPACKE_slaset,
   LAPACKE_dlaset,
+  LAPACKE_claset,
+  LAPACKE_zlaset,
   LAPACKE_slascl,
   LAPACKE_dlascl,
   LAPACKE_clascl,
@@ -1002,6 +1004,14 @@ import {
   LAPACKE_zhfrk,
   LAPACKE_stfsm,
   LAPACKE_dtfsm,
+  LAPACKE_ctfsm,
+  LAPACKE_ztfsm,
+  LAPACKE_csyr,
+  LAPACKE_zsyr,
+  LAPACKE_slarfx,
+  LAPACKE_dlarfx,
+  LAPACKE_clarfx,
+  LAPACKE_zlarfx,
   LAPACKE_sgbbrd,
   LAPACKE_dgbbrd,
   LAPACKE_cgbbrd,
@@ -1045,10 +1055,222 @@ import {
   LAPACKE_sggbak,
   LAPACKE_dggbak,
   LAPACKE_cggbak,
-  LAPACKE_zggbak
+  LAPACKE_zggbak,
+  LAPACKE_sgees,
+  LAPACKE_dgees,
+  LAPACKE_sgeesx,
+  LAPACKE_dgeesx,
+  LAPACKE_sgges,
+  LAPACKE_dgges,
+  LAPACKE_sgges3,
+  LAPACKE_dgges3,
+  LAPACKE_sggesx,
+  LAPACKE_dggesx,
+  LAPACKE_cgees,
+  LAPACKE_zgees,
+  LAPACKE_cgeesx,
+  LAPACKE_zgeesx,
+  LAPACKE_cgges,
+  LAPACKE_zgges,
+  LAPACKE_cgges3,
+  LAPACKE_zgges3,
+  LAPACKE_cggesx,
+  LAPACKE_zggesx,
+  LAPACKE_sgejsv,
+  LAPACKE_dgejsv,
+  LAPACKE_cgejsv,
+  LAPACKE_zgejsv,
+  LAPACKE_sgesvj,
+  LAPACKE_dgesvj,
+  LAPACKE_cgesvj,
+  LAPACKE_zgesvj,
+  LAPACKE_sgesvdq,
+  LAPACKE_dgesvdq,
+  LAPACKE_cgesvdq,
+  LAPACKE_zgesvdq,
+  LAPACKE_sgemqr,
+  LAPACKE_dgemqr,
+  LAPACKE_cgemqr,
+  LAPACKE_zgemqr,
+  LAPACKE_sgemlq,
+  LAPACKE_dgemlq,
+  LAPACKE_cgemlq,
+  LAPACKE_zgemlq,
+  LAPACKE_sorgtsqr_row,
+  LAPACKE_dorgtsqr_row,
+  LAPACKE_cungtsqr_row,
+  LAPACKE_zungtsqr_row,
+  LAPACKE_shsein,
+  LAPACKE_dhsein,
+  LAPACKE_chsein,
+  LAPACKE_zhsein,
+  LAPACKE_sstein,
+  LAPACKE_dstein,
+  LAPACKE_cstein,
+  LAPACKE_zstein,
+  LAPACKE_stgsja,
+  LAPACKE_dtgsja,
+  LAPACKE_ctgsja,
+  LAPACKE_ztgsja,
+  LAPACKE_dsgesv,
+  LAPACKE_zcgesv,
+  LAPACKE_dsposv,
+  LAPACKE_zcposv,
+  LAPACKE_dlag2s,
+  LAPACKE_slag2d,
+  LAPACKE_zlag2c,
+  LAPACKE_clag2z,
+  LAPACKE_strsyl3,
+  LAPACKE_dtrsyl3,
+  LAPACKE_ztrsyl3,
+  LAPACKE_slamch,
+  LAPACKE_dlamch,
+  LAPACKE_slapy2,
+  LAPACKE_dlapy2,
+  LAPACKE_slapy3,
+  LAPACKE_dlapy3,
+  LAPACKE_slacn2,
+  LAPACKE_dlacn2,
+  LAPACKE_clacn2,
+  LAPACKE_zlacn2,
+  LAPACKE_slaswp,
+  LAPACKE_dlaswp,
+  LAPACKE_claswp,
+  LAPACKE_zlaswp,
+  LAPACKE_ssytrf_aa_2stage,
+  LAPACKE_dsytrf_aa_2stage,
+  LAPACKE_csytrf_aa_2stage,
+  LAPACKE_zsytrf_aa_2stage,
+  LAPACKE_ssysv_aa_2stage,
+  LAPACKE_dsysv_aa_2stage,
+  LAPACKE_csysv_aa_2stage,
+  LAPACKE_zsysv_aa_2stage,
+  LAPACKE_ssytrs_aa_2stage,
+  LAPACKE_dsytrs_aa_2stage,
+  LAPACKE_csytrs_aa_2stage,
+  LAPACKE_zsytrs_aa_2stage,
+  LAPACKE_ssytri2x,
+  LAPACKE_dsytri2x,
+  LAPACKE_csytri2x,
+  LAPACKE_zsytri2x,
+  LAPACKE_ssbevx_2stage,
+  LAPACKE_dsbevx_2stage,
+  LAPACKE_chetrf_aa_2stage,
+  LAPACKE_zhetrf_aa_2stage,
+  LAPACKE_chesv_aa_2stage,
+  LAPACKE_zhesv_aa_2stage,
+  LAPACKE_chetrs_aa_2stage,
+  LAPACKE_zhetrs_aa_2stage,
+  LAPACKE_chetri2x,
+  LAPACKE_zhetri2x,
+  LAPACKE_chbevx_2stage,
+  LAPACKE_zhbevx_2stage,
+  LAPACKE_sbbcsd,
+  LAPACKE_dbbcsd,
+  LAPACKE_cbbcsd,
+  LAPACKE_zbbcsd,
+  LAPACKE_sorbdb,
+  LAPACKE_dorbdb,
+  LAPACKE_sorcsd,
+  LAPACKE_dorcsd,
+  LAPACKE_sorcsd2by1,
+  LAPACKE_dorcsd2by1,
+  LAPACKE_cunbdb,
+  LAPACKE_zunbdb,
+  LAPACKE_cuncsd,
+  LAPACKE_zuncsd,
+  LAPACKE_cuncsd2by1,
+  LAPACKE_zuncsd2by1,
+  LAPACKE_sorhr_col,
+  LAPACKE_dorhr_col,
+  LAPACKE_cunhr_col,
+  LAPACKE_zunhr_col,
+  LAPACKE_slassq,
+  LAPACKE_dlassq,
+  LAPACKE_classq,
+  LAPACKE_zlassq,
+  LAPACKE_sgeqpf,
+  LAPACKE_dgeqpf,
+  LAPACKE_cgeqpf,
+  LAPACKE_zgeqpf,
+  LAPACKE_sggsvd,
+  LAPACKE_dggsvd,
+  LAPACKE_cggsvd,
+  LAPACKE_zggsvd,
+  LAPACKE_sggsvp,
+  LAPACKE_dggsvp,
+  LAPACKE_cggsvp,
+  LAPACKE_zggsvp,
+  LAPACKE_slagge,
+  LAPACKE_dlagge,
+  LAPACKE_clagge,
+  LAPACKE_zlagge,
+  LAPACKE_slagsy,
+  LAPACKE_dlagsy,
+  LAPACKE_clagsy,
+  LAPACKE_zlagsy,
+  LAPACKE_claghe,
+  LAPACKE_zlaghe,
+  LAPACKE_slatms,
+  LAPACKE_dlatms,
+  LAPACKE_clatms,
+  LAPACKE_zlatms,
+  LAPACKE_sgecxx,
+  LAPACKE_dgecxx,
+  LAPACKE_cgecxx,
+  LAPACKE_zgecxx,
+  LAPACKE_sgesvdmr3,
+  LAPACKE_dgesvdmr3,
+  LAPACKE_cgesvdmr3,
+  LAPACKE_zgesvdmr3,
+  LAPACKE_sbdsvdmr3,
+  LAPACKE_dbdsvdmr3,
+  LAPACKE_sstebr,
+  LAPACKE_dstebr,
+  LAPACKE_ssteds,
+  LAPACKE_dsteds
 } from '@nperf/openblas-wasm/lapack'
-export { LAPACKE_sgesv, LAPACKE_dgesv, LAPACKE_cgesv, LAPACKE_zgesv, LAPACKE_sgetrf, LAPACKE_dgetrf, LAPACKE_cgetrf, LAPACKE_zgetrf, LAPACKE_sgetrf2, LAPACKE_dgetrf2, LAPACKE_cgetrf2, LAPACKE_zgetrf2, LAPACKE_sgetri, LAPACKE_dgetri, LAPACKE_cgetri, LAPACKE_zgetri, LAPACKE_sgetrs, LAPACKE_dgetrs, LAPACKE_cgetrs, LAPACKE_zgetrs, LAPACKE_sposv, LAPACKE_dposv, LAPACKE_cposv, LAPACKE_zposv, LAPACKE_spotrs, LAPACKE_dpotrs, LAPACKE_cpotrs, LAPACKE_zpotrs, LAPACKE_strtrs, LAPACKE_dtrtrs, LAPACKE_ctrtrs, LAPACKE_ztrtrs, LAPACKE_spotrf, LAPACKE_dpotrf, LAPACKE_cpotrf, LAPACKE_zpotrf, LAPACKE_spotrf2, LAPACKE_dpotrf2, LAPACKE_cpotrf2, LAPACKE_zpotrf2, LAPACKE_spotri, LAPACKE_dpotri, LAPACKE_cpotri, LAPACKE_zpotri, LAPACKE_strtri, LAPACKE_dtrtri, LAPACKE_ctrtri, LAPACKE_ztrtri, LAPACKE_slauum, LAPACKE_dlauum, LAPACKE_clauum, LAPACKE_zlauum, LAPACKE_ssysv, LAPACKE_dsysv, LAPACKE_csysv, LAPACKE_zsysv, LAPACKE_chesv, LAPACKE_zhesv, LAPACKE_ssytrf, LAPACKE_dsytrf, LAPACKE_csytrf, LAPACKE_zsytrf, LAPACKE_chetrf, LAPACKE_zhetrf, LAPACKE_sgels, LAPACKE_dgels, LAPACKE_cgels, LAPACKE_zgels, LAPACKE_sgelss, LAPACKE_dgelss, LAPACKE_cgelss, LAPACKE_zgelss, LAPACKE_sgelsd, LAPACKE_dgelsd, LAPACKE_cgelsd, LAPACKE_zgelsd, LAPACKE_sgelsy, LAPACKE_dgelsy, LAPACKE_cgelsy, LAPACKE_zgelsy, LAPACKE_sgeqrf, LAPACKE_dgeqrf, LAPACKE_cgeqrf, LAPACKE_zgeqrf, LAPACKE_sgeqlf, LAPACKE_dgeqlf, LAPACKE_cgeqlf, LAPACKE_zgeqlf, LAPACKE_sgerqf, LAPACKE_dgerqf, LAPACKE_cgerqf, LAPACKE_zgerqf, LAPACKE_sgelqf, LAPACKE_dgelqf, LAPACKE_cgelqf, LAPACKE_zgelqf, LAPACKE_sgeqp3, LAPACKE_dgeqp3, LAPACKE_cgeqp3, LAPACKE_zgeqp3, LAPACKE_slacpy, LAPACKE_dlacpy, LAPACKE_clacpy, LAPACKE_zlacpy, LAPACKE_slange, LAPACKE_dlange, LAPACKE_clange, LAPACKE_zlange, LAPACKE_slantr, LAPACKE_dlantr, LAPACKE_clantr, LAPACKE_zlantr, LAPACKE_slansy, LAPACKE_dlansy, LAPACKE_clansy, LAPACKE_zlansy, LAPACKE_clanhe, LAPACKE_zlanhe, LAPACKE_sgecon, LAPACKE_dgecon, LAPACKE_cgecon, LAPACKE_zgecon, LAPACKE_spocon, LAPACKE_dpocon, LAPACKE_cpocon, LAPACKE_zpocon, LAPACKE_strcon, LAPACKE_dtrcon, LAPACKE_ctrcon, LAPACKE_ztrcon, LAPACKE_sgeequ, LAPACKE_dgeequ, LAPACKE_cgeequ, LAPACKE_zgeequ, LAPACKE_sgeequb, LAPACKE_dgeequb, LAPACKE_cgeequb, LAPACKE_zgeequb, LAPACKE_spoequ, LAPACKE_dpoequ, LAPACKE_cpoequ, LAPACKE_zpoequ, LAPACKE_spoequb, LAPACKE_dpoequb, LAPACKE_cpoequb, LAPACKE_zpoequb, LAPACKE_sgebrd, LAPACKE_dgebrd, LAPACKE_cgebrd, LAPACKE_zgebrd, LAPACKE_ssyev, LAPACKE_dsyev, LAPACKE_ssyevd, LAPACKE_dsyevd, LAPACKE_cheev, LAPACKE_zheev, LAPACKE_cheevd, LAPACKE_zheevd, LAPACKE_ssygv, LAPACKE_dsygv, LAPACKE_ssygvd, LAPACKE_dsygvd, LAPACKE_chegv, LAPACKE_zhegv, LAPACKE_chegvd, LAPACKE_zhegvd, LAPACKE_ssygst, LAPACKE_dsygst, LAPACKE_chegst, LAPACKE_zhegst, LAPACKE_ssytrd, LAPACKE_dsytrd, LAPACKE_chetrd, LAPACKE_zhetrd, LAPACKE_ssterf, LAPACKE_dsterf, LAPACKE_sgtsv, LAPACKE_dgtsv, LAPACKE_cgtsv, LAPACKE_zgtsv, LAPACKE_sgttrf, LAPACKE_dgttrf, LAPACKE_cgttrf, LAPACKE_zgttrf, LAPACKE_sptsv, LAPACKE_dptsv, LAPACKE_cptsv, LAPACKE_zptsv, LAPACKE_spttrf, LAPACKE_dpttrf, LAPACKE_cpttrf, LAPACKE_zpttrf, LAPACKE_spttrs, LAPACKE_dpttrs, LAPACKE_cpttrs, LAPACKE_zpttrs, LAPACKE_sppsv, LAPACKE_dppsv, LAPACKE_cppsv, LAPACKE_zppsv, LAPACKE_spptrs, LAPACKE_dpptrs, LAPACKE_cpptrs, LAPACKE_zpptrs, LAPACKE_stptrs, LAPACKE_dtptrs, LAPACKE_ctptrs, LAPACKE_ztptrs, LAPACKE_spptrf, LAPACKE_dpptrf, LAPACKE_cpptrf, LAPACKE_zpptrf, LAPACKE_spptri, LAPACKE_dpptri, LAPACKE_cpptri, LAPACKE_zpptri, LAPACKE_stptri, LAPACKE_dtptri, LAPACKE_ctptri, LAPACKE_ztptri, LAPACKE_strttp, LAPACKE_dtrttp, LAPACKE_ctrttp, LAPACKE_ztrttp, LAPACKE_stpttr, LAPACKE_dtpttr, LAPACKE_ctpttr, LAPACKE_ztpttr, LAPACKE_spbsv, LAPACKE_dpbsv, LAPACKE_cpbsv, LAPACKE_zpbsv, LAPACKE_spbtrs, LAPACKE_dpbtrs, LAPACKE_cpbtrs, LAPACKE_zpbtrs, LAPACKE_stbtrs, LAPACKE_dtbtrs, LAPACKE_ctbtrs, LAPACKE_ztbtrs, LAPACKE_spbtrf, LAPACKE_dpbtrf, LAPACKE_cpbtrf, LAPACKE_zpbtrf, LAPACKE_sgbsv, LAPACKE_dgbsv, LAPACKE_cgbsv, LAPACKE_zgbsv, LAPACKE_sgbtrf, LAPACKE_dgbtrf, LAPACKE_cgbtrf, LAPACKE_zgbtrf, LAPACKE_sgbtrs, LAPACKE_dgbtrs, LAPACKE_cgbtrs, LAPACKE_zgbtrs, LAPACKE_sgbcon, LAPACKE_dgbcon, LAPACKE_cgbcon, LAPACKE_zgbcon, LAPACKE_sgbequ, LAPACKE_dgbequ, LAPACKE_cgbequ, LAPACKE_zgbequ, LAPACKE_sgbequb, LAPACKE_dgbequb, LAPACKE_cgbequb, LAPACKE_zgbequb, LAPACKE_slangb, LAPACKE_dlangb, LAPACKE_clangb, LAPACKE_zlangb, LAPACKE_sgttrs, LAPACKE_dgttrs, LAPACKE_cgttrs, LAPACKE_zgttrs, LAPACKE_sgtcon, LAPACKE_dgtcon, LAPACKE_cgtcon, LAPACKE_zgtcon, LAPACKE_sptcon, LAPACKE_dptcon, LAPACKE_cptcon, LAPACKE_zptcon, LAPACKE_spbcon, LAPACKE_dpbcon, LAPACKE_cpbcon, LAPACKE_zpbcon, LAPACKE_stbcon, LAPACKE_dtbcon, LAPACKE_ctbcon, LAPACKE_ztbcon, LAPACKE_spbequ, LAPACKE_dpbequ, LAPACKE_cpbequ, LAPACKE_zpbequ, LAPACKE_sppcon, LAPACKE_dppcon, LAPACKE_cppcon, LAPACKE_zppcon, LAPACKE_stpcon, LAPACKE_dtpcon, LAPACKE_ctpcon, LAPACKE_ztpcon, LAPACKE_sppequ, LAPACKE_dppequ, LAPACKE_cppequ, LAPACKE_zppequ, LAPACKE_sgerfs, LAPACKE_dgerfs, LAPACKE_cgerfs, LAPACKE_zgerfs, LAPACKE_sporfs, LAPACKE_dporfs, LAPACKE_cporfs, LAPACKE_zporfs, LAPACKE_strrfs, LAPACKE_dtrrfs, LAPACKE_ctrrfs, LAPACKE_ztrrfs, LAPACKE_sgtrfs, LAPACKE_dgtrfs, LAPACKE_cgtrfs, LAPACKE_zgtrfs, LAPACKE_sspsv, LAPACKE_dspsv, LAPACKE_cspsv, LAPACKE_zspsv, LAPACKE_chpsv, LAPACKE_zhpsv, LAPACKE_ssptrf, LAPACKE_dsptrf, LAPACKE_csptrf, LAPACKE_zsptrf, LAPACKE_chptrf, LAPACKE_zhptrf, LAPACKE_spstrf, LAPACKE_dpstrf, LAPACKE_cpstrf, LAPACKE_zpstrf, LAPACKE_sgetf2, LAPACKE_dgetf2, LAPACKE_cgetf2, LAPACKE_zgetf2, LAPACKE_sgeqr2, LAPACKE_dgeqr2, LAPACKE_cgeqr2, LAPACKE_zgeqr2, LAPACKE_sgeqrt2, LAPACKE_dgeqrt2, LAPACKE_cgeqrt2, LAPACKE_zgeqrt2, LAPACKE_sgeqrt3, LAPACKE_dgeqrt3, LAPACKE_cgeqrt3, LAPACKE_zgeqrt3, LAPACKE_stzrzf, LAPACKE_dtzrzf, LAPACKE_ctzrzf, LAPACKE_ztzrzf, LAPACKE_sgglse, LAPACKE_dgglse, LAPACKE_cgglse, LAPACKE_zgglse, LAPACKE_sggglm, LAPACKE_dggglm, LAPACKE_cggglm, LAPACKE_zggglm, LAPACKE_sggqrf, LAPACKE_dggqrf, LAPACKE_cggqrf, LAPACKE_zggqrf, LAPACKE_sggrqf, LAPACKE_dggrqf, LAPACKE_cggrqf, LAPACKE_zggrqf, LAPACKE_sgghrd, LAPACKE_dgghrd, LAPACKE_cgghrd, LAPACKE_zgghrd, LAPACKE_slasrt, LAPACKE_dlasrt, LAPACKE_slaset, LAPACKE_dlaset, LAPACKE_slascl, LAPACKE_dlascl, LAPACKE_clascl, LAPACKE_zlascl, LAPACKE_sstev, LAPACKE_dstev, LAPACKE_sstevd, LAPACKE_dstevd, LAPACKE_ssteqr, LAPACKE_dsteqr, LAPACKE_csteqr, LAPACKE_zsteqr, LAPACKE_sstedc, LAPACKE_dstedc, LAPACKE_cstedc, LAPACKE_zstedc, LAPACKE_sstevr, LAPACKE_dstevr, LAPACKE_ssyevr, LAPACKE_dsyevr, LAPACKE_ssyevx, LAPACKE_dsyevx, LAPACKE_sspev, LAPACKE_dspev, LAPACKE_sspevd, LAPACKE_dspevd, LAPACKE_ssptrd, LAPACKE_dsptrd, LAPACKE_ssbev, LAPACKE_dsbev, LAPACKE_ssbevd, LAPACKE_dsbevd, LAPACKE_ssbgv, LAPACKE_dsbgv, LAPACKE_ssbgvd, LAPACKE_dsbgvd, LAPACKE_sopgtr, LAPACKE_dopgtr, LAPACKE_cheevr, LAPACKE_zheevr, LAPACKE_cheevx, LAPACKE_zheevx, LAPACKE_chpev, LAPACKE_zhpev, LAPACKE_chpevd, LAPACKE_zhpevd, LAPACKE_chptrd, LAPACKE_zhptrd, LAPACKE_chbev, LAPACKE_zhbev, LAPACKE_chbevd, LAPACKE_zhbevd, LAPACKE_chbgv, LAPACKE_zhbgv, LAPACKE_chbgvd, LAPACKE_zhbgvd, LAPACKE_cupgtr, LAPACKE_zupgtr, LAPACKE_sgebal, LAPACKE_dgebal, LAPACKE_cgebal, LAPACKE_zgebal, LAPACKE_sgehrd, LAPACKE_dgehrd, LAPACKE_cgehrd, LAPACKE_zgehrd, LAPACKE_sorgqr, LAPACKE_dorgqr, LAPACKE_sorgql, LAPACKE_dorgql, LAPACKE_sorglq, LAPACKE_dorglq, LAPACKE_sorgrq, LAPACKE_dorgrq, LAPACKE_sorghr, LAPACKE_dorghr, LAPACKE_sormtr, LAPACKE_dormtr, LAPACKE_sormhr, LAPACKE_dormhr, LAPACKE_sorgtr, LAPACKE_dorgtr, LAPACKE_sormqr, LAPACKE_dormqr, LAPACKE_sormql, LAPACKE_dormql, LAPACKE_sormrq, LAPACKE_dormrq, LAPACKE_sormlq, LAPACKE_dormlq, LAPACKE_sgeev, LAPACKE_dgeev, LAPACKE_sggev, LAPACKE_dggev, LAPACKE_sggev3, LAPACKE_dggev3, LAPACKE_cungqr, LAPACKE_zungqr, LAPACKE_cungql, LAPACKE_zungql, LAPACKE_cunglq, LAPACKE_zunglq, LAPACKE_cungrq, LAPACKE_zungrq, LAPACKE_cunghr, LAPACKE_zunghr, LAPACKE_cunmtr, LAPACKE_zunmtr, LAPACKE_cunmhr, LAPACKE_zunmhr, LAPACKE_cungtr, LAPACKE_zungtr, LAPACKE_cunmqr, LAPACKE_zunmqr, LAPACKE_cunmql, LAPACKE_zunmql, LAPACKE_cunmrq, LAPACKE_zunmrq, LAPACKE_cunmlq, LAPACKE_zunmlq, LAPACKE_cgeev, LAPACKE_zgeev, LAPACKE_cggev, LAPACKE_zggev, LAPACKE_cggev3, LAPACKE_zggev3, LAPACKE_sgesvd, LAPACKE_dgesvd, LAPACKE_cgesvd, LAPACKE_zgesvd, LAPACKE_sgesdd, LAPACKE_dgesdd, LAPACKE_cgesdd, LAPACKE_zgesdd, LAPACKE_sgbrfs, LAPACKE_dgbrfs, LAPACKE_cgbrfs, LAPACKE_zgbrfs, LAPACKE_spbrfs, LAPACKE_dpbrfs, LAPACKE_cpbrfs, LAPACKE_zpbrfs, LAPACKE_stbrfs, LAPACKE_dtbrfs, LAPACKE_ctbrfs, LAPACKE_ztbrfs, LAPACKE_spprfs, LAPACKE_dpprfs, LAPACKE_cpprfs, LAPACKE_zpprfs, LAPACKE_stprfs, LAPACKE_dtprfs, LAPACKE_ctprfs, LAPACKE_ztprfs, LAPACKE_sptrfs, LAPACKE_dptrfs, LAPACKE_cptrfs, LAPACKE_zptrfs, LAPACKE_spbstf, LAPACKE_dpbstf, LAPACKE_cpbstf, LAPACKE_zpbstf, LAPACKE_sgtsvx, LAPACKE_dgtsvx, LAPACKE_cgtsvx, LAPACKE_zgtsvx, LAPACKE_sptsvx, LAPACKE_dptsvx, LAPACKE_cptsvx, LAPACKE_zptsvx, LAPACKE_sposvx, LAPACKE_dposvx, LAPACKE_cposvx, LAPACKE_zposvx, LAPACKE_sppsvx, LAPACKE_dppsvx, LAPACKE_cppsvx, LAPACKE_zppsvx, LAPACKE_spbsvx, LAPACKE_dpbsvx, LAPACKE_cpbsvx, LAPACKE_zpbsvx, LAPACKE_sgesvx, LAPACKE_dgesvx, LAPACKE_cgesvx, LAPACKE_zgesvx, LAPACKE_sgbsvx, LAPACKE_dgbsvx, LAPACKE_cgbsvx, LAPACKE_zgbsvx, LAPACKE_ssyequb, LAPACKE_dsyequb, LAPACKE_csyequb, LAPACKE_zsyequb, LAPACKE_ssytrf_aa, LAPACKE_dsytrf_aa, LAPACKE_csytrf_aa, LAPACKE_zsytrf_aa, LAPACKE_ssytrf_rook, LAPACKE_dsytrf_rook, LAPACKE_csytrf_rook, LAPACKE_zsytrf_rook, LAPACKE_ssytrf_rk, LAPACKE_dsytrf_rk, LAPACKE_csytrf_rk, LAPACKE_zsytrf_rk, LAPACKE_ssysv_aa, LAPACKE_dsysv_aa, LAPACKE_csysv_aa, LAPACKE_zsysv_aa, LAPACKE_ssysv_rk, LAPACKE_dsysv_rk, LAPACKE_csysv_rk, LAPACKE_zsysv_rk, LAPACKE_ssytrs_aa, LAPACKE_dsytrs_aa, LAPACKE_csytrs_aa, LAPACKE_zsytrs_aa, LAPACKE_ssysvx, LAPACKE_dsysvx, LAPACKE_csysvx, LAPACKE_zsysvx, LAPACKE_sspsvx, LAPACKE_dspsvx, LAPACKE_cspsvx, LAPACKE_zspsvx, LAPACKE_ssyswapr, LAPACKE_dsyswapr, LAPACKE_csyswapr, LAPACKE_zsyswapr, LAPACKE_cheequb, LAPACKE_zheequb, LAPACKE_chetrf_aa, LAPACKE_zhetrf_aa, LAPACKE_chetrf_rook, LAPACKE_zhetrf_rook, LAPACKE_chetrf_rk, LAPACKE_zhetrf_rk, LAPACKE_chesv_aa, LAPACKE_zhesv_aa, LAPACKE_chesv_rk, LAPACKE_zhesv_rk, LAPACKE_chetrs_aa, LAPACKE_zhetrs_aa, LAPACKE_chesvx, LAPACKE_zhesvx, LAPACKE_chpsvx, LAPACKE_zhpsvx, LAPACKE_cheswapr, LAPACKE_zheswapr, LAPACKE_ssysv_rook, LAPACKE_dsysv_rook, LAPACKE_csysv_rook, LAPACKE_zsysv_rook, LAPACKE_sgeqrfp, LAPACKE_dgeqrfp, LAPACKE_cgeqrfp, LAPACKE_zgeqrfp, LAPACKE_sgelq2, LAPACKE_dgelq2, LAPACKE_cgelq2, LAPACKE_zgelq2, LAPACKE_sgetsls, LAPACKE_dgetsls, LAPACKE_cgetsls, LAPACKE_zgetsls, LAPACKE_sgeqrt, LAPACKE_dgeqrt, LAPACKE_cgeqrt, LAPACKE_zgeqrt, LAPACKE_stpqrt, LAPACKE_dtpqrt, LAPACKE_ctpqrt, LAPACKE_ztpqrt, LAPACKE_stpqrt2, LAPACKE_dtpqrt2, LAPACKE_ctpqrt2, LAPACKE_ztpqrt2, LAPACKE_sgemqrt, LAPACKE_dgemqrt, LAPACKE_cgemqrt, LAPACKE_zgemqrt, LAPACKE_clacp2, LAPACKE_zlacp2, LAPACKE_clacrm, LAPACKE_zlacrm, LAPACKE_clarcm, LAPACKE_zlarcm, LAPACKE_clacgv, LAPACKE_zlacgv, LAPACKE_slarfg, LAPACKE_dlarfg, LAPACKE_clarfg, LAPACKE_zlarfg, LAPACKE_slarft, LAPACKE_dlarft, LAPACKE_clarft, LAPACKE_zlarft, LAPACKE_slartgp, LAPACKE_dlartgp, LAPACKE_slartgs, LAPACKE_dlartgs, LAPACKE_strsyl, LAPACKE_dtrsyl, LAPACKE_ctrsyl, LAPACKE_ztrsyl, LAPACKE_stgsyl, LAPACKE_dtgsyl, LAPACKE_ctgsyl, LAPACKE_ztgsyl, LAPACKE_sbdsqr, LAPACKE_dbdsqr, LAPACKE_cbdsqr, LAPACKE_zbdsqr, LAPACKE_sgghd3, LAPACKE_dgghd3, LAPACKE_cgghd3, LAPACKE_zgghd3, LAPACKE_sggbal, LAPACKE_dggbal, LAPACKE_cggbal, LAPACKE_zggbal, LAPACKE_sstevx, LAPACKE_dstevx, LAPACKE_sstegr, LAPACKE_dstegr, LAPACKE_cstegr, LAPACKE_zstegr, LAPACKE_sstebz, LAPACKE_dstebz, LAPACKE_spteqr, LAPACKE_dpteqr, LAPACKE_cpteqr, LAPACKE_zpteqr, LAPACKE_ssygvx, LAPACKE_dsygvx, LAPACKE_sspevx, LAPACKE_dspevx, LAPACKE_sspgst, LAPACKE_dspgst, LAPACKE_sspgv, LAPACKE_dspgv, LAPACKE_sspgvd, LAPACKE_dspgvd, LAPACKE_sspgvx, LAPACKE_dspgvx, LAPACKE_ssbevx, LAPACKE_dsbevx, LAPACKE_ssbgvx, LAPACKE_dsbgvx, LAPACKE_ssbgst, LAPACKE_dsbgst, LAPACKE_ssbtrd, LAPACKE_dsbtrd, LAPACKE_sopmtr, LAPACKE_dopmtr, LAPACKE_ssyev_2stage, LAPACKE_dsyev_2stage, LAPACKE_ssyevd_2stage, LAPACKE_dsyevd_2stage, LAPACKE_ssyevr_2stage, LAPACKE_dsyevr_2stage, LAPACKE_ssyevx_2stage, LAPACKE_dsyevx_2stage, LAPACKE_ssygv_2stage, LAPACKE_dsygv_2stage, LAPACKE_ssbev_2stage, LAPACKE_dsbev_2stage, LAPACKE_ssbevd_2stage, LAPACKE_dsbevd_2stage, LAPACKE_sgeevx, LAPACKE_dgeevx, LAPACKE_sggevx, LAPACKE_dggevx, LAPACKE_shseqr, LAPACKE_dhseqr, LAPACKE_shgeqz, LAPACKE_dhgeqz, LAPACKE_sormrz, LAPACKE_dormrz, LAPACKE_sormbr, LAPACKE_dormbr, LAPACKE_sorgbr, LAPACKE_dorgbr, LAPACKE_chegvx, LAPACKE_zhegvx, LAPACKE_chpevx, LAPACKE_zhpevx, LAPACKE_chpgst, LAPACKE_zhpgst, LAPACKE_chpgv, LAPACKE_zhpgv, LAPACKE_chpgvd, LAPACKE_zhpgvd, LAPACKE_chpgvx, LAPACKE_zhpgvx, LAPACKE_chbevx, LAPACKE_zhbevx, LAPACKE_chbgvx, LAPACKE_zhbgvx, LAPACKE_chbgst, LAPACKE_zhbgst, LAPACKE_chbtrd, LAPACKE_zhbtrd, LAPACKE_cupmtr, LAPACKE_zupmtr, LAPACKE_cheev_2stage, LAPACKE_zheev_2stage, LAPACKE_cheevd_2stage, LAPACKE_zheevd_2stage, LAPACKE_cheevr_2stage, LAPACKE_zheevr_2stage, LAPACKE_cheevx_2stage, LAPACKE_zheevx_2stage, LAPACKE_chegv_2stage, LAPACKE_zhegv_2stage, LAPACKE_chbev_2stage, LAPACKE_zhbev_2stage, LAPACKE_chbevd_2stage, LAPACKE_zhbevd_2stage, LAPACKE_cgeevx, LAPACKE_zgeevx, LAPACKE_cggevx, LAPACKE_zggevx, LAPACKE_chseqr, LAPACKE_zhseqr, LAPACKE_chgeqz, LAPACKE_zhgeqz, LAPACKE_cunmrz, LAPACKE_zunmrz, LAPACKE_cunmbr, LAPACKE_zunmbr, LAPACKE_cungbr, LAPACKE_zungbr, LAPACKE_strevc, LAPACKE_dtrevc, LAPACKE_ctrevc, LAPACKE_ztrevc, LAPACKE_stgevc, LAPACKE_dtgevc, LAPACKE_ctgevc, LAPACKE_ztgevc, LAPACKE_strsna, LAPACKE_dtrsna, LAPACKE_ctrsna, LAPACKE_ztrsna, LAPACKE_stgsna, LAPACKE_dtgsna, LAPACKE_ctgsna, LAPACKE_ztgsna, LAPACKE_strexc, LAPACKE_dtrexc, LAPACKE_stgexc, LAPACKE_dtgexc, LAPACKE_strsen, LAPACKE_dtrsen, LAPACKE_stgsen, LAPACKE_dtgsen, LAPACKE_ctrexc, LAPACKE_ztrexc, LAPACKE_ctgexc, LAPACKE_ztgexc, LAPACKE_ctrsen, LAPACKE_ztrsen, LAPACKE_ctgsen, LAPACKE_ztgsen, LAPACKE_sgetsqrhrt, LAPACKE_dgetsqrhrt, LAPACKE_cgetsqrhrt, LAPACKE_zgetsqrhrt, LAPACKE_sstemr, LAPACKE_dstemr, LAPACKE_cstemr, LAPACKE_zstemr, LAPACKE_sgesvdx, LAPACKE_dgesvdx, LAPACKE_cgesvdx, LAPACKE_zgesvdx, LAPACKE_sbdsvdx, LAPACKE_dbdsvdx, LAPACKE_ssycon, LAPACKE_dsycon, LAPACKE_csycon, LAPACKE_zsycon, LAPACKE_ssycon_3, LAPACKE_dsycon_3, LAPACKE_csycon_3, LAPACKE_zsycon_3, LAPACKE_ssytri, LAPACKE_dsytri, LAPACKE_csytri, LAPACKE_zsytri, LAPACKE_ssytri2, LAPACKE_dsytri2, LAPACKE_csytri2, LAPACKE_zsytri2, LAPACKE_ssytri_3, LAPACKE_dsytri_3, LAPACKE_csytri_3, LAPACKE_zsytri_3, LAPACKE_ssytrs, LAPACKE_dsytrs, LAPACKE_csytrs, LAPACKE_zsytrs, LAPACKE_ssytrs2, LAPACKE_dsytrs2, LAPACKE_csytrs2, LAPACKE_zsytrs2, LAPACKE_ssytrs_rook, LAPACKE_dsytrs_rook, LAPACKE_csytrs_rook, LAPACKE_zsytrs_rook, LAPACKE_ssytrs_3, LAPACKE_dsytrs_3, LAPACKE_csytrs_3, LAPACKE_zsytrs_3, LAPACKE_ssyrfs, LAPACKE_dsyrfs, LAPACKE_csyrfs, LAPACKE_zsyrfs, LAPACKE_sspcon, LAPACKE_dspcon, LAPACKE_cspcon, LAPACKE_zspcon, LAPACKE_ssptri, LAPACKE_dsptri, LAPACKE_csptri, LAPACKE_zsptri, LAPACKE_ssptrs, LAPACKE_dsptrs, LAPACKE_csptrs, LAPACKE_zsptrs, LAPACKE_ssprfs, LAPACKE_dsprfs, LAPACKE_csprfs, LAPACKE_zsprfs, LAPACKE_checon, LAPACKE_zhecon, LAPACKE_checon_3, LAPACKE_zhecon_3, LAPACKE_chetri, LAPACKE_zhetri, LAPACKE_chetri2, LAPACKE_zhetri2, LAPACKE_chetri_3, LAPACKE_zhetri_3, LAPACKE_chetrs, LAPACKE_zhetrs, LAPACKE_chetrs2, LAPACKE_zhetrs2, LAPACKE_chetrs_rook, LAPACKE_zhetrs_rook, LAPACKE_chetrs_3, LAPACKE_zhetrs_3, LAPACKE_cherfs, LAPACKE_zherfs, LAPACKE_chpcon, LAPACKE_zhpcon, LAPACKE_chptri, LAPACKE_zhptri, LAPACKE_chptrs, LAPACKE_zhptrs, LAPACKE_chprfs, LAPACKE_zhprfs, LAPACKE_ssyconv, LAPACKE_dsyconv, LAPACKE_csyconv, LAPACKE_zsyconv, LAPACKE_slapmt, LAPACKE_dlapmt, LAPACKE_clapmt, LAPACKE_zlapmt, LAPACKE_slapmr, LAPACKE_dlapmr, LAPACKE_clapmr, LAPACKE_zlapmr, LAPACKE_slarnv, LAPACKE_dlarnv, LAPACKE_clarnv, LAPACKE_zlarnv, LAPACKE_spftrf, LAPACKE_dpftrf, LAPACKE_cpftrf, LAPACKE_zpftrf, LAPACKE_spftri, LAPACKE_dpftri, LAPACKE_cpftri, LAPACKE_zpftri, LAPACKE_stftri, LAPACKE_dtftri, LAPACKE_ctftri, LAPACKE_ztftri, LAPACKE_spftrs, LAPACKE_dpftrs, LAPACKE_cpftrs, LAPACKE_zpftrs, LAPACKE_stfttp, LAPACKE_dtfttp, LAPACKE_ctfttp, LAPACKE_ztfttp, LAPACKE_stpttf, LAPACKE_dtpttf, LAPACKE_ctpttf, LAPACKE_ztpttf, LAPACKE_stfttr, LAPACKE_dtfttr, LAPACKE_ctfttr, LAPACKE_ztfttr, LAPACKE_strttf, LAPACKE_dtrttf, LAPACKE_ctrttf, LAPACKE_ztrttf, LAPACKE_ssfrk, LAPACKE_dsfrk, LAPACKE_chfrk, LAPACKE_zhfrk, LAPACKE_stfsm, LAPACKE_dtfsm, LAPACKE_sgbbrd, LAPACKE_dgbbrd, LAPACKE_cgbbrd, LAPACKE_zgbbrd, LAPACKE_slarfb, LAPACKE_dlarfb, LAPACKE_clarfb, LAPACKE_zlarfb, LAPACKE_stpmqrt, LAPACKE_dtpmqrt, LAPACKE_ctpmqrt, LAPACKE_ztpmqrt, LAPACKE_stprfb, LAPACKE_dtprfb, LAPACKE_ctprfb, LAPACKE_ztprfb, LAPACKE_sggsvd3, LAPACKE_dggsvd3, LAPACKE_cggsvd3, LAPACKE_zggsvd3, LAPACKE_sggsvp3, LAPACKE_dggsvp3, LAPACKE_cggsvp3, LAPACKE_zggsvp3, LAPACKE_sgeqr, LAPACKE_dgeqr, LAPACKE_cgeqr, LAPACKE_zgeqr, LAPACKE_sgelq, LAPACKE_dgelq, LAPACKE_cgelq, LAPACKE_zgelq, LAPACKE_sbdsdc, LAPACKE_dbdsdc, LAPACKE_sdisna, LAPACKE_ddisna, LAPACKE_sgebak, LAPACKE_dgebak, LAPACKE_cgebak, LAPACKE_zgebak, LAPACKE_sggbak, LAPACKE_dggbak, LAPACKE_cggbak, LAPACKE_zggbak }
+export { LAPACKE_sgesv, LAPACKE_dgesv, LAPACKE_cgesv, LAPACKE_zgesv, LAPACKE_sgetrf, LAPACKE_dgetrf, LAPACKE_cgetrf, LAPACKE_zgetrf, LAPACKE_sgetrf2, LAPACKE_dgetrf2, LAPACKE_cgetrf2, LAPACKE_zgetrf2, LAPACKE_sgetri, LAPACKE_dgetri, LAPACKE_cgetri, LAPACKE_zgetri, LAPACKE_sgetrs, LAPACKE_dgetrs, LAPACKE_cgetrs, LAPACKE_zgetrs, LAPACKE_sposv, LAPACKE_dposv, LAPACKE_cposv, LAPACKE_zposv, LAPACKE_spotrs, LAPACKE_dpotrs, LAPACKE_cpotrs, LAPACKE_zpotrs, LAPACKE_strtrs, LAPACKE_dtrtrs, LAPACKE_ctrtrs, LAPACKE_ztrtrs, LAPACKE_spotrf, LAPACKE_dpotrf, LAPACKE_cpotrf, LAPACKE_zpotrf, LAPACKE_spotrf2, LAPACKE_dpotrf2, LAPACKE_cpotrf2, LAPACKE_zpotrf2, LAPACKE_spotri, LAPACKE_dpotri, LAPACKE_cpotri, LAPACKE_zpotri, LAPACKE_strtri, LAPACKE_dtrtri, LAPACKE_ctrtri, LAPACKE_ztrtri, LAPACKE_slauum, LAPACKE_dlauum, LAPACKE_clauum, LAPACKE_zlauum, LAPACKE_ssysv, LAPACKE_dsysv, LAPACKE_csysv, LAPACKE_zsysv, LAPACKE_chesv, LAPACKE_zhesv, LAPACKE_ssytrf, LAPACKE_dsytrf, LAPACKE_csytrf, LAPACKE_zsytrf, LAPACKE_chetrf, LAPACKE_zhetrf, LAPACKE_sgels, LAPACKE_dgels, LAPACKE_cgels, LAPACKE_zgels, LAPACKE_sgelss, LAPACKE_dgelss, LAPACKE_cgelss, LAPACKE_zgelss, LAPACKE_sgelsd, LAPACKE_dgelsd, LAPACKE_cgelsd, LAPACKE_zgelsd, LAPACKE_sgelsy, LAPACKE_dgelsy, LAPACKE_cgelsy, LAPACKE_zgelsy, LAPACKE_sgeqrf, LAPACKE_dgeqrf, LAPACKE_cgeqrf, LAPACKE_zgeqrf, LAPACKE_sgeqlf, LAPACKE_dgeqlf, LAPACKE_cgeqlf, LAPACKE_zgeqlf, LAPACKE_sgerqf, LAPACKE_dgerqf, LAPACKE_cgerqf, LAPACKE_zgerqf, LAPACKE_sgelqf, LAPACKE_dgelqf, LAPACKE_cgelqf, LAPACKE_zgelqf, LAPACKE_sgeqp3, LAPACKE_dgeqp3, LAPACKE_cgeqp3, LAPACKE_zgeqp3, LAPACKE_slacpy, LAPACKE_dlacpy, LAPACKE_clacpy, LAPACKE_zlacpy, LAPACKE_slange, LAPACKE_dlange, LAPACKE_clange, LAPACKE_zlange, LAPACKE_slantr, LAPACKE_dlantr, LAPACKE_clantr, LAPACKE_zlantr, LAPACKE_slansy, LAPACKE_dlansy, LAPACKE_clansy, LAPACKE_zlansy, LAPACKE_clanhe, LAPACKE_zlanhe, LAPACKE_sgecon, LAPACKE_dgecon, LAPACKE_cgecon, LAPACKE_zgecon, LAPACKE_spocon, LAPACKE_dpocon, LAPACKE_cpocon, LAPACKE_zpocon, LAPACKE_strcon, LAPACKE_dtrcon, LAPACKE_ctrcon, LAPACKE_ztrcon, LAPACKE_sgeequ, LAPACKE_dgeequ, LAPACKE_cgeequ, LAPACKE_zgeequ, LAPACKE_sgeequb, LAPACKE_dgeequb, LAPACKE_cgeequb, LAPACKE_zgeequb, LAPACKE_spoequ, LAPACKE_dpoequ, LAPACKE_cpoequ, LAPACKE_zpoequ, LAPACKE_spoequb, LAPACKE_dpoequb, LAPACKE_cpoequb, LAPACKE_zpoequb, LAPACKE_sgebrd, LAPACKE_dgebrd, LAPACKE_cgebrd, LAPACKE_zgebrd, LAPACKE_ssyev, LAPACKE_dsyev, LAPACKE_ssyevd, LAPACKE_dsyevd, LAPACKE_cheev, LAPACKE_zheev, LAPACKE_cheevd, LAPACKE_zheevd, LAPACKE_ssygv, LAPACKE_dsygv, LAPACKE_ssygvd, LAPACKE_dsygvd, LAPACKE_chegv, LAPACKE_zhegv, LAPACKE_chegvd, LAPACKE_zhegvd, LAPACKE_ssygst, LAPACKE_dsygst, LAPACKE_chegst, LAPACKE_zhegst, LAPACKE_ssytrd, LAPACKE_dsytrd, LAPACKE_chetrd, LAPACKE_zhetrd, LAPACKE_ssterf, LAPACKE_dsterf, LAPACKE_sgtsv, LAPACKE_dgtsv, LAPACKE_cgtsv, LAPACKE_zgtsv, LAPACKE_sgttrf, LAPACKE_dgttrf, LAPACKE_cgttrf, LAPACKE_zgttrf, LAPACKE_sptsv, LAPACKE_dptsv, LAPACKE_cptsv, LAPACKE_zptsv, LAPACKE_spttrf, LAPACKE_dpttrf, LAPACKE_cpttrf, LAPACKE_zpttrf, LAPACKE_spttrs, LAPACKE_dpttrs, LAPACKE_cpttrs, LAPACKE_zpttrs, LAPACKE_sppsv, LAPACKE_dppsv, LAPACKE_cppsv, LAPACKE_zppsv, LAPACKE_spptrs, LAPACKE_dpptrs, LAPACKE_cpptrs, LAPACKE_zpptrs, LAPACKE_stptrs, LAPACKE_dtptrs, LAPACKE_ctptrs, LAPACKE_ztptrs, LAPACKE_spptrf, LAPACKE_dpptrf, LAPACKE_cpptrf, LAPACKE_zpptrf, LAPACKE_spptri, LAPACKE_dpptri, LAPACKE_cpptri, LAPACKE_zpptri, LAPACKE_stptri, LAPACKE_dtptri, LAPACKE_ctptri, LAPACKE_ztptri, LAPACKE_strttp, LAPACKE_dtrttp, LAPACKE_ctrttp, LAPACKE_ztrttp, LAPACKE_stpttr, LAPACKE_dtpttr, LAPACKE_ctpttr, LAPACKE_ztpttr, LAPACKE_spbsv, LAPACKE_dpbsv, LAPACKE_cpbsv, LAPACKE_zpbsv, LAPACKE_spbtrs, LAPACKE_dpbtrs, LAPACKE_cpbtrs, LAPACKE_zpbtrs, LAPACKE_stbtrs, LAPACKE_dtbtrs, LAPACKE_ctbtrs, LAPACKE_ztbtrs, LAPACKE_spbtrf, LAPACKE_dpbtrf, LAPACKE_cpbtrf, LAPACKE_zpbtrf, LAPACKE_sgbsv, LAPACKE_dgbsv, LAPACKE_cgbsv, LAPACKE_zgbsv, LAPACKE_sgbtrf, LAPACKE_dgbtrf, LAPACKE_cgbtrf, LAPACKE_zgbtrf, LAPACKE_sgbtrs, LAPACKE_dgbtrs, LAPACKE_cgbtrs, LAPACKE_zgbtrs, LAPACKE_sgbcon, LAPACKE_dgbcon, LAPACKE_cgbcon, LAPACKE_zgbcon, LAPACKE_sgbequ, LAPACKE_dgbequ, LAPACKE_cgbequ, LAPACKE_zgbequ, LAPACKE_sgbequb, LAPACKE_dgbequb, LAPACKE_cgbequb, LAPACKE_zgbequb, LAPACKE_slangb, LAPACKE_dlangb, LAPACKE_clangb, LAPACKE_zlangb, LAPACKE_sgttrs, LAPACKE_dgttrs, LAPACKE_cgttrs, LAPACKE_zgttrs, LAPACKE_sgtcon, LAPACKE_dgtcon, LAPACKE_cgtcon, LAPACKE_zgtcon, LAPACKE_sptcon, LAPACKE_dptcon, LAPACKE_cptcon, LAPACKE_zptcon, LAPACKE_spbcon, LAPACKE_dpbcon, LAPACKE_cpbcon, LAPACKE_zpbcon, LAPACKE_stbcon, LAPACKE_dtbcon, LAPACKE_ctbcon, LAPACKE_ztbcon, LAPACKE_spbequ, LAPACKE_dpbequ, LAPACKE_cpbequ, LAPACKE_zpbequ, LAPACKE_sppcon, LAPACKE_dppcon, LAPACKE_cppcon, LAPACKE_zppcon, LAPACKE_stpcon, LAPACKE_dtpcon, LAPACKE_ctpcon, LAPACKE_ztpcon, LAPACKE_sppequ, LAPACKE_dppequ, LAPACKE_cppequ, LAPACKE_zppequ, LAPACKE_sgerfs, LAPACKE_dgerfs, LAPACKE_cgerfs, LAPACKE_zgerfs, LAPACKE_sporfs, LAPACKE_dporfs, LAPACKE_cporfs, LAPACKE_zporfs, LAPACKE_strrfs, LAPACKE_dtrrfs, LAPACKE_ctrrfs, LAPACKE_ztrrfs, LAPACKE_sgtrfs, LAPACKE_dgtrfs, LAPACKE_cgtrfs, LAPACKE_zgtrfs, LAPACKE_sspsv, LAPACKE_dspsv, LAPACKE_cspsv, LAPACKE_zspsv, LAPACKE_chpsv, LAPACKE_zhpsv, LAPACKE_ssptrf, LAPACKE_dsptrf, LAPACKE_csptrf, LAPACKE_zsptrf, LAPACKE_chptrf, LAPACKE_zhptrf, LAPACKE_spstrf, LAPACKE_dpstrf, LAPACKE_cpstrf, LAPACKE_zpstrf, LAPACKE_sgetf2, LAPACKE_dgetf2, LAPACKE_cgetf2, LAPACKE_zgetf2, LAPACKE_sgeqr2, LAPACKE_dgeqr2, LAPACKE_cgeqr2, LAPACKE_zgeqr2, LAPACKE_sgeqrt2, LAPACKE_dgeqrt2, LAPACKE_cgeqrt2, LAPACKE_zgeqrt2, LAPACKE_sgeqrt3, LAPACKE_dgeqrt3, LAPACKE_cgeqrt3, LAPACKE_zgeqrt3, LAPACKE_stzrzf, LAPACKE_dtzrzf, LAPACKE_ctzrzf, LAPACKE_ztzrzf, LAPACKE_sgglse, LAPACKE_dgglse, LAPACKE_cgglse, LAPACKE_zgglse, LAPACKE_sggglm, LAPACKE_dggglm, LAPACKE_cggglm, LAPACKE_zggglm, LAPACKE_sggqrf, LAPACKE_dggqrf, LAPACKE_cggqrf, LAPACKE_zggqrf, LAPACKE_sggrqf, LAPACKE_dggrqf, LAPACKE_cggrqf, LAPACKE_zggrqf, LAPACKE_sgghrd, LAPACKE_dgghrd, LAPACKE_cgghrd, LAPACKE_zgghrd, LAPACKE_slasrt, LAPACKE_dlasrt, LAPACKE_slaset, LAPACKE_dlaset, LAPACKE_claset, LAPACKE_zlaset, LAPACKE_slascl, LAPACKE_dlascl, LAPACKE_clascl, LAPACKE_zlascl, LAPACKE_sstev, LAPACKE_dstev, LAPACKE_sstevd, LAPACKE_dstevd, LAPACKE_ssteqr, LAPACKE_dsteqr, LAPACKE_csteqr, LAPACKE_zsteqr, LAPACKE_sstedc, LAPACKE_dstedc, LAPACKE_cstedc, LAPACKE_zstedc, LAPACKE_sstevr, LAPACKE_dstevr, LAPACKE_ssyevr, LAPACKE_dsyevr, LAPACKE_ssyevx, LAPACKE_dsyevx, LAPACKE_sspev, LAPACKE_dspev, LAPACKE_sspevd, LAPACKE_dspevd, LAPACKE_ssptrd, LAPACKE_dsptrd, LAPACKE_ssbev, LAPACKE_dsbev, LAPACKE_ssbevd, LAPACKE_dsbevd, LAPACKE_ssbgv, LAPACKE_dsbgv, LAPACKE_ssbgvd, LAPACKE_dsbgvd, LAPACKE_sopgtr, LAPACKE_dopgtr, LAPACKE_cheevr, LAPACKE_zheevr, LAPACKE_cheevx, LAPACKE_zheevx, LAPACKE_chpev, LAPACKE_zhpev, LAPACKE_chpevd, LAPACKE_zhpevd, LAPACKE_chptrd, LAPACKE_zhptrd, LAPACKE_chbev, LAPACKE_zhbev, LAPACKE_chbevd, LAPACKE_zhbevd, LAPACKE_chbgv, LAPACKE_zhbgv, LAPACKE_chbgvd, LAPACKE_zhbgvd, LAPACKE_cupgtr, LAPACKE_zupgtr, LAPACKE_sgebal, LAPACKE_dgebal, LAPACKE_cgebal, LAPACKE_zgebal, LAPACKE_sgehrd, LAPACKE_dgehrd, LAPACKE_cgehrd, LAPACKE_zgehrd, LAPACKE_sorgqr, LAPACKE_dorgqr, LAPACKE_sorgql, LAPACKE_dorgql, LAPACKE_sorglq, LAPACKE_dorglq, LAPACKE_sorgrq, LAPACKE_dorgrq, LAPACKE_sorghr, LAPACKE_dorghr, LAPACKE_sormtr, LAPACKE_dormtr, LAPACKE_sormhr, LAPACKE_dormhr, LAPACKE_sorgtr, LAPACKE_dorgtr, LAPACKE_sormqr, LAPACKE_dormqr, LAPACKE_sormql, LAPACKE_dormql, LAPACKE_sormrq, LAPACKE_dormrq, LAPACKE_sormlq, LAPACKE_dormlq, LAPACKE_sgeev, LAPACKE_dgeev, LAPACKE_sggev, LAPACKE_dggev, LAPACKE_sggev3, LAPACKE_dggev3, LAPACKE_cungqr, LAPACKE_zungqr, LAPACKE_cungql, LAPACKE_zungql, LAPACKE_cunglq, LAPACKE_zunglq, LAPACKE_cungrq, LAPACKE_zungrq, LAPACKE_cunghr, LAPACKE_zunghr, LAPACKE_cunmtr, LAPACKE_zunmtr, LAPACKE_cunmhr, LAPACKE_zunmhr, LAPACKE_cungtr, LAPACKE_zungtr, LAPACKE_cunmqr, LAPACKE_zunmqr, LAPACKE_cunmql, LAPACKE_zunmql, LAPACKE_cunmrq, LAPACKE_zunmrq, LAPACKE_cunmlq, LAPACKE_zunmlq, LAPACKE_cgeev, LAPACKE_zgeev, LAPACKE_cggev, LAPACKE_zggev, LAPACKE_cggev3, LAPACKE_zggev3, LAPACKE_sgesvd, LAPACKE_dgesvd, LAPACKE_cgesvd, LAPACKE_zgesvd, LAPACKE_sgesdd, LAPACKE_dgesdd, LAPACKE_cgesdd, LAPACKE_zgesdd, LAPACKE_sgbrfs, LAPACKE_dgbrfs, LAPACKE_cgbrfs, LAPACKE_zgbrfs, LAPACKE_spbrfs, LAPACKE_dpbrfs, LAPACKE_cpbrfs, LAPACKE_zpbrfs, LAPACKE_stbrfs, LAPACKE_dtbrfs, LAPACKE_ctbrfs, LAPACKE_ztbrfs, LAPACKE_spprfs, LAPACKE_dpprfs, LAPACKE_cpprfs, LAPACKE_zpprfs, LAPACKE_stprfs, LAPACKE_dtprfs, LAPACKE_ctprfs, LAPACKE_ztprfs, LAPACKE_sptrfs, LAPACKE_dptrfs, LAPACKE_cptrfs, LAPACKE_zptrfs, LAPACKE_spbstf, LAPACKE_dpbstf, LAPACKE_cpbstf, LAPACKE_zpbstf, LAPACKE_sgtsvx, LAPACKE_dgtsvx, LAPACKE_cgtsvx, LAPACKE_zgtsvx, LAPACKE_sptsvx, LAPACKE_dptsvx, LAPACKE_cptsvx, LAPACKE_zptsvx, LAPACKE_sposvx, LAPACKE_dposvx, LAPACKE_cposvx, LAPACKE_zposvx, LAPACKE_sppsvx, LAPACKE_dppsvx, LAPACKE_cppsvx, LAPACKE_zppsvx, LAPACKE_spbsvx, LAPACKE_dpbsvx, LAPACKE_cpbsvx, LAPACKE_zpbsvx, LAPACKE_sgesvx, LAPACKE_dgesvx, LAPACKE_cgesvx, LAPACKE_zgesvx, LAPACKE_sgbsvx, LAPACKE_dgbsvx, LAPACKE_cgbsvx, LAPACKE_zgbsvx, LAPACKE_ssyequb, LAPACKE_dsyequb, LAPACKE_csyequb, LAPACKE_zsyequb, LAPACKE_ssytrf_aa, LAPACKE_dsytrf_aa, LAPACKE_csytrf_aa, LAPACKE_zsytrf_aa, LAPACKE_ssytrf_rook, LAPACKE_dsytrf_rook, LAPACKE_csytrf_rook, LAPACKE_zsytrf_rook, LAPACKE_ssytrf_rk, LAPACKE_dsytrf_rk, LAPACKE_csytrf_rk, LAPACKE_zsytrf_rk, LAPACKE_ssysv_aa, LAPACKE_dsysv_aa, LAPACKE_csysv_aa, LAPACKE_zsysv_aa, LAPACKE_ssysv_rk, LAPACKE_dsysv_rk, LAPACKE_csysv_rk, LAPACKE_zsysv_rk, LAPACKE_ssytrs_aa, LAPACKE_dsytrs_aa, LAPACKE_csytrs_aa, LAPACKE_zsytrs_aa, LAPACKE_ssysvx, LAPACKE_dsysvx, LAPACKE_csysvx, LAPACKE_zsysvx, LAPACKE_sspsvx, LAPACKE_dspsvx, LAPACKE_cspsvx, LAPACKE_zspsvx, LAPACKE_ssyswapr, LAPACKE_dsyswapr, LAPACKE_csyswapr, LAPACKE_zsyswapr, LAPACKE_cheequb, LAPACKE_zheequb, LAPACKE_chetrf_aa, LAPACKE_zhetrf_aa, LAPACKE_chetrf_rook, LAPACKE_zhetrf_rook, LAPACKE_chetrf_rk, LAPACKE_zhetrf_rk, LAPACKE_chesv_aa, LAPACKE_zhesv_aa, LAPACKE_chesv_rk, LAPACKE_zhesv_rk, LAPACKE_chetrs_aa, LAPACKE_zhetrs_aa, LAPACKE_chesvx, LAPACKE_zhesvx, LAPACKE_chpsvx, LAPACKE_zhpsvx, LAPACKE_cheswapr, LAPACKE_zheswapr, LAPACKE_ssysv_rook, LAPACKE_dsysv_rook, LAPACKE_csysv_rook, LAPACKE_zsysv_rook, LAPACKE_sgeqrfp, LAPACKE_dgeqrfp, LAPACKE_cgeqrfp, LAPACKE_zgeqrfp, LAPACKE_sgelq2, LAPACKE_dgelq2, LAPACKE_cgelq2, LAPACKE_zgelq2, LAPACKE_sgetsls, LAPACKE_dgetsls, LAPACKE_cgetsls, LAPACKE_zgetsls, LAPACKE_sgeqrt, LAPACKE_dgeqrt, LAPACKE_cgeqrt, LAPACKE_zgeqrt, LAPACKE_stpqrt, LAPACKE_dtpqrt, LAPACKE_ctpqrt, LAPACKE_ztpqrt, LAPACKE_stpqrt2, LAPACKE_dtpqrt2, LAPACKE_ctpqrt2, LAPACKE_ztpqrt2, LAPACKE_sgemqrt, LAPACKE_dgemqrt, LAPACKE_cgemqrt, LAPACKE_zgemqrt, LAPACKE_clacp2, LAPACKE_zlacp2, LAPACKE_clacrm, LAPACKE_zlacrm, LAPACKE_clarcm, LAPACKE_zlarcm, LAPACKE_clacgv, LAPACKE_zlacgv, LAPACKE_slarfg, LAPACKE_dlarfg, LAPACKE_clarfg, LAPACKE_zlarfg, LAPACKE_slarft, LAPACKE_dlarft, LAPACKE_clarft, LAPACKE_zlarft, LAPACKE_slartgp, LAPACKE_dlartgp, LAPACKE_slartgs, LAPACKE_dlartgs, LAPACKE_strsyl, LAPACKE_dtrsyl, LAPACKE_ctrsyl, LAPACKE_ztrsyl, LAPACKE_stgsyl, LAPACKE_dtgsyl, LAPACKE_ctgsyl, LAPACKE_ztgsyl, LAPACKE_sbdsqr, LAPACKE_dbdsqr, LAPACKE_cbdsqr, LAPACKE_zbdsqr, LAPACKE_sgghd3, LAPACKE_dgghd3, LAPACKE_cgghd3, LAPACKE_zgghd3, LAPACKE_sggbal, LAPACKE_dggbal, LAPACKE_cggbal, LAPACKE_zggbal, LAPACKE_sstevx, LAPACKE_dstevx, LAPACKE_sstegr, LAPACKE_dstegr, LAPACKE_cstegr, LAPACKE_zstegr, LAPACKE_sstebz, LAPACKE_dstebz, LAPACKE_spteqr, LAPACKE_dpteqr, LAPACKE_cpteqr, LAPACKE_zpteqr, LAPACKE_ssygvx, LAPACKE_dsygvx, LAPACKE_sspevx, LAPACKE_dspevx, LAPACKE_sspgst, LAPACKE_dspgst, LAPACKE_sspgv, LAPACKE_dspgv, LAPACKE_sspgvd, LAPACKE_dspgvd, LAPACKE_sspgvx, LAPACKE_dspgvx, LAPACKE_ssbevx, LAPACKE_dsbevx, LAPACKE_ssbgvx, LAPACKE_dsbgvx, LAPACKE_ssbgst, LAPACKE_dsbgst, LAPACKE_ssbtrd, LAPACKE_dsbtrd, LAPACKE_sopmtr, LAPACKE_dopmtr, LAPACKE_ssyev_2stage, LAPACKE_dsyev_2stage, LAPACKE_ssyevd_2stage, LAPACKE_dsyevd_2stage, LAPACKE_ssyevr_2stage, LAPACKE_dsyevr_2stage, LAPACKE_ssyevx_2stage, LAPACKE_dsyevx_2stage, LAPACKE_ssygv_2stage, LAPACKE_dsygv_2stage, LAPACKE_ssbev_2stage, LAPACKE_dsbev_2stage, LAPACKE_ssbevd_2stage, LAPACKE_dsbevd_2stage, LAPACKE_sgeevx, LAPACKE_dgeevx, LAPACKE_sggevx, LAPACKE_dggevx, LAPACKE_shseqr, LAPACKE_dhseqr, LAPACKE_shgeqz, LAPACKE_dhgeqz, LAPACKE_sormrz, LAPACKE_dormrz, LAPACKE_sormbr, LAPACKE_dormbr, LAPACKE_sorgbr, LAPACKE_dorgbr, LAPACKE_chegvx, LAPACKE_zhegvx, LAPACKE_chpevx, LAPACKE_zhpevx, LAPACKE_chpgst, LAPACKE_zhpgst, LAPACKE_chpgv, LAPACKE_zhpgv, LAPACKE_chpgvd, LAPACKE_zhpgvd, LAPACKE_chpgvx, LAPACKE_zhpgvx, LAPACKE_chbevx, LAPACKE_zhbevx, LAPACKE_chbgvx, LAPACKE_zhbgvx, LAPACKE_chbgst, LAPACKE_zhbgst, LAPACKE_chbtrd, LAPACKE_zhbtrd, LAPACKE_cupmtr, LAPACKE_zupmtr, LAPACKE_cheev_2stage, LAPACKE_zheev_2stage, LAPACKE_cheevd_2stage, LAPACKE_zheevd_2stage, LAPACKE_cheevr_2stage, LAPACKE_zheevr_2stage, LAPACKE_cheevx_2stage, LAPACKE_zheevx_2stage, LAPACKE_chegv_2stage, LAPACKE_zhegv_2stage, LAPACKE_chbev_2stage, LAPACKE_zhbev_2stage, LAPACKE_chbevd_2stage, LAPACKE_zhbevd_2stage, LAPACKE_cgeevx, LAPACKE_zgeevx, LAPACKE_cggevx, LAPACKE_zggevx, LAPACKE_chseqr, LAPACKE_zhseqr, LAPACKE_chgeqz, LAPACKE_zhgeqz, LAPACKE_cunmrz, LAPACKE_zunmrz, LAPACKE_cunmbr, LAPACKE_zunmbr, LAPACKE_cungbr, LAPACKE_zungbr, LAPACKE_strevc, LAPACKE_dtrevc, LAPACKE_ctrevc, LAPACKE_ztrevc, LAPACKE_stgevc, LAPACKE_dtgevc, LAPACKE_ctgevc, LAPACKE_ztgevc, LAPACKE_strsna, LAPACKE_dtrsna, LAPACKE_ctrsna, LAPACKE_ztrsna, LAPACKE_stgsna, LAPACKE_dtgsna, LAPACKE_ctgsna, LAPACKE_ztgsna, LAPACKE_strexc, LAPACKE_dtrexc, LAPACKE_stgexc, LAPACKE_dtgexc, LAPACKE_strsen, LAPACKE_dtrsen, LAPACKE_stgsen, LAPACKE_dtgsen, LAPACKE_ctrexc, LAPACKE_ztrexc, LAPACKE_ctgexc, LAPACKE_ztgexc, LAPACKE_ctrsen, LAPACKE_ztrsen, LAPACKE_ctgsen, LAPACKE_ztgsen, LAPACKE_sgetsqrhrt, LAPACKE_dgetsqrhrt, LAPACKE_cgetsqrhrt, LAPACKE_zgetsqrhrt, LAPACKE_sstemr, LAPACKE_dstemr, LAPACKE_cstemr, LAPACKE_zstemr, LAPACKE_sgesvdx, LAPACKE_dgesvdx, LAPACKE_cgesvdx, LAPACKE_zgesvdx, LAPACKE_sbdsvdx, LAPACKE_dbdsvdx, LAPACKE_ssycon, LAPACKE_dsycon, LAPACKE_csycon, LAPACKE_zsycon, LAPACKE_ssycon_3, LAPACKE_dsycon_3, LAPACKE_csycon_3, LAPACKE_zsycon_3, LAPACKE_ssytri, LAPACKE_dsytri, LAPACKE_csytri, LAPACKE_zsytri, LAPACKE_ssytri2, LAPACKE_dsytri2, LAPACKE_csytri2, LAPACKE_zsytri2, LAPACKE_ssytri_3, LAPACKE_dsytri_3, LAPACKE_csytri_3, LAPACKE_zsytri_3, LAPACKE_ssytrs, LAPACKE_dsytrs, LAPACKE_csytrs, LAPACKE_zsytrs, LAPACKE_ssytrs2, LAPACKE_dsytrs2, LAPACKE_csytrs2, LAPACKE_zsytrs2, LAPACKE_ssytrs_rook, LAPACKE_dsytrs_rook, LAPACKE_csytrs_rook, LAPACKE_zsytrs_rook, LAPACKE_ssytrs_3, LAPACKE_dsytrs_3, LAPACKE_csytrs_3, LAPACKE_zsytrs_3, LAPACKE_ssyrfs, LAPACKE_dsyrfs, LAPACKE_csyrfs, LAPACKE_zsyrfs, LAPACKE_sspcon, LAPACKE_dspcon, LAPACKE_cspcon, LAPACKE_zspcon, LAPACKE_ssptri, LAPACKE_dsptri, LAPACKE_csptri, LAPACKE_zsptri, LAPACKE_ssptrs, LAPACKE_dsptrs, LAPACKE_csptrs, LAPACKE_zsptrs, LAPACKE_ssprfs, LAPACKE_dsprfs, LAPACKE_csprfs, LAPACKE_zsprfs, LAPACKE_checon, LAPACKE_zhecon, LAPACKE_checon_3, LAPACKE_zhecon_3, LAPACKE_chetri, LAPACKE_zhetri, LAPACKE_chetri2, LAPACKE_zhetri2, LAPACKE_chetri_3, LAPACKE_zhetri_3, LAPACKE_chetrs, LAPACKE_zhetrs, LAPACKE_chetrs2, LAPACKE_zhetrs2, LAPACKE_chetrs_rook, LAPACKE_zhetrs_rook, LAPACKE_chetrs_3, LAPACKE_zhetrs_3, LAPACKE_cherfs, LAPACKE_zherfs, LAPACKE_chpcon, LAPACKE_zhpcon, LAPACKE_chptri, LAPACKE_zhptri, LAPACKE_chptrs, LAPACKE_zhptrs, LAPACKE_chprfs, LAPACKE_zhprfs, LAPACKE_ssyconv, LAPACKE_dsyconv, LAPACKE_csyconv, LAPACKE_zsyconv, LAPACKE_slapmt, LAPACKE_dlapmt, LAPACKE_clapmt, LAPACKE_zlapmt, LAPACKE_slapmr, LAPACKE_dlapmr, LAPACKE_clapmr, LAPACKE_zlapmr, LAPACKE_slarnv, LAPACKE_dlarnv, LAPACKE_clarnv, LAPACKE_zlarnv, LAPACKE_spftrf, LAPACKE_dpftrf, LAPACKE_cpftrf, LAPACKE_zpftrf, LAPACKE_spftri, LAPACKE_dpftri, LAPACKE_cpftri, LAPACKE_zpftri, LAPACKE_stftri, LAPACKE_dtftri, LAPACKE_ctftri, LAPACKE_ztftri, LAPACKE_spftrs, LAPACKE_dpftrs, LAPACKE_cpftrs, LAPACKE_zpftrs, LAPACKE_stfttp, LAPACKE_dtfttp, LAPACKE_ctfttp, LAPACKE_ztfttp, LAPACKE_stpttf, LAPACKE_dtpttf, LAPACKE_ctpttf, LAPACKE_ztpttf, LAPACKE_stfttr, LAPACKE_dtfttr, LAPACKE_ctfttr, LAPACKE_ztfttr, LAPACKE_strttf, LAPACKE_dtrttf, LAPACKE_ctrttf, LAPACKE_ztrttf, LAPACKE_ssfrk, LAPACKE_dsfrk, LAPACKE_chfrk, LAPACKE_zhfrk, LAPACKE_stfsm, LAPACKE_dtfsm, LAPACKE_ctfsm, LAPACKE_ztfsm, LAPACKE_csyr, LAPACKE_zsyr, LAPACKE_slarfx, LAPACKE_dlarfx, LAPACKE_clarfx, LAPACKE_zlarfx, LAPACKE_sgbbrd, LAPACKE_dgbbrd, LAPACKE_cgbbrd, LAPACKE_zgbbrd, LAPACKE_slarfb, LAPACKE_dlarfb, LAPACKE_clarfb, LAPACKE_zlarfb, LAPACKE_stpmqrt, LAPACKE_dtpmqrt, LAPACKE_ctpmqrt, LAPACKE_ztpmqrt, LAPACKE_stprfb, LAPACKE_dtprfb, LAPACKE_ctprfb, LAPACKE_ztprfb, LAPACKE_sggsvd3, LAPACKE_dggsvd3, LAPACKE_cggsvd3, LAPACKE_zggsvd3, LAPACKE_sggsvp3, LAPACKE_dggsvp3, LAPACKE_cggsvp3, LAPACKE_zggsvp3, LAPACKE_sgeqr, LAPACKE_dgeqr, LAPACKE_cgeqr, LAPACKE_zgeqr, LAPACKE_sgelq, LAPACKE_dgelq, LAPACKE_cgelq, LAPACKE_zgelq, LAPACKE_sbdsdc, LAPACKE_dbdsdc, LAPACKE_sdisna, LAPACKE_ddisna, LAPACKE_sgebak, LAPACKE_dgebak, LAPACKE_cgebak, LAPACKE_zgebak, LAPACKE_sggbak, LAPACKE_dggbak, LAPACKE_cggbak, LAPACKE_zggbak, LAPACKE_sgees, LAPACKE_dgees, LAPACKE_sgeesx, LAPACKE_dgeesx, LAPACKE_sgges, LAPACKE_dgges, LAPACKE_sgges3, LAPACKE_dgges3, LAPACKE_sggesx, LAPACKE_dggesx, LAPACKE_cgees, LAPACKE_zgees, LAPACKE_cgeesx, LAPACKE_zgeesx, LAPACKE_cgges, LAPACKE_zgges, LAPACKE_cgges3, LAPACKE_zgges3, LAPACKE_cggesx, LAPACKE_zggesx, LAPACKE_sgejsv, LAPACKE_dgejsv, LAPACKE_cgejsv, LAPACKE_zgejsv, LAPACKE_sgesvj, LAPACKE_dgesvj, LAPACKE_cgesvj, LAPACKE_zgesvj, LAPACKE_sgesvdq, LAPACKE_dgesvdq, LAPACKE_cgesvdq, LAPACKE_zgesvdq, LAPACKE_sgemqr, LAPACKE_dgemqr, LAPACKE_cgemqr, LAPACKE_zgemqr, LAPACKE_sgemlq, LAPACKE_dgemlq, LAPACKE_cgemlq, LAPACKE_zgemlq, LAPACKE_sorgtsqr_row, LAPACKE_dorgtsqr_row, LAPACKE_cungtsqr_row, LAPACKE_zungtsqr_row, LAPACKE_shsein, LAPACKE_dhsein, LAPACKE_chsein, LAPACKE_zhsein, LAPACKE_sstein, LAPACKE_dstein, LAPACKE_cstein, LAPACKE_zstein, LAPACKE_stgsja, LAPACKE_dtgsja, LAPACKE_ctgsja, LAPACKE_ztgsja, LAPACKE_dsgesv, LAPACKE_zcgesv, LAPACKE_dsposv, LAPACKE_zcposv, LAPACKE_dlag2s, LAPACKE_slag2d, LAPACKE_zlag2c, LAPACKE_clag2z, LAPACKE_strsyl3, LAPACKE_dtrsyl3, LAPACKE_ztrsyl3, LAPACKE_slamch, LAPACKE_dlamch, LAPACKE_slapy2, LAPACKE_dlapy2, LAPACKE_slapy3, LAPACKE_dlapy3, LAPACKE_slacn2, LAPACKE_dlacn2, LAPACKE_clacn2, LAPACKE_zlacn2, LAPACKE_slaswp, LAPACKE_dlaswp, LAPACKE_claswp, LAPACKE_zlaswp, LAPACKE_ssytrf_aa_2stage, LAPACKE_dsytrf_aa_2stage, LAPACKE_csytrf_aa_2stage, LAPACKE_zsytrf_aa_2stage, LAPACKE_ssysv_aa_2stage, LAPACKE_dsysv_aa_2stage, LAPACKE_csysv_aa_2stage, LAPACKE_zsysv_aa_2stage, LAPACKE_ssytrs_aa_2stage, LAPACKE_dsytrs_aa_2stage, LAPACKE_csytrs_aa_2stage, LAPACKE_zsytrs_aa_2stage, LAPACKE_ssytri2x, LAPACKE_dsytri2x, LAPACKE_csytri2x, LAPACKE_zsytri2x, LAPACKE_ssbevx_2stage, LAPACKE_dsbevx_2stage, LAPACKE_chetrf_aa_2stage, LAPACKE_zhetrf_aa_2stage, LAPACKE_chesv_aa_2stage, LAPACKE_zhesv_aa_2stage, LAPACKE_chetrs_aa_2stage, LAPACKE_zhetrs_aa_2stage, LAPACKE_chetri2x, LAPACKE_zhetri2x, LAPACKE_chbevx_2stage, LAPACKE_zhbevx_2stage, LAPACKE_sbbcsd, LAPACKE_dbbcsd, LAPACKE_cbbcsd, LAPACKE_zbbcsd, LAPACKE_sorbdb, LAPACKE_dorbdb, LAPACKE_sorcsd, LAPACKE_dorcsd, LAPACKE_sorcsd2by1, LAPACKE_dorcsd2by1, LAPACKE_cunbdb, LAPACKE_zunbdb, LAPACKE_cuncsd, LAPACKE_zuncsd, LAPACKE_cuncsd2by1, LAPACKE_zuncsd2by1, LAPACKE_sorhr_col, LAPACKE_dorhr_col, LAPACKE_cunhr_col, LAPACKE_zunhr_col, LAPACKE_slassq, LAPACKE_dlassq, LAPACKE_classq, LAPACKE_zlassq, LAPACKE_sgeqpf, LAPACKE_dgeqpf, LAPACKE_cgeqpf, LAPACKE_zgeqpf, LAPACKE_sggsvd, LAPACKE_dggsvd, LAPACKE_cggsvd, LAPACKE_zggsvd, LAPACKE_sggsvp, LAPACKE_dggsvp, LAPACKE_cggsvp, LAPACKE_zggsvp, LAPACKE_slagge, LAPACKE_dlagge, LAPACKE_clagge, LAPACKE_zlagge, LAPACKE_slagsy, LAPACKE_dlagsy, LAPACKE_clagsy, LAPACKE_zlagsy, LAPACKE_claghe, LAPACKE_zlaghe, LAPACKE_slatms, LAPACKE_dlatms, LAPACKE_clatms, LAPACKE_zlatms, LAPACKE_sgecxx, LAPACKE_dgecxx, LAPACKE_cgecxx, LAPACKE_zgecxx, LAPACKE_sgesvdmr3, LAPACKE_dgesvdmr3, LAPACKE_cgesvdmr3, LAPACKE_zgesvdmr3, LAPACKE_sbdsvdmr3, LAPACKE_dbdsvdmr3, LAPACKE_sstebr, LAPACKE_dstebr, LAPACKE_ssteds, LAPACKE_dsteds }
 export const backend = 'openblas-wasm'
+const missing = (name) => () => {
+  throw Error(backend + ' does not implement lapack.' + name)
+}
+export const LAPACKE_sgerfsx = missing('LAPACKE_sgerfsx')
+export const LAPACKE_dgerfsx = missing('LAPACKE_dgerfsx')
+export const LAPACKE_cgerfsx = missing('LAPACKE_cgerfsx')
+export const LAPACKE_zgerfsx = missing('LAPACKE_zgerfsx')
+export const LAPACKE_sgbrfsx = missing('LAPACKE_sgbrfsx')
+export const LAPACKE_dgbrfsx = missing('LAPACKE_dgbrfsx')
+export const LAPACKE_cgbrfsx = missing('LAPACKE_cgbrfsx')
+export const LAPACKE_zgbrfsx = missing('LAPACKE_zgbrfsx')
+export const LAPACKE_sporfsx = missing('LAPACKE_sporfsx')
+export const LAPACKE_dporfsx = missing('LAPACKE_dporfsx')
+export const LAPACKE_cporfsx = missing('LAPACKE_cporfsx')
+export const LAPACKE_zporfsx = missing('LAPACKE_zporfsx')
+export const LAPACKE_sgesvxx = missing('LAPACKE_sgesvxx')
+export const LAPACKE_dgesvxx = missing('LAPACKE_dgesvxx')
+export const LAPACKE_cgesvxx = missing('LAPACKE_cgesvxx')
+export const LAPACKE_zgesvxx = missing('LAPACKE_zgesvxx')
+export const LAPACKE_sgbsvxx = missing('LAPACKE_sgbsvxx')
+export const LAPACKE_dgbsvxx = missing('LAPACKE_dgbsvxx')
+export const LAPACKE_cgbsvxx = missing('LAPACKE_cgbsvxx')
+export const LAPACKE_zgbsvxx = missing('LAPACKE_zgbsvxx')
+export const LAPACKE_sposvxx = missing('LAPACKE_sposvxx')
+export const LAPACKE_dposvxx = missing('LAPACKE_dposvxx')
+export const LAPACKE_cposvxx = missing('LAPACKE_cposvxx')
+export const LAPACKE_zposvxx = missing('LAPACKE_zposvxx')
+export const LAPACKE_ssyrfsx = missing('LAPACKE_ssyrfsx')
+export const LAPACKE_dsyrfsx = missing('LAPACKE_dsyrfsx')
+export const LAPACKE_csyrfsx = missing('LAPACKE_csyrfsx')
+export const LAPACKE_zsyrfsx = missing('LAPACKE_zsyrfsx')
+export const LAPACKE_ssysvxx = missing('LAPACKE_ssysvxx')
+export const LAPACKE_dsysvxx = missing('LAPACKE_dsysvxx')
+export const LAPACKE_csysvxx = missing('LAPACKE_csysvxx')
+export const LAPACKE_zsysvxx = missing('LAPACKE_zsysvxx')
+export const LAPACKE_cherfsx = missing('LAPACKE_cherfsx')
+export const LAPACKE_zherfsx = missing('LAPACKE_zherfsx')
+export const LAPACKE_chesvxx = missing('LAPACKE_chesvxx')
+export const LAPACKE_zhesvxx = missing('LAPACKE_zhesvxx')
 export const RowMajor = 101
 export const ColMajor = 102
 export function gesv(layout, n, nrhs, a, lda, ipiv, b, ldb) {
@@ -1626,6 +1848,9 @@ export function lasrt(id, n, d) {
 }
 export function laset(layout, uplo, m, n, alpha, beta, a, lda) {
   return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_slaset : LAPACKE_dlaset)(layout, uplo, m, n, alpha, beta, a, lda)
+}
+export function claset(layout, uplo, m, n, alpha, beta, a, lda) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? LAPACKE_claset : LAPACKE_zlaset)(layout, uplo, m, n, alpha, beta, a, lda)
 }
 export function lascl(layout, type, kl, ku, cfrom, cto, m, n, a, lda) {
   return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_slascl : LAPACKE_dlascl)(layout, type, kl, ku, cfrom, cto, m, n, a, lda)
@@ -2554,6 +2779,18 @@ export function chfrk(layout, transr, uplo, trans, n, k, alpha, a, lda, beta, c)
 export function tfsm(layout, transr, side, uplo, trans, diag, m, n, alpha, a, b, ldb) {
   return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_stfsm : LAPACKE_dtfsm)(layout, transr, side, uplo, trans, diag, m, n, alpha, a, b, ldb)
 }
+export function ctfsm(layout, transr, side, uplo, trans, diag, m, n, alpha, a, b, ldb) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? LAPACKE_ctfsm : LAPACKE_ztfsm)(layout, transr, side, uplo, trans, diag, m, n, alpha, a, b, ldb)
+}
+export function csyr(layout, uplo, n, alpha, x, incx, a, lda) {
+  return (alpha.BYTES_PER_ELEMENT === 4 ? LAPACKE_csyr : LAPACKE_zsyr)(layout, uplo, n, alpha, x, incx, a, lda)
+}
+export function larfx(layout, side, m, n, v, tau, c, ldc, work) {
+  return (v.BYTES_PER_ELEMENT === 4 ? LAPACKE_slarfx : LAPACKE_dlarfx)(layout, side, m, n, v, tau, c, ldc, work)
+}
+export function clarfx(layout, side, m, n, v, tau, c, ldc, work) {
+  return (v.BYTES_PER_ELEMENT === 4 ? LAPACKE_clarfx : LAPACKE_zlarfx)(layout, side, m, n, v, tau, c, ldc, work)
+}
 export function gbbrd(layout, vect, m, n, ncc, kl, ku, ab, ldab, d, e, q, ldq, pt, ldpt, c, ldc) {
   return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgbbrd : LAPACKE_dgbbrd)(layout, vect, m, n, ncc, kl, ku, ab, ldab, d, e, q, ldq, pt, ldpt, c, ldc)
 }
@@ -2619,4 +2856,310 @@ export function ggbak(layout, job, side, n, ilo, ihi, lscale, rscale, m, v, ldv)
 }
 export function cggbak(layout, job, side, n, ilo, ihi, lscale, rscale, m, v, ldv) {
   return (lscale.BYTES_PER_ELEMENT === 4 ? LAPACKE_cggbak : LAPACKE_zggbak)(layout, job, side, n, ilo, ihi, lscale, rscale, m, v, ldv)
+}
+export function gees(layout, jobvs, sort, select, n, a, lda, sdim, wr, wi, vs, ldvs) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgees : LAPACKE_dgees)(layout, jobvs, sort, select, n, a, lda, sdim, wr, wi, vs, ldvs)
+}
+export function geesx(layout, jobvs, sort, select, sense, n, a, lda, sdim, wr, wi, vs, ldvs, rconde, rcondv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgeesx : LAPACKE_dgeesx)(layout, jobvs, sort, select, sense, n, a, lda, sdim, wr, wi, vs, ldvs, rconde, rcondv)
+}
+export function gges(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgges : LAPACKE_dgges)(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr)
+}
+export function gges3(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgges3 : LAPACKE_dgges3)(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr)
+}
+export function ggesx(layout, jobvsl, jobvsr, sort, selctg, sense, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr, rconde, rcondv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sggesx : LAPACKE_dggesx)(layout, jobvsl, jobvsr, sort, selctg, sense, n, a, lda, b, ldb, sdim, alphar, alphai, beta, vsl, ldvsl, vsr, ldvsr, rconde, rcondv)
+}
+export function cgees(layout, jobvs, sort, select, n, a, lda, sdim, w, vs, ldvs) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgees : LAPACKE_zgees)(layout, jobvs, sort, select, n, a, lda, sdim, w, vs, ldvs)
+}
+export function cgeesx(layout, jobvs, sort, select, sense, n, a, lda, sdim, w, vs, ldvs, rconde, rcondv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgeesx : LAPACKE_zgeesx)(layout, jobvs, sort, select, sense, n, a, lda, sdim, w, vs, ldvs, rconde, rcondv)
+}
+export function cgges(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgges : LAPACKE_zgges)(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr)
+}
+export function cgges3(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgges3 : LAPACKE_zgges3)(layout, jobvsl, jobvsr, sort, selctg, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr)
+}
+export function cggesx(layout, jobvsl, jobvsr, sort, selctg, sense, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr, rconde, rcondv) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cggesx : LAPACKE_zggesx)(layout, jobvsl, jobvsr, sort, selctg, sense, n, a, lda, b, ldb, sdim, alpha, beta, vsl, ldvsl, vsr, ldvsr, rconde, rcondv)
+}
+export function gejsv(layout, joba, jobu, jobv, jobr, jobt, jobp, m, n, a, lda, sva, u, ldu, v, ldv, stat, istat) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgejsv : LAPACKE_dgejsv)(layout, joba, jobu, jobv, jobr, jobt, jobp, m, n, a, lda, sva, u, ldu, v, ldv, stat, istat)
+}
+export function cgejsv(layout, joba, jobu, jobv, jobr, jobt, jobp, m, n, a, lda, sva, u, ldu, v, ldv, stat, istat) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgejsv : LAPACKE_zgejsv)(layout, joba, jobu, jobv, jobr, jobt, jobp, m, n, a, lda, sva, u, ldu, v, ldv, stat, istat)
+}
+export function gesvj(layout, joba, jobu, jobv, m, n, a, lda, sva, mv, v, ldv, stat) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesvj : LAPACKE_dgesvj)(layout, joba, jobu, jobv, m, n, a, lda, sva, mv, v, ldv, stat)
+}
+export function cgesvj(layout, joba, jobu, jobv, m, n, a, lda, sva, mv, v, ldv, stat) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgesvj : LAPACKE_zgesvj)(layout, joba, jobu, jobv, m, n, a, lda, sva, mv, v, ldv, stat)
+}
+export function gesvdq(layout, joba, jobp, jobr, jobu, jobv, m, n, a, lda, s, u, ldu, v, ldv, numrank) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesvdq : LAPACKE_dgesvdq)(layout, joba, jobp, jobr, jobu, jobv, m, n, a, lda, s, u, ldu, v, ldv, numrank)
+}
+export function cgesvdq(layout, joba, jobp, jobr, jobu, jobv, m, n, a, lda, s, u, ldu, v, ldv, numrank) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgesvdq : LAPACKE_zgesvdq)(layout, joba, jobp, jobr, jobu, jobv, m, n, a, lda, s, u, ldu, v, ldv, numrank)
+}
+export function gemqr(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgemqr : LAPACKE_dgemqr)(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc)
+}
+export function cgemqr(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgemqr : LAPACKE_zgemqr)(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc)
+}
+export function gemlq(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgemlq : LAPACKE_dgemlq)(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc)
+}
+export function cgemlq(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgemlq : LAPACKE_zgemlq)(layout, side, trans, m, n, k, a, lda, t, tsize, c, ldc)
+}
+export function orgtsqr_row(layout, m, n, mb, nb, a, lda, t, ldt) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorgtsqr_row : LAPACKE_dorgtsqr_row)(layout, m, n, mb, nb, a, lda, t, ldt)
+}
+export function cungtsqr_row(layout, m, n, mb, nb, a, lda, t, ldt) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cungtsqr_row : LAPACKE_zungtsqr_row)(layout, m, n, mb, nb, a, lda, t, ldt)
+}
+export function hsein(layout, job, eigsrc, initv, select, n, h, ldh, wr, wi, vl, ldvl, vr, ldvr, mm, m, ifaill, ifailr) {
+  return (h.BYTES_PER_ELEMENT === 4 ? LAPACKE_shsein : LAPACKE_dhsein)(layout, job, eigsrc, initv, select, n, h, ldh, wr, wi, vl, ldvl, vr, ldvr, mm, m, ifaill, ifailr)
+}
+export function chsein(layout, job, eigsrc, initv, select, n, h, ldh, w, vl, ldvl, vr, ldvr, mm, m, ifaill, ifailr) {
+  return (h.BYTES_PER_ELEMENT === 4 ? LAPACKE_chsein : LAPACKE_zhsein)(layout, job, eigsrc, initv, select, n, h, ldh, w, vl, ldvl, vr, ldvr, mm, m, ifaill, ifailr)
+}
+export function stein(layout, n, d, e, m, w, iblock, isplit, z, ldz, ifailv) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_sstein : LAPACKE_dstein)(layout, n, d, e, m, w, iblock, isplit, z, ldz, ifailv)
+}
+export function cstein(layout, n, d, e, m, w, iblock, isplit, z, ldz, ifailv) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_cstein : LAPACKE_zstein)(layout, n, d, e, m, w, iblock, isplit, z, ldz, ifailv)
+}
+export function tgsja(layout, jobu, jobv, jobq, m, p, n, k, l, a, lda, b, ldb, tola, tolb, alpha, beta, u, ldu, v, ldv, q, ldq, ncycle) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_stgsja : LAPACKE_dtgsja)(layout, jobu, jobv, jobq, m, p, n, k, l, a, lda, b, ldb, tola, tolb, alpha, beta, u, ldu, v, ldv, q, ldq, ncycle)
+}
+export function ctgsja(layout, jobu, jobv, jobq, m, p, n, k, l, a, lda, b, ldb, tola, tolb, alpha, beta, u, ldu, v, ldv, q, ldq, ncycle) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ctgsja : LAPACKE_ztgsja)(layout, jobu, jobv, jobq, m, p, n, k, l, a, lda, b, ldb, tola, tolb, alpha, beta, u, ldu, v, ldv, q, ldq, ncycle)
+}
+export { LAPACKE_dsgesv as dsgesv }
+export { LAPACKE_zcgesv as zcgesv }
+export { LAPACKE_dsposv as dsposv }
+export { LAPACKE_zcposv as zcposv }
+export { LAPACKE_dlag2s as dlag2s }
+export { LAPACKE_slag2d as slag2d }
+export { LAPACKE_zlag2c as zlag2c }
+export { LAPACKE_clag2z as clag2z }
+export function trsyl3(layout, trana, tranb, isgn, m, n, a, lda, b, ldb, c, ldc, scale) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_strsyl3 : LAPACKE_dtrsyl3)(layout, trana, tranb, isgn, m, n, a, lda, b, ldb, c, ldc, scale)
+}
+export { LAPACKE_ztrsyl3 as ztrsyl3 }
+export { LAPACKE_slamch as slamch }
+export { LAPACKE_dlamch as dlamch }
+export { LAPACKE_slapy2 as slapy2 }
+export { LAPACKE_dlapy2 as dlapy2 }
+export { LAPACKE_slapy3 as slapy3 }
+export { LAPACKE_dlapy3 as dlapy3 }
+export function lacn2(n, v, x, isgn, est, kase, isave) {
+  return (v.BYTES_PER_ELEMENT === 4 ? LAPACKE_slacn2 : LAPACKE_dlacn2)(n, v, x, isgn, est, kase, isave)
+}
+export function clacn2(n, v, x, est, kase, isave) {
+  return (v.BYTES_PER_ELEMENT === 4 ? LAPACKE_clacn2 : LAPACKE_zlacn2)(n, v, x, est, kase, isave)
+}
+export function laswp(layout, n, a, lda, k1, k2, ipiv, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_slaswp : LAPACKE_dlaswp)(layout, n, a, lda, k1, k2, ipiv, incx)
+}
+export function claswp(layout, n, a, lda, k1, k2, ipiv, incx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_claswp : LAPACKE_zlaswp)(layout, n, a, lda, k1, k2, ipiv, incx)
+}
+export function sytrf_aa_2stage(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssytrf_aa_2stage : LAPACKE_dsytrf_aa_2stage)(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2)
+}
+export function csytrf_aa_2stage(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csytrf_aa_2stage : LAPACKE_zsytrf_aa_2stage)(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2)
+}
+export function sysv_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssysv_aa_2stage : LAPACKE_dsysv_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function csysv_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csysv_aa_2stage : LAPACKE_zsysv_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function sytrs_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssytrs_aa_2stage : LAPACKE_dsytrs_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function csytrs_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csytrs_aa_2stage : LAPACKE_zsytrs_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function sytri2x(layout, uplo, n, a, lda, ipiv, nb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssytri2x : LAPACKE_dsytri2x)(layout, uplo, n, a, lda, ipiv, nb)
+}
+export function csytri2x(layout, uplo, n, a, lda, ipiv, nb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csytri2x : LAPACKE_zsytri2x)(layout, uplo, n, a, lda, ipiv, nb)
+}
+export function sbevx_2stage(layout, job, range, uplo, n, kd, ab, ldab, q, ldq, vl, vu, il, iu, abstol, m, w, z, ldz, ifail) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssbevx_2stage : LAPACKE_dsbevx_2stage)(layout, job, range, uplo, n, kd, ab, ldab, q, ldq, vl, vu, il, iu, abstol, m, w, z, ldz, ifail)
+}
+export function chetrf_aa_2stage(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_chetrf_aa_2stage : LAPACKE_zhetrf_aa_2stage)(layout, uplo, n, a, lda, tb, ltb, ipiv, ipiv2)
+}
+export function chesv_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_chesv_aa_2stage : LAPACKE_zhesv_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function chetrs_aa_2stage(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_chetrs_aa_2stage : LAPACKE_zhetrs_aa_2stage)(layout, uplo, n, nrhs, a, lda, tb, ltb, ipiv, ipiv2, b, ldb)
+}
+export function chetri2x(layout, uplo, n, a, lda, ipiv, nb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_chetri2x : LAPACKE_zhetri2x)(layout, uplo, n, a, lda, ipiv, nb)
+}
+export function chbevx_2stage(layout, job, range, uplo, n, kd, ab, ldab, q, ldq, vl, vu, il, iu, abstol, m, w, z, ldz, ifail) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_chbevx_2stage : LAPACKE_zhbevx_2stage)(layout, job, range, uplo, n, kd, ab, ldab, q, ldq, vl, vu, il, iu, abstol, m, w, z, ldz, ifail)
+}
+export function bbcsd(layout, jobu1, jobu2, jobv1t, jobv2t, trans, m, p, q, theta, phi, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t, b11d, b11e, b12d, b12e, b21d, b21e, b22d, b22e) {
+  return (theta.BYTES_PER_ELEMENT === 4 ? LAPACKE_sbbcsd : LAPACKE_dbbcsd)(layout, jobu1, jobu2, jobv1t, jobv2t, trans, m, p, q, theta, phi, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t, b11d, b11e, b12d, b12e, b21d, b21e, b22d, b22e)
+}
+export function cbbcsd(layout, jobu1, jobu2, jobv1t, jobv2t, trans, m, p, q, theta, phi, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t, b11d, b11e, b12d, b12e, b21d, b21e, b22d, b22e) {
+  return (theta.BYTES_PER_ELEMENT === 4 ? LAPACKE_cbbcsd : LAPACKE_zbbcsd)(layout, jobu1, jobu2, jobv1t, jobv2t, trans, m, p, q, theta, phi, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t, b11d, b11e, b12d, b12e, b21d, b21e, b22d, b22e)
+}
+export function orbdb(layout, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, phi, taup1, taup2, tauq1, tauq2) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorbdb : LAPACKE_dorbdb)(layout, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, phi, taup1, taup2, tauq1, tauq2)
+}
+export function orcsd(layout, jobu1, jobu2, jobv1t, jobv2t, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorcsd : LAPACKE_dorcsd)(layout, jobu1, jobu2, jobv1t, jobv2t, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t)
+}
+export function orcsd2by1(layout, jobu1, jobu2, jobv1t, m, p, q, x11, ldx11, x21, ldx21, theta, u1, ldu1, u2, ldu2, v1t, ldv1t) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorcsd2by1 : LAPACKE_dorcsd2by1)(layout, jobu1, jobu2, jobv1t, m, p, q, x11, ldx11, x21, ldx21, theta, u1, ldu1, u2, ldu2, v1t, ldv1t)
+}
+export function cunbdb(layout, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, phi, taup1, taup2, tauq1, tauq2) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_cunbdb : LAPACKE_zunbdb)(layout, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, phi, taup1, taup2, tauq1, tauq2)
+}
+export function cuncsd(layout, jobu1, jobu2, jobv1t, jobv2t, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_cuncsd : LAPACKE_zuncsd)(layout, jobu1, jobu2, jobv1t, jobv2t, trans, signs, m, p, q, x11, ldx11, x12, ldx12, x21, ldx21, x22, ldx22, theta, u1, ldu1, u2, ldu2, v1t, ldv1t, v2t, ldv2t)
+}
+export function cuncsd2by1(layout, jobu1, jobu2, jobv1t, m, p, q, x11, ldx11, x21, ldx21, theta, u1, ldu1, u2, ldu2, v1t, ldv1t) {
+  return (x11.BYTES_PER_ELEMENT === 4 ? LAPACKE_cuncsd2by1 : LAPACKE_zuncsd2by1)(layout, jobu1, jobu2, jobv1t, m, p, q, x11, ldx11, x21, ldx21, theta, u1, ldu1, u2, ldu2, v1t, ldv1t)
+}
+export function orhr_col(layout, m, n, nb, a, lda, t, ldt, d) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sorhr_col : LAPACKE_dorhr_col)(layout, m, n, nb, a, lda, t, ldt, d)
+}
+export function cunhr_col(layout, m, n, nb, a, lda, t, ldt, d) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cunhr_col : LAPACKE_zunhr_col)(layout, m, n, nb, a, lda, t, ldt, d)
+}
+export function lassq(n, x, incx, scale, sumsq) {
+  return (x.BYTES_PER_ELEMENT === 4 ? LAPACKE_slassq : LAPACKE_dlassq)(n, x, incx, scale, sumsq)
+}
+export function classq(n, x, incx, scale, sumsq) {
+  return (x.BYTES_PER_ELEMENT === 4 ? LAPACKE_classq : LAPACKE_zlassq)(n, x, incx, scale, sumsq)
+}
+export function geqpf(layout, m, n, a, lda, jpvt, tau) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgeqpf : LAPACKE_dgeqpf)(layout, m, n, a, lda, jpvt, tau)
+}
+export function cgeqpf(layout, m, n, a, lda, jpvt, tau) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgeqpf : LAPACKE_zgeqpf)(layout, m, n, a, lda, jpvt, tau)
+}
+export function ggsvd(layout, jobu, jobv, jobq, m, n, p, k, l, a, lda, b, ldb, alpha, beta, u, ldu, v, ldv, q, ldq, iwork) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sggsvd : LAPACKE_dggsvd)(layout, jobu, jobv, jobq, m, n, p, k, l, a, lda, b, ldb, alpha, beta, u, ldu, v, ldv, q, ldq, iwork)
+}
+export function cggsvd(layout, jobu, jobv, jobq, m, n, p, k, l, a, lda, b, ldb, alpha, beta, u, ldu, v, ldv, q, ldq, iwork) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cggsvd : LAPACKE_zggsvd)(layout, jobu, jobv, jobq, m, n, p, k, l, a, lda, b, ldb, alpha, beta, u, ldu, v, ldv, q, ldq, iwork)
+}
+export function ggsvp(layout, jobu, jobv, jobq, m, p, n, a, lda, b, ldb, tola, tolb, k, l, u, ldu, v, ldv, q, ldq) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sggsvp : LAPACKE_dggsvp)(layout, jobu, jobv, jobq, m, p, n, a, lda, b, ldb, tola, tolb, k, l, u, ldu, v, ldv, q, ldq)
+}
+export function cggsvp(layout, jobu, jobv, jobq, m, p, n, a, lda, b, ldb, tola, tolb, k, l, u, ldu, v, ldv, q, ldq) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cggsvp : LAPACKE_zggsvp)(layout, jobu, jobv, jobq, m, p, n, a, lda, b, ldb, tola, tolb, k, l, u, ldu, v, ldv, q, ldq)
+}
+export function lagge(layout, m, n, kl, ku, d, a, lda, iseed) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_slagge : LAPACKE_dlagge)(layout, m, n, kl, ku, d, a, lda, iseed)
+}
+export function clagge(layout, m, n, kl, ku, d, a, lda, iseed) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_clagge : LAPACKE_zlagge)(layout, m, n, kl, ku, d, a, lda, iseed)
+}
+export function lagsy(layout, n, k, d, a, lda, iseed) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_slagsy : LAPACKE_dlagsy)(layout, n, k, d, a, lda, iseed)
+}
+export function clagsy(layout, n, k, d, a, lda, iseed) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_clagsy : LAPACKE_zlagsy)(layout, n, k, d, a, lda, iseed)
+}
+export function claghe(layout, n, k, d, a, lda, iseed) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_claghe : LAPACKE_zlaghe)(layout, n, k, d, a, lda, iseed)
+}
+export function latms(layout, m, n, dist, iseed, sym, d, mode, cond, dmax, kl, ku, pack, a, lda) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_slatms : LAPACKE_dlatms)(layout, m, n, dist, iseed, sym, d, mode, cond, dmax, kl, ku, pack, a, lda)
+}
+export function clatms(layout, m, n, dist, iseed, sym, d, mode, cond, dmax, kl, ku, pack, a, lda) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_clatms : LAPACKE_zlatms)(layout, m, n, dist, iseed, sym, d, mode, cond, dmax, kl, ku, pack, a, lda)
+}
+export function gerfsx(layout, trans, equed, n, nrhs, a, lda, af, ldaf, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgerfsx : LAPACKE_dgerfsx)(layout, trans, equed, n, nrhs, a, lda, af, ldaf, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cgerfsx(layout, trans, equed, n, nrhs, a, lda, af, ldaf, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgerfsx : LAPACKE_zgerfsx)(layout, trans, equed, n, nrhs, a, lda, af, ldaf, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function gbrfsx(layout, trans, equed, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgbrfsx : LAPACKE_dgbrfsx)(layout, trans, equed, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cgbrfsx(layout, trans, equed, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgbrfsx : LAPACKE_zgbrfsx)(layout, trans, equed, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, r, c, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function porfsx(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sporfsx : LAPACKE_dporfsx)(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cporfsx(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cporfsx : LAPACKE_zporfsx)(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function gesvxx(layout, fact, trans, n, nrhs, a, lda, af, ldaf, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesvxx : LAPACKE_dgesvxx)(layout, fact, trans, n, nrhs, a, lda, af, ldaf, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cgesvxx(layout, fact, trans, n, nrhs, a, lda, af, ldaf, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgesvxx : LAPACKE_zgesvxx)(layout, fact, trans, n, nrhs, a, lda, af, ldaf, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function gbsvxx(layout, fact, trans, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgbsvxx : LAPACKE_dgbsvxx)(layout, fact, trans, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cgbsvxx(layout, fact, trans, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (ab.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgbsvxx : LAPACKE_zgbsvxx)(layout, fact, trans, n, kl, ku, nrhs, ab, ldab, afb, ldafb, ipiv, equed, r, c, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function posvxx(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sposvxx : LAPACKE_dposvxx)(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cposvxx(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cposvxx : LAPACKE_zposvxx)(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function syrfsx(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssyrfsx : LAPACKE_dsyrfsx)(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function csyrfsx(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csyrfsx : LAPACKE_zsyrfsx)(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function sysvxx(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssysvxx : LAPACKE_dsysvxx)(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function csysvxx(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_csysvxx : LAPACKE_zsysvxx)(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function cherfsx(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cherfsx : LAPACKE_zherfsx)(layout, uplo, equed, n, nrhs, a, lda, af, ldaf, ipiv, s, b, ldb, x, ldx, rcond, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function chesvxx(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_chesvxx : LAPACKE_zhesvxx)(layout, fact, uplo, n, nrhs, a, lda, af, ldaf, ipiv, equed, s, b, ldb, x, ldx, rcond, rpvgrw, berr, n_err_bnds, err_bnds_norm, err_bnds_comp, nparams, params)
+}
+export function gecxx(layout, fact, usesd, m, n, desel_rows, sel_desel_cols, kmaxfree, abstol, reltol, a, lda, k, maxc2nrmk, relmaxc2nrmk, fnrmk, ipiv, jpiv, tau, c, ldc, qrc, ldqrc, x, ldx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgecxx : LAPACKE_dgecxx)(layout, fact, usesd, m, n, desel_rows, sel_desel_cols, kmaxfree, abstol, reltol, a, lda, k, maxc2nrmk, relmaxc2nrmk, fnrmk, ipiv, jpiv, tau, c, ldc, qrc, ldqrc, x, ldx)
+}
+export function cgecxx(layout, fact, usesd, m, n, desel_rows, sel_desel_cols, kmaxfree, abstol, reltol, a, lda, k, maxc2nrmk, relmaxc2nrmk, fnrmk, ipiv, jpiv, tau, c, ldc, qrc, ldqrc, x, ldx) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgecxx : LAPACKE_zgecxx)(layout, fact, usesd, m, n, desel_rows, sel_desel_cols, kmaxfree, abstol, reltol, a, lda, k, maxc2nrmk, relmaxc2nrmk, fnrmk, ipiv, jpiv, tau, c, ldc, qrc, ldqrc, x, ldx)
+}
+export function gesvdmr3(layout, jobu, jobvt, range, m, n, a, lda, vl, vu, il, iu, ns, s, u, ldu, vt, ldvt, superb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_sgesvdmr3 : LAPACKE_dgesvdmr3)(layout, jobu, jobvt, range, m, n, a, lda, vl, vu, il, iu, ns, s, u, ldu, vt, ldvt, superb)
+}
+export function cgesvdmr3(layout, jobu, jobvt, range, m, n, a, lda, vl, vu, il, iu, ns, s, u, ldu, vt, ldvt, superb) {
+  return (a.BYTES_PER_ELEMENT === 4 ? LAPACKE_cgesvdmr3 : LAPACKE_zgesvdmr3)(layout, jobu, jobvt, range, m, n, a, lda, vl, vu, il, iu, ns, s, u, ldu, vt, ldvt, superb)
+}
+export function bdsvdmr3(layout, uplo, job, range, n, d, e, vl, vu, il, iu, ns, s, z, ldz) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_sbdsvdmr3 : LAPACKE_dbdsvdmr3)(layout, uplo, job, range, n, d, e, vl, vu, il, iu, ns, s, z, ldz)
+}
+export function stebr(n, d, e) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_sstebr : LAPACKE_dstebr)(n, d, e)
+}
+export function steds(layout, n, d, e, m, isel, z, ldz) {
+  return (d.BYTES_PER_ELEMENT === 4 ? LAPACKE_ssteds : LAPACKE_dsteds)(layout, n, d, e, m, isel, z, ldz)
 }
