@@ -16,7 +16,10 @@ jobs:
           - { name: armpl, os: ubuntu-24.04-arm }
           - { name: openblas-wasm, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
-    # The Wasm build compiles four OpenBLAS variants.
+    permissions:
+      contents: read
+      packages: write
+    # Without cached layers the Wasm build compiles OpenBLAS six times.
     timeout-minutes: 90
     env:
       PROVIDER: ${{ matrix.name }}
@@ -52,6 +55,18 @@ jobs:
           root="$RUNNER_TEMP/vendor/opt/arm/arm-performance-libraries"
           echo "ARMPL_DIR=$root" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$root/lib" >> "$GITHUB_ENV"
+      - if: matrix.name == 'openblas-wasm'
+        name: Reuse compiled Wasm layers from GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # The default builder cannot export a registry cache with every layer.
+          docker buildx create --use --driver docker-container
+          echo "NPERF_DOCKER_CACHE=ghcr.io/$GITHUB_REPOSITORY/wasm-build-cache" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "NPERF_DOCKER_CACHE_PUSH=1" >> "$GITHUB_ENV"
+          fi
       - run: npm run build
         id: build
       - name: Record provider coverage

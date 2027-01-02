@@ -24,6 +24,10 @@ jobs:
     uses: ./.github/workflows/test.yml
   optional:
     needs: version
+    # The called workflow requests this to store Wasm build layers.
+    permissions:
+      contents: read
+      packages: write
     uses: ./.github/workflows/providers.yml
   coverage:
     needs: [cpu, optional]

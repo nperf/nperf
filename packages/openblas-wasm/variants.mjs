@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
+import { dockerBuild } from '../../scripts/docker.mjs'
 
 // Embed the binary so that bundlers need no asset configuration. Compression
 // keeps the installed package small.
@@ -26,24 +26,16 @@ for (const [threads, relaxed] of [
   [4, 0],
   [4, 1],
 ]) {
-  execFileSync(
-    'docker',
-    [
-      'build',
-      '-f',
-      'Dockerfile.variant',
-      '--build-context',
-      'bindings=build',
-      '--build-arg',
-      'T=' + threads,
-      '--build-arg',
-      'RELAX=' + relaxed,
-      '--output',
-      'type=local,dest=build',
-      '.',
-    ],
-    { stdio: 'inherit' },
-  )
+  dockerBuild(`openblas-wasm-${threads}-${relaxed}`, [
+    '-f',
+    'Dockerfile.variant',
+    '--build-context',
+    'bindings=build',
+    '--build-arg',
+    'T=' + threads,
+    '--build-arg',
+    'RELAX=' + relaxed,
+  ])
   for (const dir of ['build', 'build/lapack'])
     embed(`${dir}/variant-${threads}-${relaxed}`)
 }

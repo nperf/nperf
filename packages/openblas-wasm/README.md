@@ -39,4 +39,6 @@ NPERF_BLAS=openblas-wasm node --input-type=module -e "import {backend} from '@np
 NPERF_PROVIDERS=openblas-wasm node scripts/run.ts package
 ```
 
+CI stores compiled Docker layers in `ghcr.io/nperf/nperf/wasm-build-cache`. Only runs on `main` update it. Changes to the OpenBLAS revision, the Emscripten image, `fix-abi.sh` or the compile flags recompile OpenBLAS. Changes to the bindings or `link.sh` reuse the compiled libraries. To use a cache elsewhere, set `NPERF_DOCKER_CACHE` to an image repository, and set `NPERF_DOCKER_CACHE_PUSH=1` to update it. This needs a Buildx builder with the `docker-container` driver.
+
 The architecture-independent archive is staged in release/. The archive includes OpenBLAS-LICENSE and LAPACK-LICENSE.

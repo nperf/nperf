@@ -1,4 +1,4 @@
-FROM emscripten/emsdk:4.0.23 AS upstream
+FROM emscripten/emsdk:4.0.23@sha256:86537645c51e44899812d29820ee3b64b96c321ebb2aba4416a04ceeb1bcde62 AS upstream
 WORKDIR /ob
 RUN git init -q && git fetch --depth=1 https://github.com/OpenMathLib/OpenBLAS.git 4309a0b4440b84ffaa347f812c4eb998d85609a7 && git checkout --detach FETCH_HEAD
 ARG T=1
