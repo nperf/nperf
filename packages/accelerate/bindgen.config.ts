@@ -2,7 +2,7 @@ import { vector } from '../../shared/vector.ts'
 import { defineLibrary } from '@nperf/bindgen'
 import { fftLibrary } from '@nperf/fft/bindgen'
 import { cblas } from '@nperf/blas/bindgen'
-import { available } from '../../shared/lapack.ts'
+import { lapacke, optional } from '@nperf/lapack/bindgen'
 
 if (process.platform !== 'darwin') throw Error('Accelerate requires macOS')
 const options = {
@@ -10,7 +10,13 @@ const options = {
   defines: ['ACCELERATE_NEW_LAPACK'],
 }
 
-const lapack = { ...options, headers: ['lapack.h'], sources: ['lapack.c'] }
+// lapack.h declares exactly the adapters in lapack.c, so the header shows which
+// optional routines exist.
+const lapack = {
+  ...lapacke,
+  symbols: lapacke.symbols.filter((name) => !optional.test(name)),
+  optionalSymbols: lapacke.symbols.filter((name) => optional.test(name)),
+}
 
 export default [
   defineLibrary({
@@ -19,7 +25,13 @@ export default [
     headers: ['blas.h'],
     plugins: [cblas],
   }),
-  defineLibrary({ ...lapack, name: 'lapack', plugins: [available(import.meta.dirname, lapack)] }),
+  defineLibrary({
+    ...options,
+    name: 'lapack',
+    headers: ['lapack.h'],
+    sources: ['lapack.c'],
+    plugins: [lapack],
+  }),
   defineLibrary({ ...fftLibrary, ...options }),
   defineLibrary({
     ...options,

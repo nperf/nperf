@@ -10,8 +10,6 @@ interface Options {
   libraryDirs?: string[]
   link?: string[]
   sources?: string[]
-  frameworks?: string[]
-  defines?: string[]
 }
 
 // Headers declare routines that some builds leave out, for example without
@@ -32,8 +30,6 @@ export function available(root: string, options: Options) {
         process.env.CC || 'clang',
         [
           '-x', 'c', '-', ...(options.sources ?? []), '-w', '-ferror-limit=0', '-I.',
-          ...(options.defines ?? []).map((d) => '-D' + d),
-          ...(options.frameworks ?? []).flatMap((f) => ['-framework', f]),
           ...(options.includeDirs ?? []).map((d) => '-I' + d),
           ...(options.libraryDirs ?? []).map((d) => '-L' + d),
           ...(options.link ?? []).map((l) => '-l' + l),
