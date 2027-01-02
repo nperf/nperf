@@ -73,23 +73,14 @@ int gpu_gemm(GpuContext *ctx, int ta, int tb, int m, int n, int k, double alpha,
                                 at ? CUBLAS_OP_T : CUBLAS_OP_N, n, m, k, alpha, b->block.data, ldb,
                                 a->block.data, lda, beta, c->block.data, ldc));
 }
-static int solve(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, int lda, int *pivots, GpuBuffer *b,
-                 int ldb, GpuBuffer *out) {
-    if (!current(ctx) || a->owner != ctx || b->owner != ctx || out->owner != ctx ||
-        a->bits != b->bits || b->bits != out->bits || a == out || !fits(a, n, n, lda) ||
-        !fits(b, n, nrhs, ldb) || !fits(out, n, nrhs, ldb))
+int gpu_gesv(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, int lda, int *pivots, GpuBuffer *b,
+             int ldb) {
+    if (!current(ctx) || a->owner != ctx || b->owner != ctx || a->bits != b->bits ||
+        a == b || !fits(a, n, n, lda) || !fits(b, n, nrhs, ldb))
         return INVALID;
     if (!ctx->solver)
         CHECK(SOLVER, cusolverDnCreate(&ctx->solver));
-    return DISPATCH(a, solve, ctx, n, nrhs, a->block.data, lda, pivots, b->block.data, ldb,
-                    out->block.data);
-}
-int gpu_gesv(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, int lda, int *pivots, GpuBuffer *b,
-             int ldb) {
-    return solve(ctx, n, nrhs, a, lda, pivots, b, ldb, b);
-}
-int gpu_solve(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, GpuBuffer *b, GpuBuffer *out) {
-    return solve(ctx, n, nrhs, a, n, NULL, b, nrhs, out);
+    return DISPATCH(a, solve, ctx, n, nrhs, a->block.data, lda, pivots, b->block.data, ldb);
 }
 #include "fft.inc"
 #include "staging.inc"

@@ -16,6 +16,12 @@ test('Linux addon links the CUDA runtime, cuBLAS, cuFFT and cuSOLVER', () => {
 testNativeFFT(native)
 
 for (const T of [Float32Array, Float64Array]) {
+  const p = T === Float32Array ? 's' : 'd'
+  const dot = blas['cblas_' + p + 'dot']
+  const scal = blas['cblas_' + p + 'scal']
+  const axpy = blas['cblas_' + p + 'axpy']
+  const gemm = blas['cblas_' + p + 'gemm']
+  const gesv = lapack['LAPACKE_' + p + 'gesv']
   test(
     T.name + ' owns an independent allocation with idempotent cleanup',
     () => {
@@ -26,36 +32,41 @@ for (const T of [Float32Array, Float64Array]) {
       const copy = download(a)
       assert.deepEqual(copy, new T([1, 2, 3]))
       copy.fill(0)
-      assert.equal(blas.dot(a, a), 14)
-      assert.equal(blas.scale(2, a), a)
+      assert.equal(dot(3, a, 1, a, 1), 14)
+      assert.equal(scal(3, 2, a, 1), undefined)
       assert.deepEqual(download(a), new T([2, 4, 6]))
-      assert.throws(() => blas.axpy(1, a, a), TypeError)
-      assert.throws(() => blas.dot(a, x), TypeError)
+      assert.throws(() => axpy(3, 1, a, 1, a, 1), TypeError)
+      assert.throws(() => dot(3, a, 1, x, 1), TypeError)
       assert.throws(() => download({ ...a }), TypeError)
       a.dispose()
       a.dispose()
       assert.throws(() => download(a), /disposed/)
-      assert.throws(() => blas.dot(a, a), /disposed/)
+      assert.throws(() => dot(3, a, 1, a, 1), /disposed/)
     },
   )
   test(T.name + ' rectangular resident GEMM and chained solve', () => {
     using a = upload(new T([1, 2, 3, 4, 5, 6]))
     using b = upload(new T([1, 2, 3, 4, 5, 6]))
-    using c = blas.matmul(a, b, 3)
+    using c = upload(new T(4))
+    gemm(101, 111, 111, 2, 2, 3, 1, a, 3, b, 2, 0, c, 2)
     assert.deepEqual(download(c), new T([22, 28, 49, 64]))
     using rhs = upload(new T([78, 177]))
-    using x = lapack.solve(c, rhs)
-    const [u, v] = download(x)
+    const ipiv = new Int32Array(2)
+    assert.equal(gesv(101, 2, 1, c, 2, ipiv, rhs, 1), 0)
+    assert.deepEqual([...ipiv], [2, 2])
+    const [u, v] = download(rhs)
     assert.ok(Math.abs(u - 1) < 1e-4 && Math.abs(v - 2) < 1e-4)
-    assert.deepEqual(download(c), new T([22, 28, 49, 64]))
-    assert.deepEqual(download(rhs), new T([78, 177]))
-    assert.throws(() => blas.matmul(a, b, 4), RangeError)
+    assert.equal(download(c)[0], 49)
     assert.throws(
-      () => blas.rawGemm(101, 111, 111, 2, 2, 3, 1, a, 3, b, 2, 0, c, 3),
+      () => gemm(101, 111, 111, 2, 2, 4, 1, a, 4, b, 2, 0, c, 2),
+      TypeError,
+    )
+    assert.throws(
+      () => gemm(101, 111, 111, 2, 2, 3, 1, a, 3, b, 2, 0, c, 3),
       TypeError,
     )
     using singular = upload(new T([1, 2, 1, 2]))
-    assert.throws(() => lapack.solve(singular, rhs), /singular/)
+    assert.equal(gesv(101, 2, 1, singular, 2, ipiv, rhs, 1), 2)
   })
   test(
     T.name + ' real and complex FFT round trips keep device inputs intact',
@@ -95,23 +106,24 @@ test('resident GEMM honors transposition, padding, beta and subarray offsets', (
   using a = upload(new T([9, 1, 2, 3, 4, 5, 6]).subarray(1))
   using b = upload(new T([2, 0, 1]))
   using c = upload(new T([1, 99, 2]))
-  blas.dgemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, c, 2)
+  blas.cblas_dgemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, c, 2)
   assert.deepEqual(download(c), new T([7, 99, 18]))
   assert.throws(
-    () => blas.sgemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, c, 2),
+    () => blas.cblas_sgemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, c, 2),
     TypeError,
   )
   assert.throws(
-    () => blas.rawGemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, a, 2),
+    () => blas.cblas_dgemm(101, 111, 112, 2, 1, 3, 1, a, 3, b, 3, 2, a, 2),
     TypeError,
   )
 })
 
-test('resident solve respects multiple right hand sides and preserves the inputs', () => {
+test('resident gesv overwrites multiple right hand sides and reports pivots', () => {
   using a = upload(new Float64Array([1, 2, 3, 5]))
   using b = upload(new Float64Array([7, 10, 18, 26]))
-  using x = lapack.solve(a, b)
-  assert.ok(download(x).every((v, i) => Math.abs(v - (i + 1)) < 1e-10))
-  assert.deepEqual(download(a), new Float64Array([1, 2, 3, 5]))
-  assert.deepEqual(download(b), new Float64Array([7, 10, 18, 26]))
+  const pivots = new Int32Array(2)
+  assert.equal(lapack.LAPACKE_dgesv(101, 2, 2, a, 2, pivots, b, 2), 0)
+  assert.ok(download(b).every((v, i) => Math.abs(v - (i + 1)) < 1e-10))
+  assert.equal(download(a)[0], 3)
+  assert.deepEqual([...pivots], [2, 2])
 })

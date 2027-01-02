@@ -184,15 +184,6 @@ function borrow<R>(
     buf.dispose()
   }
 }
-function result(x: Input, n: number, run: (out: DeviceBuffer) => void): Input {
-  const out = output(n, precision(x), run)
-  if (!host(x)) return out
-  try {
-    return download(out)
-  } finally {
-    out.dispose()
-  }
-}
 function vector(
   op: number,
   n: number,
@@ -238,23 +229,7 @@ function vector(
     ix,
   )
 }
-function dot<T extends Input>(x: T, y: NoInfer<T>) {
-  if (x.length !== y.length) throw RangeError('dot: unequal lengths')
-  return vector(0, x.length, x, 1, y, 1)
-}
-function axpy<T extends Input>(alpha: number, x: T, y: NoInfer<T>): T {
-  if (x.length !== y.length) throw RangeError('axpy: unequal lengths')
-  vector(4, x.length, x, 1, y, 1, alpha)
-  return y
-}
-function scale<T extends Input>(alpha: number, x: T): T {
-  vector(3, x.length, x, 1, x, 1, alpha)
-  return x
-}
-function norm(x: Input) {
-  return vector(1, x.length, x, 1, x, 1)
-}
-function rawGemm(
+function gemm(
   layout: number,
   ta: number,
   tb: number,
@@ -364,46 +339,14 @@ function rawGemm(
     lda,
   )
 }
-function matmul<T extends Input>(a: T, b: NoInfer<T>, k: number): T {
-  matching(a, b)
-  const m = a.length / k,
-    n = b.length / k
-  if (![m, n, k].every((x) => Number.isSafeInteger(x) && x > 0))
-    throw RangeError('matmul: invalid shape')
-  return result(a, m * n, (c) =>
-    borrow(a, (x) =>
-      borrow(b, (y) => {
-        check(
-          gpu.gpu_gemm(
-            context(),
-            111,
-            111,
-            m,
-            n,
-            k,
-            1,
-            ptr(x),
-            k,
-            ptr(y),
-            n,
-            0,
-            ptr(c),
-            n,
-          ),
-        )
-      }),
-    ),
-  ) as T
-}
-
-function rawGesv(
+function gesv(
   layout: number,
   n: number,
   nrhs: number,
-  a: Host,
+  a: Input,
   lda: number,
   pivots: Int32Array,
-  b: Host,
+  b: Input,
   ldb: number,
 ) {
   if (layout === 102) {
@@ -430,8 +373,8 @@ function rawGesv(
         ldb,
       )
   }
-  if (layout !== 101 || !host(a) || !host(b) || !(pivots instanceof Int32Array))
-    throw TypeError('Expected row-major host arrays')
+  if (layout !== 101 || !(pivots instanceof Int32Array))
+    throw TypeError('Expected row-major matrices and Int32Array pivots')
   matching(a, b)
   distinct(a, b)
   distinct(pivots, a)
@@ -466,34 +409,19 @@ function rawGesv(
     lda,
   )
 }
-function solve<T extends Input>(a: T, b: NoInfer<T>): T {
-  matching(a, b)
-  const n = Math.sqrt(a.length),
-    nrhs = b.length / n
-  if (!Number.isInteger(n) || !Number.isInteger(nrhs))
-    throw RangeError('solve: invalid shape')
-  return result(b, b.length, (out) =>
-    borrow(a, (x) =>
-      borrow(b, (y) => {
-        check(gpu.gpu_solve(context(), n, nrhs, ptr(x), ptr(y), ptr(out)))
-      }),
-    ),
-  ) as T
-}
-
-function rawDot(n: number, x: Input, ix: number, y: Input, iy: number) {
+function dot(n: number, x: Input, ix: number, y: Input, iy: number) {
   return vector(0, n, x, ix, y, iy)
 }
-function rawNrm2(n: number, x: Input, ix: number) {
+function nrm2(n: number, x: Input, ix: number) {
   return vector(1, n, x, ix, x, ix)
 }
-function rawAsum(n: number, x: Input, ix: number) {
+function asum(n: number, x: Input, ix: number) {
   return vector(2, n, x, ix, x, ix)
 }
-function rawScal(n: number, alpha: number, x: Input, ix: number) {
+function scal(n: number, alpha: number, x: Input, ix: number) {
   vector(3, n, x, ix, x, ix, alpha)
 }
-function rawAxpy(
+function axpy(
   n: number,
   alpha: number,
   x: Input,
@@ -503,10 +431,10 @@ function rawAxpy(
 ) {
   vector(4, n, x, ix, y, iy, alpha)
 }
-function rawCopy(n: number, x: Input, ix: number, y: Input, iy: number) {
+function copy(n: number, x: Input, ix: number, y: Input, iy: number) {
   vector(5, n, x, ix, y, iy)
 }
-function rawSwap(n: number, x: Input, ix: number, y: Input, iy: number) {
+function swap(n: number, x: Input, ix: number, y: Input, iy: number) {
   vector(6, n, x, ix, y, iy)
 }
 function typed<A extends unknown[], R>(fn: (...args: A) => R, type: Precision) {
@@ -521,51 +449,48 @@ function typed<A extends unknown[], R>(fn: (...args: A) => R, type: Precision) {
     return fn(...args)
   }
 }
-function aliases<P extends string, N extends string, A extends unknown[], R>(
-  prefix: P,
+// Keep the generated CPU signature for host arrays. Only these routines
+// also accept a complete set of same-precision resident floating operands.
+type Resident<A extends unknown[]> = {
+  [K in keyof A]: A[K] extends Host
+    ? DeviceBuffer<A[K]>
+    : A[K] extends 101 | 102
+      ? 101
+      : A[K]
+}
+type WithDevice<F> = F extends (...args: infer A) => infer R
+  ? ((...args: Resident<A>) => R) & F
+  : never
+type Blas = typeof generated.blas
+type Lapack = typeof generated.lapack
+function realBlas<N extends string, A extends unknown[], R>(
   name: N,
   fn: (...args: A) => R,
 ) {
-  const s = typed(fn, 'float32'),
-    d = typed(fn, 'float64')
+  type Keys = Extract<`cblas_${'s' | 'd'}${N}`, keyof Blas>
   return {
-    ['s' + name]: s,
-    ['d' + name]: d,
-    [prefix + 's' + name]: s,
-    [prefix + 'd' + name]: d,
-  } as Record<`${P | ''}${'s' | 'd'}${N}`, typeof fn>
+    ['cblas_s' + name]: typed(fn, 'float32'),
+    ['cblas_d' + name]: typed(fn, 'float64'),
+  } as { [K in Keys]: WithDevice<Blas[K]> }
 }
+
 export const blas = {
   ...generated.blas,
+  ...realBlas('dot', dot),
+  ...realBlas('nrm2', nrm2),
+  ...realBlas('asum', asum),
+  ...realBlas('scal', scal),
+  ...realBlas('axpy', axpy),
+  ...realBlas('copy', copy),
+  ...realBlas('swap', swap),
+  ...realBlas('gemm', gemm),
   cblas_scabs1: (z: Float32Array) => generated.blas.cblas_scasum(1, z, 1),
   cblas_dcabs1: (z: Float64Array) => generated.blas.cblas_dzasum(1, z, 1),
-  dot,
-  norm,
-  scale,
-  axpy,
-  matmul,
-  rawGemm,
-  rawDot,
-  rawNrm2,
-  rawAsum,
-  rawScal,
-  rawAxpy,
-  rawCopy,
-  rawSwap,
-  ...aliases('cblas_', 'dot', rawDot),
-  ...aliases('cblas_', 'nrm2', rawNrm2),
-  ...aliases('cblas_', 'asum', rawAsum),
-  ...aliases('cblas_', 'scal', rawScal),
-  ...aliases('cblas_', 'axpy', rawAxpy),
-  ...aliases('cblas_', 'copy', rawCopy),
-  ...aliases('cblas_', 'swap', rawSwap),
-  ...aliases('cblas_', 'gemm', rawGemm),
 }
 export const lapack = {
   ...generated.lapack,
-  solve,
-  rawGesv,
-  ...aliases('LAPACKE_', 'gesv', rawGesv),
+  LAPACKE_sgesv: typed(gesv, 'float32') as WithDevice<Lapack['LAPACKE_sgesv']>,
+  LAPACKE_dgesv: typed(gesv, 'float64') as WithDevice<Lapack['LAPACKE_dgesv']>,
 }
 
 const plans = new Map<

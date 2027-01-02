@@ -17,7 +17,6 @@ int gpu_gemm(GpuContext *ctx, int ta, int tb, int m, int n, int k, double alpha,
              int lda, GpuBuffer *b, int ldb, double beta, GpuBuffer *c, int ldc);
 int gpu_gesv(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, int lda, int *pivots, GpuBuffer *b,
              int ldb);
-int gpu_solve(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, GpuBuffer *b, GpuBuffer *out);
 int gpu_transform(NperfPlan *plan, GpuBuffer *input, GpuBuffer *output);
 
 int gpu_plan_init(NperfPlan *p);

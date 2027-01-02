@@ -45,7 +45,7 @@ static int Local(transpose)(GpuContext *ctx, int m, int n, Real *src, int lds, R
     return 0;
 }
 static int Local(solve)(GpuContext *ctx, int n, int nrhs, Real *a, int lda, int *pivots, Real *b,
-                        int ldb, Real *out) {
+                        int ldb) {
     Block scratch[5] = {0};
     Real *lu, *rhs, *work;
     int *ipiv = NULL, *info = NULL, lwork = 0, status = 0, value = 0;
@@ -84,12 +84,10 @@ static int Local(solve)(GpuContext *ctx, int n, int nrhs, Real *a, int lda, int 
     status = transfer(ctx, &value, info, sizeof value, 1, 0, cudaMemcpyDeviceToHost);
     if (status)
         goto done;
-    if (pivots) {
-        TRANS(n, n, lu, n, a, lda);
-        status = transfer(ctx, pivots, ipiv, sizeof(int) * n, 1, 0, cudaMemcpyDeviceToHost);
-        if (status)
-            goto done;
-    }
+    TRANS(n, n, lu, n, a, lda);
+    status = transfer(ctx, pivots, ipiv, sizeof(int) * n, 1, 0, cudaMemcpyDeviceToHost);
+    if (status)
+        goto done;
     if (value) {
         status = value;
         goto done;
@@ -102,7 +100,7 @@ static int Local(solve)(GpuContext *ctx, int n, int nrhs, Real *a, int lda, int 
         status = value;
         goto done;
     }
-    TRANS(nrhs, n, rhs, n, out, ldb);
+    TRANS(nrhs, n, rhs, n, b, ldb);
 done:
     status = finish(ctx, status);
     for (int i = 0; i < 5; i++)

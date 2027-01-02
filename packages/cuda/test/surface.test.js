@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { blas, lapack } from '@nperf/cuda'
 
-for (const [kind, api, prefix] of [
-  ['blas', blas, 'cblas_'],
-  ['lapack', lapack, 'LAPACKE_'],
+for (const [kind, api] of [
+  ['blas', blas],
+  ['lapack', lapack],
 ]) {
   test(kind + ' metadata matches exported host bindings', () => {
     const abi = JSON.parse(
@@ -13,12 +13,7 @@ for (const [kind, api, prefix] of [
     )
     const names = abi.map((fn) => fn.name)
     if (kind === 'blas') names.push('cblas_scabs1', 'cblas_dcabs1')
-    assert.deepEqual(
-      names.sort(),
-      Object.keys(api)
-        .filter((name) => name.startsWith(prefix))
-        .sort(),
-    )
+    assert.deepEqual(names.sort(), Object.keys(api).sort())
   })
 }
 

@@ -18,7 +18,6 @@ const gpu: Plugin = {
     'gpu_vector',
     'gpu_gemm',
     'gpu_gesv',
-    'gpu_solve',
     'gpu_transform',
   ],
   describe({ name }): FunctionRule {

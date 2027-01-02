@@ -4,20 +4,27 @@ import { upload, download, blas, lapack, fft } from '@nperf/cuda'
 import { metrics } from '../metrics.js'
 
 for (const T of [Float32Array, Float64Array]) {
+  const p = T === Float32Array ? 's' : 'd'
+  const copy = blas['cblas_' + p + 'copy']
+  const axpy = blas['cblas_' + p + 'axpy']
+  const dot = blas['cblas_' + p + 'dot']
+  const scal = blas['cblas_' + p + 'scal']
+  const gemm = blas['cblas_' + p + 'gemm']
+  const gesv = lapack['LAPACKE_' + p + 'gesv']
   const w = T.BYTES_PER_ELEMENT
   test(T.name + ' strided transfers omit holes and read fresh inputs', () => {
     const x = new T([9, 2, 8, 3, 7, 6]).subarray(1)
     const y = new T([9, 0, 7, 0, 8])
     metrics(true)
-    blas.rawCopy(2, x, 2, y.subarray(1), 2)
+    copy(2, x, 2, y.subarray(1), 2)
     assert.deepEqual([...y], [9, 2, 7, 3, 8])
     assert.equal(metrics().h2d, 2 * w)
     assert.equal(metrics().d2h, 2 * w)
     x[0] = 4
-    blas.rawAxpy(2, 2, x, 2, y.subarray(1), 2)
+    axpy(2, 2, x, 2, y.subarray(1), 2)
     assert.deepEqual([...y], [9, 10, 7, 9, 8])
-    assert.equal(blas.rawDot(2, x, 1, x, 2), 40)
-    assert.throws(() => blas.rawCopy(2, x, 1, x.subarray(1), 1), /Overlapping/)
+    assert.equal(dot(2, x, 1, x, 2), 40)
+    assert.throws(() => copy(2, x, 1, x.subarray(1), 1), /Overlapping/)
   })
 
   test(T.name + ' GEMM skips old C only at zero beta', () => {
@@ -25,22 +32,7 @@ for (const T of [Float32Array, Float64Array]) {
     const b = new T([2, 3, 99])
     const c = new T([11, NaN, 12, NaN, 13])
     const run = (beta) =>
-      blas.rawGemm(
-        101,
-        111,
-        112,
-        2,
-        1,
-        2,
-        1,
-        a,
-        3,
-        b,
-        2,
-        beta,
-        c.subarray(1),
-        2,
-      )
+      gemm(101, 111, 112, 2, 1, 2, 1, a, 3, b, 2, beta, c.subarray(1), 2)
     metrics(true)
     run(0)
     assert.deepEqual([...c], [11, 8, 12, 18, 13])
@@ -57,7 +49,7 @@ for (const T of [Float32Array, Float64Array]) {
   test(T.name + ' live resident storage stays exclusive until release', () => {
     metrics(true)
     const x = upload(new T([7, 8]))
-    blas.scale(3, new T([2, 3]))
+    scal(2, 3, new T([2, 3]), 1)
     assert.equal(metrics().allocations, 2)
     assert.equal(metrics().cached, 2 * w)
     assert.deepEqual([...download(x)], [7, 8])
@@ -68,7 +60,7 @@ for (const T of [Float32Array, Float64Array]) {
     using a = upload(new T([1, 2]))
     using b = upload(new T([3, 4]))
     assert.equal(metrics().hits, 2)
-    assert.equal(blas.dot(a, b), 11)
+    assert.equal(dot(2, a, 1, b, 1), 11)
   })
 
   test(
@@ -77,17 +69,20 @@ for (const T of [Float32Array, Float64Array]) {
       const a = new T([2, 0, 0, 0]),
         b = new T([4, 8])
       metrics(true)
-      assert.throws(() => lapack.solve(a, b), /singular/)
+      const solve = () => gesv(101, 2, 1, a, 2, new Int32Array(2), b, 1)
+      assert.equal(solve(), 2)
       const cold = metrics()
-      assert.equal(cold.allocations, 8)
+      assert.equal(cold.allocations, 7)
       assert.equal(cold.cached, cold.reserved)
       a[3] = 4
       for (let i = 0; i < 50; i++) {
         b[0] = 2 * i
-        assert.deepEqual([...lapack.solve(a, b)], [i, 2])
+        b[1] = 8
+        assert.equal(solve(), 0)
+        assert.deepEqual([...b], [i, 2])
       }
       assert.equal(metrics().allocations, cold.allocations)
-      assert.equal(metrics().hits, 400)
+      assert.equal(metrics().hits, 350)
       assert.equal(metrics().peak, cold.peak)
     },
   )

@@ -137,8 +137,10 @@ try {
     if (b === 'cuda' && l === 'cuda' && f === 'cuda') {
       using matrix = cuda.upload(new Float64Array([3,1,1,2]))
       using vector = cuda.upload(new Float64Array([9,8]))
-      using solution = cuda.lapack.solve(matrix, vector)
-      using product = cuda.blas.matmul(matrix, solution, 2)
+      using factors = cuda.upload(new Float64Array([3,1,1,2]))
+      assert.equal(cuda.lapack.LAPACKE_dgesv(101,2,1,factors,2,new Int32Array(2),vector,1),0)
+      using product = cuda.upload(new Float64Array(2))
+      cuda.blas.cblas_dgemm(101,111,111,2,1,2,1,matrix,2,vector,1,0,product,1)
       using spectrum = cuda.fft.rfft(product)
       const bins: Float64Array = cuda.download(spectrum)
       assert.ok(Math.abs(bins[0] - 17) < 1e-10)

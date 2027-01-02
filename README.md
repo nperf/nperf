@@ -171,13 +171,14 @@ NPERF_BLAS=blis npm test -w @nperf/blas
 
 ## GPU buffers
 
-For a compatible NVIDIA GPU use `NPERF_PROVIDERS=cuda npm test` with the CUDA toolkit installed. Use `NPERF_BACKEND=cuda` for automatic transfers or keep working data on the GPU.
+For a compatible NVIDIA GPU use `NPERF_PROVIDERS=cuda npm test` with the CUDA toolkit installed. Use `NPERF_BACKEND=cuda` for automatic transfers or keep working data on the GPU. Direct provider imports use the same CBLAS and LAPACKE symbols as CPU providers. Pass the output buffer explicitly.
 
 ```js
 import { upload, download, blas } from '@nperf/cuda'
 using a = upload(new Float32Array([1, 2, 3, 4]))
 using b = upload(new Float32Array([1, 0, 0, 1]))
-using c = blas.matmul(a, b, 2)
+using c = upload(new Float32Array(4))
+blas.cblas_sgemm(101, 111, 111, 2, 2, 2, 1, a, 2, b, 2, 0, c, 2)
 console.log(download(c))
 ```
 
