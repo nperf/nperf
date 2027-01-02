@@ -1,4 +1,4 @@
-import test from 'node:test'
+import nodeTest from 'node:test'
 import assert from 'node:assert/strict'
 
 // Matrices are arrays of rows holding [re, im] pairs. Real data has im = 0.
@@ -100,7 +100,7 @@ export function suite(api, prefix) {
   }
 }
 
-export function testExpert(api) {
+export function testExpert(api, test = nodeTest, unavailable = {}) {
   for (const prefix of 'sdcz') {
     const t = suite(api, prefix)
     const { T, complex, size, tol, flip, raw, run, near, unitary, store, blank } = t
@@ -109,6 +109,9 @@ export function testExpert(api) {
         test(`${prefix}${name} in layout ${layout}`, () => f(layout))
     }
     const ints = (n) => new Int32Array(n)
+    const supported = (...ops) => ops.every((op) =>
+      !Object.hasOwn(unavailable, 'LAPACKE_' + prefix + op),
+    )
 
     each('gees and geesx order the Schur form with a callback', (layout) => {
       const n = 6, input = t.general(n)
@@ -192,7 +195,7 @@ export function testExpert(api) {
       }
     })
 
-    each('gejsv reconstructs tall matrices for every vector job', (layout) => {
+    if (supported('gejsv')) each('gejsv reconstructs tall matrices for every vector job', (layout) => {
       for (const [m, n] of [[6, 4], [4, 4], [3, 1]]) {
         const input = t.general(m, n), s = t.singular(input)
         for (const joba of 'CEFGAR')
@@ -225,7 +228,7 @@ export function testExpert(api) {
         )
     })
 
-    each('gesvj applies Jacobi rotations to columns', (layout) => {
+    if (supported('gesvj')) each('gesvj applies Jacobi rotations to columns', (layout) => {
       const m = 6, n = 4
       for (const joba of 'GUL')
         for (const jobv of 'VAN') {
@@ -587,6 +590,7 @@ export function testExpert(api) {
 
     for (const kind of complex ? ['sy', 'he'] : ['sy']) {
       const hermitian = kind === 'he' || !complex
+      if (supported(...['trf', 'trs', 'sv'].map((op) => kind + op + '_aa_2stage')))
       each(kind + ' two-stage Aasen solvers', () => {
         const n = 9, input = t.symmetric(n, hermitian), rhs = t.general(n, 2)
         for (const uplo of 'UL')
@@ -629,7 +633,7 @@ export function testExpert(api) {
           }
         })
 
-      each(kind + 'tri2x inverts for every block size', (layout) => {
+      if (supported(kind + 'tri2x')) each(kind + 'tri2x inverts for every block size', (layout) => {
         const n = 7, input = t.symmetric(n, hermitian)
         for (const uplo of 'UL')
           for (const nb of [1, 2, 3, n]) {

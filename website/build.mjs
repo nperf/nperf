@@ -3,7 +3,9 @@ import { math } from '../scripts/math.ts'
 import { vectors, modules } from '../shared/vector.ts'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { checkAvailability, depends, lacks } from './availability.mjs'
+import { lacks } from './availability.mjs'
+import { snapshot, readReports } from '../scripts/coverage-snapshot.mjs'
+import { reportedRestriction } from '../scripts/coverage-rules.mjs'
 import { inlineBlas } from './blas.mjs'
 import { examples } from './examples.mjs'
 import { routine } from '../scripts/reference.ts'
@@ -162,9 +164,15 @@ for (const r of api) {
     r.group = r.pkg.toUpperCase() + (r.complex ? ' · Complex numbers' : '')
   } else if (r.pkg === 'blas' || r.pkg === 'lapack') r.short = shortName(r.name)
 }
-checkAvailability(
-  api.filter((r) => r.name.startsWith('LAPACKE_')).map((r) => r.name),
-)
+const coverage = process.env.NPERF_COVERAGE_DIR
+  ? snapshot(readReports(process.env.NPERF_COVERAGE_DIR))
+  : json('website/coverage.json')
+if (!Object.keys(coverage).length) throw Error('No provider coverage reports')
+const reported = { accelerate: {} }
+for (const r of api) {
+  const limitation = reportedRestriction(r.name, 'accelerate')
+  if (limitation) reported.accelerate[r.name] = limitation
+}
 // Everyday functions come before their complex versions.
 const packages = ['blas', 'lapack', 'fft', 'math']
 const place = (r) => (r.module ? packages.length : packages.indexOf(r.pkg))
@@ -425,7 +433,7 @@ const reference =
   'globalThis.nperfApi=' +
   JSON.stringify(api) +
   '\nglobalThis.apiData=' +
-  JSON.stringify({ lacks, depends, examples }) +
+  JSON.stringify({ coverage, reported, lacks, examples }) +
   '\n'
 const file = read('website/index.html')
   .replace('/*STYLE*/', () => read('website/style.css'))
@@ -439,7 +447,10 @@ const file = read('website/index.html')
     }).replaceAll('<', '\\u003c'),
   )
   .replace('/*APP*/', () => read('website/app.js'))
-  .replace('/*REFERENCE*/', () => read('website/reference.js'))
+  .replace('/*REFERENCE*/', () =>
+    read('website/coverage-view.mjs').replace(/^export /gm, '') + '\n' +
+    read('website/reference.js'),
+  )
   .replace('/*SPHERE*/', () => read('website/sphere.js'))
   .replace('/*BLAS*/', inlineBlas)
 mkdirSync('docs', { recursive: true })

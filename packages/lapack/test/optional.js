@@ -1,11 +1,11 @@
-import test from 'node:test'
+import nodeTest from 'node:test'
 import assert from 'node:assert/strict'
 import {
   suite, abs, build, eye, adjoint, transpose, add, product, slice,
 } from './expert.js'
 
 // Providers bind only the routines that their library exports.
-export function testOptional(api) {
+export function testOptional(api, test = nodeTest) {
   for (const prefix of 'sdcz') {
     const t = suite(api, prefix)
     const { T, complex, size, tol, raw, run, near, unitary, store, blank } = t

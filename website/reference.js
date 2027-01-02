@@ -86,26 +86,21 @@ const { list, reference } = (() => {
   const kindOf = (r) =>
     r.calls || r.pkg === 'fft' || r.pkg === 'math' ? 'nperf' : 'backend'
   const area = (r) => (r.module ? 'Vector' : areas[r.pkg])
-  // Answers yes, no or maybe, where maybe depends on the installed library.
-  function works(r, name) {
-    if (r.module) return r.pkg === name ? 'yes' : 'no'
-    if (!backends[name].has.includes(r.pkg)) return 'no'
-    if (r.pkg !== 'lapack') return 'yes'
-    const ids = (r.calls ?? [r.name]).map((n) =>
-      n.replace(/^LAPACKE_[sdcz]/, ''),
-    )
-    if (ids.some((id) => apiData.lacks[name]?.includes(id))) return 'no'
-    return ids.some((id) => apiData.depends[name]?.includes(id))
-      ? 'maybe'
-      : 'yes'
+  const numerical = (r) => !r.module && ['blas', 'lapack'].includes(r.pkg)
+  function status(r, name) {
+    if (r.module) return { state: r.pkg === name ? 'yes' : 'missing' }
+    if (!backends[name].has.includes(r.pkg)) return { state: 'missing' }
+    if (!numerical(r)) return { state: 'yes' }
+    return providerStatus(apiData, r.pkg, r.calls ?? [r.name], name)
   }
+  const works = (r, name) => status(r, name).state !== 'missing'
 
   let kind = 'nperf',
     chosen = ''
   const href = (name = '', backend = chosen) =>
     '#api' + (backend ? '/' + backend : '') + (name ? '/' + name : '')
   const link = (name) => `<a href="${href(name)}"><code>${name}</code></a>`
-  const fits = (r) => !chosen || works(r, chosen) !== 'no'
+  const fits = (r) => !chosen || works(r, chosen)
   // Browsers bundle Highway with @nperf/math.
   const install = (pkg, backend) =>
     'npm install @nperf/' +
@@ -223,22 +218,37 @@ const { list, reference } = (() => {
   }
 
   const labels = {
-    yes: 'Works',
-    no: 'Not available',
-    maybe: 'Depends on the installed version',
+    yes: 'Available',
+    verified: 'Verified',
+    available: 'Available',
+    restricted: 'Restricted',
+    missing: 'Missing',
+    unknown: 'Not measured',
   }
+  const markers = { yes: '✓', verified: '✓', available: '○', restricted: '!', missing: '–', unknown: '?' }
+  const escape = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+  const description = ({ state, environments = [], reported = [] }) =>
+    [labels[state], ...environments.map((e) =>
+      e.label + ': ' + labels[e.state] + (e.reasons.length ? ' — ' + e.reasons.join('; ') : ''),
+    ), ...reported]
   function support(r) {
     const ids = Object.keys(backends).filter((id) =>
       r.module ? id === r.pkg : backends[id].has.includes(r.pkg),
     )
-    return `<div class="support">${ids
-      .map((id) => {
-        const state = works(r, id)
-        return `<a href="${href(r.name, id)}" class="${state}${id === chosen ? ' active' : ''}" title="${labels[state]}"><i aria-hidden="true">${{ yes: '✓', no: '–', maybe: '?' }[state]}</i>${backends[id].label}<span class="hide"> ${labels[state]}</span></a>`
-      })
-      .join(
-        '',
-      )}</div>${ids.some((id) => works(r, id) === 'maybe') ? '<p class="soft">? means it depends on the installed version, or is not confirmed yet.</p>' : ''}`
+    const chips = ids.map((id) => {
+      const result = status(r, id)
+      const state = result.state
+      return `<a href="${href(r.name, id)}" class="${state}${id === chosen ? ' active' : ''}" title="${escape(description(result).join('\n'))}"><i aria-hidden="true">${markers[state]}</i>${backends[id].label}${numerical(r) ? ' · ' + labels[state] : ''}</a>`
+    }).join('')
+    const note = numerical(r)
+      ? '<p class="soft">Verified = exercised in passing numerical conformance tests on the reported build(s), not every parameter or version. Available = exported, not numerically verified. Restricted = known limitations or mixed results. Not measured = no matching report.</p>'
+      : ''
+    const details = chosen && numerical(r) && ids.includes(chosen)
+      ? description(status(r, chosen)).slice(1) : []
+    const selected = details.length
+      ? '<ul class="coverage-details">' + details.map((text) => '<li>' + escape(text) + '</li>').join('') + '</ul>'
+      : ''
+    return '<div class="support">' + chips + '</div>' + note + selected
   }
   function precision(name) {
     const raw = api.find((r) => r.name === name)
@@ -259,7 +269,7 @@ const { list, reference } = (() => {
       r.pkg === 'math'
         ? "import * as math from '@nperf/math'"
         : 'import { ' + (r.module ?? r.name) + " } from '@nperf/" + r.pkg + "'"
-    const usable = chosen && works(r, chosen) !== 'no'
+    const usable = chosen && works(r, chosen)
     const steps = []
     if (r.module) steps.push('npm install @nperf/' + r.pkg)
     else
@@ -275,7 +285,7 @@ const { list, reference } = (() => {
     if (plain[r.name]) html += `<p class="lead">${plain[r.name]}</p>`
     html += `<p>${tag(r.summary)}</p>`
     if (chosen && !usable)
-      html += `<p class="warn">${backends[chosen].label} does not have this function. Pick one of the backends below.</p>`
+      html += `<p class="warn">${backends[chosen].label} has no implementation in the reported inventory. Pick one of the backends below.</p>`
     if (r.short)
       html += `<p class="tip">Writing new code? ${link(r.short)} does the same and picks the precision from your arrays.</p>`
     if (apiData.examples[r.name])

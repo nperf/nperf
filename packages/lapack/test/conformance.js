@@ -1,8 +1,8 @@
-import test from 'node:test'
+import nodeTest from 'node:test'
 import assert from 'node:assert/strict'
 import { testExpert } from './expert.js'
 import { testOptional } from './optional.js'
-export function testLapack(api, abi) {
+export function testLapack(api, abi, test = nodeTest, smoke = test, unavailable = {}) {
   for (const [prefix, T] of [
     ['s', Float32Array],
     ['d', Float64Array],
@@ -437,61 +437,79 @@ export function testLapack(api, abi) {
       assert.ok(Math.abs(rcond[0] - 0.5) < 1e-10)
     }
   })
-  testScalars(api)
-  testExpert(api)
-  testOptional(api)
-  test('every generated preset accepts a minimal problem and checks each buffer', async () => {
-    assert.ok(abi.length > 0)
-    for (const fn of abi) {
-      const bandDriver = /^[sh]bgvd$/.test(fn.family)
-      const args = fn.args.map((arg) => {
-        if (arg.array) {
-          const view = new globalThis[arg.ts](16)
-          view[0] = fn.family === 'tgsyl' && arg.id === 'a' ? 2 : 1
-          if (arg.id === 'iseed') view[3] = 1
-          if (fn.family === 'hsein' && arg.id === 'wi') view[0] = 0
-          // T starts with its length and both block sizes.
-          if (/^gem(qr|lq)$/.test(fn.family) && arg.id === 't')
-            for (const i of [1, 2]) view[i * (arg.extent.components ?? 1)] = 1
-          if (bandDriver && arg.id === 'bb')
-            view[arg.extent.components ?? 1] = 1
-          return view
-        }
-        if (arg.role === 'callback') return null
-        // Partitioned routines need a row and a column in every block.
-        if (arg.id === 'm' && /^(or|un)(bdb|csd|csd2by1)$|^bbcsd$/.test(fn.family))
-          return 2
-        if (arg.id === 'mb') return 2
-        if (arg.id === 'ltb') return 4
-        if (arg.id === 'k' && /^(tgsja|lag(sy|he))$/.test(fn.family)) return 0
-        if (arg.id === 'mb1' || (/^bdsvd(x|mr3)$/.test(fn.family) && arg.id === 'ldz'))
-          return 2
-        if (arg.id === 'tsize') return 6
-        if (bandDriver && (arg.id === 'n' || arg.id.startsWith('ld'))) return 2
-        if (['kd', 'kl', 'ku', 'ka', 'kb'].includes(arg.id)) return 0
-        if (arg.role === 'c') return JSON.parse(arg.ts.split(' | ')[0])
-        if (arg.ts !== 'number') return Number(arg.ts.split(' | ')[0])
-        return 1
-      })
-      for (const [i, arg] of fn.args.entries()) {
-        if (!arg.array) continue
-        const invalid = args.slice()
-        invalid[i] = new globalThis[arg.ts](0)
-        assert.throws(
-          () => api[fn.name](...invalid),
-          TypeError,
-          fn.name + ' ' + arg.id,
-        )
+  testScalars(api, test, smoke)
+  testExpert(api, test, unavailable)
+  testOptional(api, test)
+  const checkPreset = (fn) => {
+    const bandDriver = /^[sh]bgvd$/.test(fn.family)
+    const args = fn.args.map((arg) => {
+      if (arg.array) {
+        const view = new globalThis[arg.ts](16)
+        view[0] = fn.family === 'tgsyl' && arg.id === 'a' ? 2 : 1
+        if (arg.id === 'iseed') view[3] = 1
+        if (fn.family === 'hsein' && arg.id === 'wi') view[0] = 0
+        // T starts with its length and both block sizes.
+        if (/^gem(qr|lq)$/.test(fn.family) && arg.id === 't')
+          for (const i of [1, 2]) view[i * (arg.extent.components ?? 1)] = 1
+        if (bandDriver && arg.id === 'bb')
+          view[arg.extent.components ?? 1] = 1
+        return view
       }
-      const result = api[fn.name](...args)
-      if (fn.result === 'Int32') assert.equal(result, 0, fn.name)
-      else if (fn.result !== 'void') assert.ok(Number.isFinite(result), fn.name)
+      if (arg.role === 'callback') return null
+      // Partitioned routines need a row and a column in every block.
+      if (arg.id === 'm' && /^(or|un)(bdb|csd|csd2by1)$|^bbcsd$/.test(fn.family))
+        return 2
+      if (arg.id === 'mb') return 2
+      if (arg.id === 'ltb') return 4
+      if (arg.id === 'k' && /^(tgsja|lag(sy|he))$/.test(fn.family)) return 0
+      if (arg.id === 'mb1' || (/^bdsvd(x|mr3)$/.test(fn.family) && arg.id === 'ldz'))
+        return 2
+      if (arg.id === 'tsize') return 6
+      if (bandDriver && (arg.id === 'n' || arg.id.startsWith('ld'))) return 2
+      if (['kd', 'kl', 'ku', 'ka', 'kb'].includes(arg.id)) return 0
+      if (arg.role === 'c') return JSON.parse(arg.ts.split(' | ')[0])
+      if (arg.ts !== 'number') return Number(arg.ts.split(' | ')[0])
+      return 1
+    })
+    for (const [i, arg] of fn.args.entries()) {
+      if (!arg.array) continue
+      const invalid = args.slice()
+      invalid[i] = new globalThis[arg.ts](0)
+      assert.throws(
+        () => api[fn.name](...invalid),
+        TypeError,
+        fn.name + ' ' + arg.id,
+      )
     }
+    const expected = unavailable[fn.name]
+    if (expected !== undefined) {
+      const layout = fn.args.findIndex((a) => a.id === 'layout')
+      const layouts = layout < 0 ? [undefined]
+        : fn.args[layout].ts.split(' | ').map(Number)
+      for (const value of layouts) {
+        if (layout >= 0) args[layout] = value
+        const before = args.map((arg) => ArrayBuffer.isView(arg) ? arg.slice() : arg)
+        assert.equal(api[fn.name](...args), expected, fn.name)
+        assert.deepEqual(args, before, fn.name + ' modified buffers before rejecting')
+      }
+      return
+    }
+    const result = api[fn.name](...args)
+    if (fn.result === 'Int32') assert.equal(result, 0, fn.name)
+    else if (fn.result !== 'void') assert.ok(Number.isFinite(result), fn.name)
+  }
+  for (const fn of abi)
+    if (Object.hasOwn(unavailable, fn.name))
+      smoke(fn.name + ' rejects on older Accelerate without modifying buffers', () => checkPreset(fn))
+  smoke('every generated preset accepts a minimal problem and checks each buffer', async () => {
+    assert.ok(abi.length > 0)
+    for (const fn of abi)
+      if (!Object.hasOwn(unavailable, fn.name)) checkPreset(fn)
   })
 }
 
 // Compare against direct arithmetic on [re, im] pairs, addressed by row and column.
-function testScalars(api) {
+function testScalars(api, test, smoke) {
   const mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c]
   const plus = ([a, b], [c, d]) => [a + c, b + d]
   const conj = ([a, b]) => [a, -b]
@@ -671,7 +689,7 @@ function testScalars(api) {
       })
     }
   }
-  test('scalar arguments reject invalid values before writing', () => {
+  smoke('scalar arguments reject invalid values before writing', () => {
     const a = Float64Array.of(1, 2)
     const one = Float64Array.of(1, 0)
     for (const bad of [new Float64Array(1), new Float32Array(2), 1])

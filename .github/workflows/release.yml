@@ -25,8 +25,32 @@ jobs:
   optional:
     needs: version
     uses: ./.github/workflows/providers.yml
-  publish:
+  coverage:
     needs: [cpu, optional]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: coverage-reports
+      - run: |
+          node scripts/coverage-snapshot.mjs coverage-reports website/coverage.json
+          npm ci
+          npm run docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-coverage-reference
+          path: |
+            website/coverage.json
+            docs/
+          if-no-files-found: error
+  publish:
+    needs: [cpu, optional, coverage]
     runs-on: ubuntu-24.04
     environment: npm
     permissions:

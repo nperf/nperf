@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { providers } from '../shared/backend.ts'
 import { selected } from '../shared/native.ts'
 
@@ -13,13 +13,23 @@ if (task === 'build') {
   const builds = new Set(apis)
   for (const name of backends) builds.add(name)
   for (const name of builds) run('npm', ['run', 'build'], 'packages/' + name)
+} else if (task === 'coverage') {
+  const dir = process.env.NPERF_COVERAGE_DIR ?? 'coverage-out'
+  for (const name of backends) {
+    if (!(providers[name] as string[]).some((kind) => kind === 'blas' || kind === 'lapack')) continue
+    const result = spawnSync(process.execPath, [
+      'scripts/coverage.ts', '--provider', name, dir + '/' + name + '.json',
+    ], { stdio: 'inherit' })
+    if (result.error) console.error(result.error)
+    if (result.status !== 0) process.exitCode = 1
+  }
 } else if (task === 'package') {
   for (const name of [...apis, 'math', 'highway-wasm', ...backends])
     run(process.execPath, ['../../scripts/pack.ts'], 'packages/' + name)
 } else if (task === 'test' || task === 'bench') {
   if (task === 'test') {
     run('npm', ['run', 'typecheck'])
-    run(process.execPath, ['--test', 'test/backend.test.js'])
+    run(process.execPath, ['--test', 'test/backend.test.js', 'test/coverage.test.js'])
     for (const name of [
       'javascript',
       'highway-wasm',

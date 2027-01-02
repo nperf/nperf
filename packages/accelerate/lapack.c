@@ -7,6 +7,34 @@ _Static_assert(sizeof(__LAPACK_int)==4,"LP64 required");
 _Static_assert(sizeof(__LAPACK_float_complex)==2*sizeof(float),"complex float ABI");
 _Static_assert(sizeof(__LAPACK_double_complex)==2*sizeof(double),"complex double ABI");
 
+// zlassq on an affected Accelerate build loses the scale at large magnitudes.
+// The scaled sum of squares invariant is additive over real and imaginary
+// components. dlassq preserves it without squaring the original large values.
+static int np_zlassq(int n, const __LAPACK_double_complex *x, int incx,
+                     double *scale, double *sumsq) {
+    if (n <= 0) return 0;
+    if (incx <= 0) return -3;
+    const double *parts = (const double *)x;
+    if (incx == 1 && n <= INT_MAX / 2) {
+        int count = 2 * n, one = 1;
+        dlassq_(&count, parts, &one, scale, sumsq);
+    } else if (incx <= INT_MAX / 2) {
+        int stride = 2 * incx;
+        dlassq_(&n, parts, &stride, scale, sumsq);
+        dlassq_(&n, parts + 1, &stride, scale, sumsq);
+    } else {
+        // Avoid integer overflow in the real stride for valid large-stride
+        // views, including a one-element view with INT_MAX increment.
+        int count = 2, one = 1;
+        for (int i = 0; i < n; ++i) {
+            double pair[2];
+            memcpy(pair, x + (size_t)i * (size_t)incx, sizeof(pair));
+            dlassq_(&count, pair, &one, scale, sumsq);
+        }
+    }
+    return 0;
+}
+
 static inline void np_free(void *slot) {
     void *p;
     memcpy(&p,slot,sizeof(p));

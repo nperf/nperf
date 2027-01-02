@@ -10,6 +10,7 @@
     "test": "npm run build && node scripts/run.ts test",
     "test:all": "node scripts/run.ts test",
     "bench": "node scripts/run.ts bench",
+    "coverage": "node scripts/run.ts coverage",
     "docs": "node website/build.mjs",
     "sync": "node scripts/sync.ts && npm run docs",
     "package": "npm run build && node scripts/run.ts package",

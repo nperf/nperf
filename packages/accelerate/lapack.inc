@@ -14649,6 +14649,10 @@ int LAPACKE_cgejsv(int layout, char joba, char jobu, char jobv, char jobr, char 
 }
 
 int LAPACKE_zgejsv(int layout, char joba, char jobu, char jobv, char jobr, char jobt, char jobp, int m, int n, __LAPACK_double_complex * a, int lda, double * sva, __LAPACK_double_complex * u, int ldu, __LAPACK_double_complex * v, int ldv, double * stat, int * istat){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,m,n);
     DENSE(__LAPACK_double_complex,u,ldu,(jobu=='N'?1:m),(jobu=='N'?1:(jobu=='F'?m:n)));
     DENSE(__LAPACK_double_complex,v,ldv,(jobv=='N'?1:n),(jobv=='N'?1:n));
@@ -14667,6 +14671,8 @@ int LAPACKE_zgejsv(int layout, char joba, char jobu, char jobv, char jobr, char 
     RESTORE(u);
     RESTORE(v);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_sgesvj(int layout, char joba, char jobu, char jobv, int m, int n, float * a, int lda, float * sva, int mv, float * v, int ldv, float * stat){
@@ -14718,6 +14724,10 @@ int LAPACKE_cgesvj(int layout, char joba, char jobu, char jobv, int m, int n, __
 }
 
 int LAPACKE_zgesvj(int layout, char joba, char jobu, char jobv, int m, int n, __LAPACK_double_complex * a, int lda, double * sva, int mv, __LAPACK_double_complex * v, int ldv, double * stat){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,m,n);
     DENSE(__LAPACK_double_complex,v,ldv,(jobv=='V'?n:(jobv=='A'?mv:1)),(jobv=='N'?1:n));
     int info=0;
@@ -14733,6 +14743,8 @@ int LAPACKE_zgesvj(int layout, char joba, char jobu, char jobv, int m, int n, __
     RESTORE(a);
     RESTORE(v);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_sgesvdq(int layout, char joba, char jobp, char jobr, char jobu, char jobv, int m, int n, float * a, int lda, float * s, float * u, int ldu, float * v, int ldv, int * numrank){
@@ -15752,6 +15764,10 @@ int LAPACKE_chetrf_aa_2stage(int layout, char uplo, int n, __LAPACK_float_comple
 }
 
 int LAPACKE_zhetrf_aa_2stage(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,n,n);
     int info=0;
     __LAPACK_double_complex qwork={0};
@@ -15765,6 +15781,8 @@ int LAPACKE_zhetrf_aa_2stage(int layout, char uplo, int n, __LAPACK_double_compl
     zhetrf_aa_2stage_(&uplo,&n,a,&lda,tb,&ltb,ipiv,ipiv2,work,&lwork,&info);
     RESTORE(a);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_chesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
@@ -15786,6 +15804,10 @@ int LAPACKE_chesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_flo
 }
 
 int LAPACKE_zhesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,n,n);
     DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
     int info=0;
@@ -15801,6 +15823,8 @@ int LAPACKE_zhesv_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_dou
     RESTORE(a);
     RESTORE(b);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_chetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_float_complex * a, int lda, __LAPACK_float_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_float_complex * b, int ldb){
@@ -15814,6 +15838,10 @@ int LAPACKE_chetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_fl
 }
 
 int LAPACKE_zhetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_double_complex * a, int lda, __LAPACK_double_complex * tb, int ltb, int * ipiv, int * ipiv2, __LAPACK_double_complex * b, int ldb){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,n,n);
     DENSE(__LAPACK_double_complex,b,ldb,n,nrhs);
     int info=0;
@@ -15821,6 +15849,8 @@ int LAPACKE_zhetrs_aa_2stage(int layout, char uplo, int n, int nrhs, __LAPACK_do
     RESTORE(a);
     RESTORE(b);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_chetri2x(int layout, char uplo, int n, __LAPACK_float_complex * a, int lda, const int * ipiv, int nb){
@@ -15833,12 +15863,18 @@ int LAPACKE_chetri2x(int layout, char uplo, int n, __LAPACK_float_complex * a, i
 }
 
 int LAPACKE_zhetri2x(int layout, char uplo, int n, __LAPACK_double_complex * a, int lda, const int * ipiv, int nb){
+    #ifdef NP_TEST_ACCELERATE_RESTRICTED
+    return -1010;
+    #endif
+    if(__builtin_available(macOS 27.3,*)) {
     DENSE(__LAPACK_double_complex,a,lda,n,n);
     int info=0;
     TEMP(__LAPACK_double_complex,work,((size_t)n+nb+1)*((size_t)nb+3));
     zhetri2x_(&uplo,&n,a,&lda,ipiv,work,&nb,&info);
     RESTORE(a);
     return info;
+    }
+    return -1010;
 }
 
 int LAPACKE_chbevx_2stage(int layout, char job, char range, char uplo, int n, int kd, __LAPACK_float_complex * ab, int ldab, __LAPACK_float_complex * q, int ldq, float vl, float vu, int il, int iu, float abstol, int * m, float * w, __LAPACK_float_complex * z, int ldz, int * ifail){
@@ -16396,9 +16432,7 @@ int LAPACKE_classq(int n, __LAPACK_float_complex * x, int incx, float * scale, f
 }
 
 int LAPACKE_zlassq(int n, __LAPACK_double_complex * x, int incx, double * scale, double * sumsq){
-    int info=0;
-    zlassq_(&n,x,&incx,scale,sumsq);
-    return info;
+    return np_zlassq(n,x,incx,scale,sumsq);
 }
 
 int LAPACKE_sgeqpf(int layout, int m, int n, float * a, int lda, int * jpvt, float * tau){

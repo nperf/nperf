@@ -66,6 +66,7 @@ async function startPool({ default: factory, binary }) {
 export default async function init(
   threaded = supportsThreads,
   relaxed = supportsRelaxed,
+  strict = false,
 ) {
   if (threaded) {
     try {
@@ -73,14 +74,16 @@ export default async function init(
         ? await import('./variant-4-1.mjs')
         : await import('./variant-4-0.mjs')
       return await startPool(module)
-    } catch {
+    } catch (error) {
+      if (strict) throw error
       // A page can support shared memory but block worker creation.
     }
   }
   if (relaxed) {
     try {
       return await start(await import('./variant-1-1.mjs'))
-    } catch {
+    } catch (error) {
+      if (strict) throw error
       // The engine may reject other relaxed instructions in this build.
     }
   }

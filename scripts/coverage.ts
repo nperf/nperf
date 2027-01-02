@@ -3,9 +3,17 @@
 // Pass --check to fail when a numerical routine has no binding.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { cblas } from '@nperf/blas/bindgen'
 import { lapacke } from '@nperf/lapack/bindgen'
 const root = process.argv[2]
+if (root === '--provider') {
+  const result = spawnSync(process.execPath, [
+    'scripts/provider-coverage.mjs', ...process.argv.slice(3),
+  ], { stdio: 'inherit' })
+  if (result.error) throw result.error
+  process.exit(result.status ?? 1)
+}
 if (!root)
   throw Error(
     'Usage: node scripts/coverage.ts path/to/lapack-netlib [--missing]',
