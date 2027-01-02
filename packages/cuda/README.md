@@ -17,17 +17,21 @@ console.log(download(x)) // Float64Array [2, 3]
 
 ## Operations
 
-- cuBLAS supplies dot, norm, scale, axpy and row-major matmul. The underlying asum, nrm2, scal, dot, axpy, copy, swap and gemm operations include single and double precision aliases. Scale and axpy mutate their destination. Dot and norm return host numbers.
-- cuSOLVER supplies solve through LU factorization and triangular solves. It preserves both inputs and supports multiple right-hand sides. The low-level LAPACKE-style gesv calls use **host** arrays and overwrite the factors, one-based pivots and solution.
+The typed-array interface exposes 144 CBLAS and 312 LAPACKE symbols for real and interleaved complex arrays. Use row-major (101) or column-major (102) storage. See [coverage and remaining gaps](COVERAGE.md) for a comparison with CPU providers. Symbol counts include restricted routines. GPU verification is separate.
+
+- BLAS covers vector operations, matrix-vector products, symmetric and Hermitian updates, triangular systems, packed and banded storage, and matrix products. Mixed dot products widen inputs before double-precision accumulation.
+- LAPACK includes LU, Cholesky, symmetric indefinite systems, triangular solves, QR, LQ, least squares, SVD, and eigenproblems. The adapters compose vendor routines for equivalent operations. For example, `gesdd` uses cuSOLVER SVD and wide inputs use the transposed problem. Packed and banded solvers can require dense temporary storage. Row-major and strided operands may need host packing.
+- `geev` requires `jobvl='N'`. Selected eigenvalue routines use cuSOLVER's tolerance and report conservative full support intervals for returned eigenvectors. Two-stage eigenvalue names use the corresponding dense driver.
+- Device buffers retain the original real-valued vector operations, row-major GEMM, `matmul`, `solve` and FFT. The additional generated CBLAS and LAPACKE entry points take host arrays. The low-level `gesv` overwrites factors, one-based pivots and solution. The high-level `solve` preserves its inputs.
 - cuFFT supplies fft, ifft, rfft and irfft, with interleaved complex arrays and normalized inverse transforms. Cached transforms accept device buffers. For odd real inverse lengths supply an output buffer of the original length. Explicit `fft.plan` accepts host arrays. `fft.clearCache()` frees cached plans.
 
 Use matching precision and memory location for all operands. Operations returning arrays return the same kind of storage as their inputs. Matrix multiplication and solve allocate a new result. GPU calls finish before returning. Resident solves still copy solver status to the host.
 
-Select CUDA explicitly with `NPERF_BACKEND=cuda` or individual `NPERF_BLAS`, `NPERF_LAPACK`, `NPERF_FFT` settings. The shared APIs take typed arrays. Use direct imports for device buffers. Unsupported BLAS and LAPACK routines throw, with no CPU fallback.
+Select CUDA explicitly with `NPERF_BACKEND=cuda` or individual `NPERF_BLAS`, `NPERF_LAPACK`, `NPERF_FFT` settings. The shared APIs take typed arrays. Use direct imports for device buffers. Unsupported LAPACK routines throw, with no CPU fallback.
 
 ## Build and verify
 
-Use Linux x64, Node 24, Clang, a compatible NVIDIA driver and CUDA 12 development libraries including cuBLAS, cuSOLVER and cuFFT. The package links dynamically. Set `CUDA_HOME` or `CUDA_PATH` when the toolkit is outside /usr/local/cuda and put its libraries on the loader path.
+Use Linux x64, Node 24, Clang, a compatible NVIDIA driver and CUDA 12.9 development libraries including cuBLAS, cuSOLVER and cuFFT. The package links dynamically. Set `CUDA_HOME` or `CUDA_PATH` when the toolkit is outside /usr/local/cuda and put its libraries on the loader path.
 
 Run `npm run test:pool -w @nperf/cuda` with Clang alone to exercise allocation failures, synchronization errors and device teardown. For full hardware verification, run the following from the workspace root after `npm ci`.
 
@@ -38,6 +42,12 @@ npm run bench -w @nperf/cuda
 npm run package
 npm run test:packages
 ```
+
+## Generating and checking coverage
+
+The build uses `generate.mjs` to map the shared signatures and bindgen rules to CUDA calls. Bindgen generates the Node-API wrappers, types and ABI metadata. `npm run coverage` with `NPERF_PROVIDERS=cuda` checks the actual exports on a GPU. It distinguishes numerical tests from smoke checks and records missing and restricted routines.
+
+To update the symbol report without a GPU, build the shared plugins first with `npm run build -w @nperf/blas -w @nperf/lapack`, then run `npm run gaps -w @nperf/cuda`. CI passes `-- --check` to detect drift.
 
 ## Storage and measurement
 

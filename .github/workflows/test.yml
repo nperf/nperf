@@ -82,6 +82,8 @@ jobs:
       - run: npm run sync && git diff --exit-code
       - run: npm run build
         id: build
+      - name: Check CUDA symbol coverage against the CPU snapshot
+        run: npm run gaps -w @nperf/cuda -- --check
       - name: Record provider coverage
         run: npm run coverage
       - name: Test providers

@@ -27,6 +27,7 @@ function check(code: number) {
   ]
   throw Error(lib + ' error ' + (-code % 1000))
 }
+const generated = gpu.numerical(context, check)
 let ready = false
 function requireDevice() {
   if (ready) return
@@ -269,6 +270,53 @@ function rawGemm(
   c: Input,
   ldc: number,
 ) {
+  if (layout === 102 && host(a) && host(b) && host(c)) {
+    if ((ta !== 111 && ta !== 112) || (tb !== 111 && tb !== 112))
+      throw TypeError('Invalid transpose')
+    if (
+      a instanceof Float32Array &&
+      b instanceof Float32Array &&
+      c instanceof Float32Array
+    )
+      return generated.blas.cblas_sgemm(
+        layout,
+        ta,
+        tb,
+        m,
+        n,
+        k,
+        alpha,
+        a,
+        lda,
+        b,
+        ldb,
+        beta,
+        c,
+        ldc,
+      )
+    if (
+      a instanceof Float64Array &&
+      b instanceof Float64Array &&
+      c instanceof Float64Array
+    )
+      return generated.blas.cblas_dgemm(
+        layout,
+        ta,
+        tb,
+        m,
+        n,
+        k,
+        alpha,
+        a,
+        lda,
+        b,
+        ldb,
+        beta,
+        c,
+        ldc,
+      )
+    throw TypeError('Expected matching precision')
+  }
   if (layout !== 101) throw TypeError('Expected row-major layout')
   matching(a, b, c)
   distinct(a, c)
@@ -358,6 +406,30 @@ function rawGesv(
   b: Host,
   ldb: number,
 ) {
+  if (layout === 102) {
+    if (a instanceof Float32Array && b instanceof Float32Array)
+      return generated.lapack.LAPACKE_sgesv(
+        layout,
+        n,
+        nrhs,
+        a,
+        lda,
+        pivots,
+        b,
+        ldb,
+      )
+    if (a instanceof Float64Array && b instanceof Float64Array)
+      return generated.lapack.LAPACKE_dgesv(
+        layout,
+        n,
+        nrhs,
+        a,
+        lda,
+        pivots,
+        b,
+        ldb,
+      )
+  }
   if (layout !== 101 || !host(a) || !host(b) || !(pivots instanceof Int32Array))
     throw TypeError('Expected row-major host arrays')
   matching(a, b)
@@ -464,6 +536,9 @@ function aliases<P extends string, N extends string, A extends unknown[], R>(
   } as Record<`${P | ''}${'s' | 'd'}${N}`, typeof fn>
 }
 export const blas = {
+  ...generated.blas,
+  cblas_scabs1: (z: Float32Array) => generated.blas.cblas_scasum(1, z, 1),
+  cblas_dcabs1: (z: Float64Array) => generated.blas.cblas_dzasum(1, z, 1),
   dot,
   norm,
   scale,
@@ -487,6 +562,7 @@ export const blas = {
   ...aliases('cblas_', 'gemm', rawGemm),
 }
 export const lapack = {
+  ...generated.lapack,
   solve,
   rawGesv,
   ...aliases('LAPACKE_', 'gesv', rawGesv),

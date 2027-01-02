@@ -12,3 +12,10 @@ blas.dot(a, x)
 upload(new Int32Array(4))
 a.dispose()
 b.dispose()
+const c = new Float32Array(2)
+blas.cblas_cgemm(102, 113, 111, 1, 1, 1, c, c, 1, c, 1, c, c, 1)
+const info: number = lapack.LAPACKE_zpotrf(101, 'U', 2, new Float64Array(8), 2)
+// @ts-expect-error complex scalar arguments are interleaved pairs
+blas.cblas_caxpy(1, 1, c, 1, c, 1)
+// @ts-expect-error single precision needs Float32Array
+lapack.LAPACKE_spotrf(101, 'L', 1, new Float64Array(1), 1)

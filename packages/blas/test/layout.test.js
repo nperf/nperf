@@ -1,4 +1,3 @@
-import { backend } from '@nperf/blas'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -22,11 +21,6 @@ for (const T of [Float32Array, Float64Array]) {
       const c = T.of(0, 0, 99, 0, 0)
       const run = (lda = 3, ldc = 3) =>
         gemm(ColMajor, NoTrans, NoTrans, 2, 2, 3, 1, a, lda, b, 4, 0, c, ldc)
-      if (backend === 'cuda') {
-        assert.throws(() => run(), /row-major/)
-        assert.equal(dot(2, a, 1, b, 1), 9)
-        return
-      }
       run()
       assert.deepEqual([...c], [14, 32, 99, 32, 77])
       assert.throws(() => run(1))
@@ -113,7 +107,7 @@ for (const T of [Float32Array, Float64Array]) {
     T.name + ' complex conjugate dispatch',
     () => {
       const out = new T(2)
-      const run = () => cgemv(
+      cgemv(
         RowMajor,
         ConjTrans,
         1,
@@ -127,9 +121,6 @@ for (const T of [Float32Array, Float64Array]) {
         out,
         1,
       )
-      if (backend === 'cuda')
-        return assert.throws(run, /cuda does not implement/)
-      run()
       assert.deepEqual([...out], [4, 3])
       assert.equal(cabs1(out), 7)
     },

@@ -44,15 +44,16 @@ for (const kind of kinds) {
   const symbols = Array.from(read('packages/' + kind + '/api.d.ts').matchAll(
     new RegExp('^export declare function (' + prefix + '\\w+)\\(', 'gm'),
   ), (m) => m[1])
-  const abi = provider === 'cuda' ? null : json(new URL(import.meta.resolve(packageName + '/' + kind + '/abi')))
-  for (const fn of abi ?? [])
+  const abi = json(new URL(import.meta.resolve(packageName + '/' + kind + '/abi')))
+  for (const fn of abi)
     if (typeof api[kind][fn.name] !== 'function')
       throw Error('ABI export missing: ' + fn.name)
   if (symbols.length === 0) throw Error('No public reference symbols: ' + kind)
   const collected = await collectCoverage({
     api: api[kind], abi, symbols, provider, osVersion,
     unavailable: accelerateUnavailable(provider, osVersion),
-    suite: kind === 'blas' ? testBlas : testLapack,
+    suite: kind === 'blas' ? testBlas : (api, abi, test, smoke, unavailable) =>
+      testLapack(api, abi, test, smoke, unavailable, provider === 'cuda'),
   })
   const failed = collected.evidence.filter((e) => !e.passed)
   report.interfaces[kind] = collected

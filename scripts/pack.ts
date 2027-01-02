@@ -133,11 +133,12 @@ try {
     pack(
       {
         name,
-        exports: { '.': { types: './dist/index.d.ts', default: './index.js' } },
+        exports: { '.': { types: './dist/index.d.ts', default: './index.js' }, ...metadata },
         optionalDependencies,
       },
-      ['README.md', 'dist/index.d.ts', 'build/gpu/index.d.ts'],
+      ['README.md', 'COVERAGE.md', 'dist/index.d.ts', 'build/gpu/index.d.ts'],
       "export * from '" + binary + "'\n",
+      metadata,
     )
   } else {
     const { platform, arch } = process

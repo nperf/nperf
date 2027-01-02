@@ -92,3 +92,5 @@ int gpu_solve(GpuContext *ctx, int n, int nrhs, GpuBuffer *a, GpuBuffer *b, GpuB
     return solve(ctx, n, nrhs, a, n, NULL, b, nrhs, out);
 }
 #include "fft.inc"
+#include "staging.inc"
+#include "build/adapters.inc"

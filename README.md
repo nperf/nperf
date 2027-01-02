@@ -24,7 +24,7 @@ console.log(dot(2, x, 1, x, 1)) // 25
 | [FFTW](packages/fftw) | | | ✓ |
 | [Intel oneMKL](packages/mkl) · Linux x64 | ✓ | ✓ | ✓ |
 | [BLIS](packages/blis) | ✓ | | |
-| [CUDA](packages/cuda) · Linux x64, explicit selection | subset | solve | ✓ |
+| [CUDA](packages/cuda) · Linux x64, explicit selection | 144 | [312](packages/cuda/COVERAGE.md) | ✓ |
 | [Netlib](packages/netlib) | ✓ | ✓ | |
 | [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
 | [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |
@@ -211,7 +211,7 @@ npm run release:assemble -- builds/darwin-arm64 builds/linux-arm64 builds/linux-
 
 Assembly verifies version, checksums, target coverage, platform selectors and matching wrappers. Use a fresh output directory for each assembly. Only `release/cpu/` contains the complete CPU set. Publish platform archives first, then wrappers and APIs. Do not glob the host staging directory.
 
-CUDA requires a Linux x64 NVIDIA device with the CUDA 12 toolkit. The manual Verify CUDA release workflow runs on a trusted runner labeled `cuda` on main. To reproduce it with a fresh staging directory, run `NPERF_PROVIDERS=cuda npm test`, `NPERF_PROVIDERS=cuda node scripts/run.ts package`, `NPERF_PROVIDERS=cuda npm run test:packages` and `npm run release:assemble -- --cuda release`. The output in `release/cuda/` contains only the two CUDA packages. Neither workflow publishes anything.
+CUDA requires a Linux x64 NVIDIA device with the CUDA 12.9 toolkit. The manual Verify CUDA release workflow runs on a trusted runner labeled `cuda` on main. To reproduce it with a fresh staging directory, run `NPERF_PROVIDERS=cuda npm test`, `NPERF_PROVIDERS=cuda node scripts/run.ts package`, `NPERF_PROVIDERS=cuda npm run test:packages` and `npm run release:assemble -- --cuda release`. The output in `release/cuda/` contains only the two CUDA packages. Neither workflow publishes anything.
 
 ### Additional targets
 

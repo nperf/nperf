@@ -27,10 +27,9 @@ test('binding rules and public declarations cover every operation', () => {
 
 const id = '@nperf/' + api.backend
 const provider = await import(id)
-const abi =
-  api.backend === 'cuda'
-    ? null
-    : JSON.parse(readFileSync(new URL(import.meta.resolve(id + '/lapack/abi'))))
+const abi = JSON.parse(
+  readFileSync(new URL(import.meta.resolve(id + '/lapack/abi'))),
+)
 const missing = lapacke.symbols.filter((n) => !(n in provider.lapack))
 test('direct provider and selected functions are identical', () => {
   assert.equal(
@@ -48,7 +47,7 @@ test('direct provider and selected functions are identical', () => {
 })
 test('routines that the provider lacks fail explicitly', () => {
   for (const name of missing) {
-    if (abi) assert.match(name, optional)
+    if (api.backend !== 'cuda') assert.match(name, optional)
     assert.throws(() => api[name](), {
       message: api.backend + ' does not implement lapack.' + name,
     })
@@ -60,7 +59,7 @@ const unavailable = accelerateUnavailable(
     ? execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()
     : '',
 )
-testLapack(provider.lapack, abi, test, test, unavailable)
+testLapack(provider.lapack, abi, test, test, unavailable, api.backend === 'cuda')
 
 if (api.backend === 'accelerate')
   test('zlassq real adapter preserves mixed-scale accumulated norms and handles a large stride', () => {
