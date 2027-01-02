@@ -24,7 +24,7 @@ console.log(dot(2, x, 1, x, 1)) // 25
 | [FFTW](packages/fftw) | | | ✓ |
 | [Intel oneMKL](packages/mkl) · Linux x64 | ✓ | ✓ | ✓ |
 | [BLIS](packages/blis) | ✓ | | |
-| [CUDA](packages/cuda) · Linux x64, explicit selection | 144 | [312](packages/cuda/COVERAGE.md) | ✓ |
+| [CUDA](packages/cuda) · Linux x64, explicit selection | 144 | [314–342](packages/cuda/COVERAGE.md) | ✓ |
 | [Netlib](packages/netlib) | ✓ | ✓ | |
 | [AMD AOCL](packages/aocl) · Linux x64 | ✓ | ✓ | |
 | [ArmPL](packages/armpl) · Linux arm64 | ✓ | ✓ | |

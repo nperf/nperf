@@ -14,6 +14,7 @@
   },
   "scripts": {
     "build": "node generate.mjs && bindgen generate build/gpu && tsc",
+    "audit:solver": "node audit.mjs",
     "gaps": "node gaps.mjs",
     "test:pool": "mkdir -p build && clang -std=c11 -Wall -Werror test/pool.c -o build/pool-test && build/pool-test",
     "test": "npm run test:pool && node --test test/*.test.js && tsc -p tsconfig.test.json",

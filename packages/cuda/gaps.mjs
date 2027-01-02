@@ -2,13 +2,13 @@
 // Running this report requires the two bindgen plugins, but no CUDA SDK.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { restrictions } from '../../scripts/coverage-rules.mjs'
-import './generate.mjs'
+import { metadata } from './generate.mjs'
 
 const read = (file) => readFileSync(file, 'utf8')
 const cpu = Object.entries(
   JSON.parse(read('../../website/coverage.json')),
 ).filter(([name]) => name !== 'cuda' && !name.endsWith('-wasm'))
-const adapters = Object.values(JSON.parse(read('build/adapters.json')))
+const adapters = Object.values(metadata)
 const cuda = new Set(adapters.map((a) => a.name))
 cuda.add('cblas_scabs1')
 cuda.add('cblas_dcabs1')
@@ -74,6 +74,37 @@ for (const kind of ['blas', 'lapack']) {
     )
   }
   lines.push('')
+  const optional = adapters.filter((a) => a.kind === kind && a.requires.length)
+  if (optional.length) {
+    const baseline = implemented.length - optional.length
+    lines.push(
+      '### Toolkit availability',
+      '',
+      'The table assumes all detected drivers are available. CUDA 12.9 exposes **' +
+        baseline +
+        '** bindings (' +
+        (symbols.length - baseline) +
+        ' gaps). Newer builds enable the following additional symbols when the installed cuSOLVER header declares the required drivers.',
+      '',
+      '| Required drivers | Additional LAPACKE symbols |',
+      '|---|---|',
+    )
+    const byDriver = new Map()
+    for (const { name, requires } of optional) {
+      const key = requires.map((fn) => '`cusolverDn' + fn + '`').join(' + ')
+      if (!byDriver.has(key)) byDriver.set(key, [])
+      byDriver.get(key).push('`' + name.slice(8) + '`')
+    }
+    for (const [key, names] of byDriver)
+      lines.push('| ' + key + ' | ' + names.join(', ') + ' |')
+    lines.push(
+      '',
+      'Of the original 953 gaps, 10 match [cuSOLVER dense routines](https://docs.nvidia.com/cuda/cusolver/index.html) directly. CUDA 12.9 provides `dsgesv` and `zcgesv`. The newer drivers add `[cz]hetrf`, `[cz]hetrs` and `[sdcz]stedc`. The other 20 additions reuse these drivers through packing, composition or an alternate algorithm.',
+      '',
+      'Run `npm run audit:solver -w @nperf/cuda` with the toolkit installed to check remaining names against typed and generic declarations. This check flags exact matches for review. It cannot identify equivalent operations under unrelated names.',
+      '',
+    )
+  }
   for (const [reason, names] of limits)
     lines.push(
       '- ' + reason + ' — ' + names.map((x) => '`' + x + '`').join(', '),

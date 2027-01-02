@@ -16,10 +16,32 @@ typedef struct {
     cusolverDnParams_t params;
 } Call;
 
-enum { COLUMN = 102, ROW = 101, PACK_UPPER = 121, PACK_LOWER = 122, WIDEN = 200, TRIANGLE = 201 };
+enum { COLUMN = 102, ROW = 101, PACK_UPPER = 121, PACK_LOWER = 122, WIDEN = 200, TRIANGLE = 201,
+       NARROW = 202, DENSE_ROW = 203, DENSE_COLUMN = 204 };
 static void rearrange(Operand *arg, int back) {
     size_t m = arg->rows, n = arg->cols, w = arg->width, ld = arg->stride;
     char *host = arg->host, *packed = arg->packed;
+    if (arg->layout == NARROW) {
+        // Xhetrf returns signed one-based pivots, including negative pairs.
+        for (size_t i = 0; i < m; i++)
+            ((int *)host)[i] = (int)((int64_t *)packed)[i];
+        return;
+    }
+    if (arg->layout == DENSE_ROW || arg->layout == DENSE_COLUMN) {
+        // Xhetrf may use the opposite triangle as scratch space.
+        for (size_t j = 0; j < n; j++)
+            for (size_t i = 0; i < m; i++) {
+                if (back && (arg->upper ? i > j : i < j))
+                    continue;
+                size_t index = arg->layout == DENSE_ROW ? i * ld + j : j * ld + i;
+                char *x = host + index * w, *y = packed + (j * m + i) * w;
+                if (back)
+                    memcpy(x, y, w);
+                else
+                    memcpy(y, x, w);
+            }
+        return;
+    }
     if (arg->layout == TRIANGLE) {
         // LAPACKE band storage is a (kd+1) x n matrix in either layout.
         // Packed storage traverses the triangle in the specified order.

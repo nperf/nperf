@@ -17,10 +17,11 @@ console.log(download(x)) // Float64Array [2, 3]
 
 ## Operations
 
-The typed-array interface exposes 144 CBLAS and 312 LAPACKE symbols for real and interleaved complex arrays. Use row-major (101) or column-major (102) storage. See [coverage and remaining gaps](COVERAGE.md) for a comparison with CPU providers. Symbol counts include restricted routines. GPU verification is separate.
+The typed-array interface exposes 144 CBLAS and up to 342 LAPACKE symbols for real and interleaved complex arrays. Use row-major (101) or column-major (102) storage. See [coverage and remaining gaps](COVERAGE.md) for a comparison with CPU providers. Symbol counts include restricted routines. GPU verification is separate.
 
 - BLAS covers vector operations, matrix-vector products, symmetric and Hermitian updates, triangular systems, packed and banded storage, and matrix products. Mixed dot products widen inputs before double-precision accumulation.
 - LAPACK includes LU, Cholesky, symmetric indefinite systems, triangular solves, QR, LQ, least squares, SVD, and eigenproblems. The adapters compose vendor routines for equivalent operations. For example, `gesdd` uses cuSOLVER SVD and wide inputs use the transposed problem. Packed and banded solvers can require dense temporary storage. Row-major and strided operands may need host packing.
+- Mixed-precision `dsgesv` and `zcgesv` return cuSOLVER's iteration count. A negative count signals fallback to full precision. The CUDA 12.9 build exposes 314 LAPACKE symbols. Bindgen detects `Xhetrf`, `Xhetrs` and `Xstedc` in newer headers and adds up to 28 more. Hermitian solves use the indefinite factorization, including for packed matrices. The tridiagonal routines `steqr`, `stev`, `stevd` and `sterf` use the divide-and-conquer driver, so convergence and rounding can differ from CPU routines.
 - `geev` requires `jobvl='N'`. Selected eigenvalue routines use cuSOLVER's tolerance and report conservative full support intervals for returned eigenvectors. Two-stage eigenvalue names use the corresponding dense driver.
 - Device buffers retain the original real-valued vector operations, row-major GEMM, `matmul`, `solve` and FFT. The additional generated CBLAS and LAPACKE entry points take host arrays. The low-level `gesv` overwrites factors, one-based pivots and solution. The high-level `solve` preserves its inputs.
 - cuFFT supplies fft, ifft, rfft and irfft, with interleaved complex arrays and normalized inverse transforms. Cached transforms accept device buffers. For odd real inverse lengths supply an output buffer of the original length. Explicit `fft.plan` accepts host arrays. `fft.clearCache()` frees cached plans.
@@ -31,7 +32,7 @@ Select CUDA explicitly with `NPERF_BACKEND=cuda` or individual `NPERF_BLAS`, `NP
 
 ## Build and verify
 
-Use Linux x64, Node 24, Clang, a compatible NVIDIA driver and CUDA 12.9 development libraries including cuBLAS, cuSOLVER and cuFFT. The package links dynamically. Set `CUDA_HOME` or `CUDA_PATH` when the toolkit is outside /usr/local/cuda and put its libraries on the loader path.
+Use Linux x64, Node 24, Clang, a compatible NVIDIA driver and CUDA 12.9 or newer development libraries including cuBLAS, cuSOLVER and cuFFT. The package links dynamically. Set `CUDA_HOME` or `CUDA_PATH` when the toolkit is outside /usr/local/cuda and put its libraries on the loader path.
 
 Run `npm run test:pool -w @nperf/cuda` with Clang alone to exercise allocation failures, synchronization errors and device teardown. For full hardware verification, run the following from the workspace root after `npm ci`.
 

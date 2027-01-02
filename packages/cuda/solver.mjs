@@ -6,6 +6,38 @@ function group(names, writes) {
 group('gelqf gelq2', 'a tau')
 group('orglq unglq', 'a')
 group('ormlq unmlq', 'c')
+group('sgesv cgesv', 'a ipiv x iter')
+group('hetrf', 'a ipiv')
+group('hptrf', 'ap ipiv')
+group('hetrs hetrs2 hptrs', 'b')
+group('hesv', 'a ipiv b')
+group('hpsv', 'ap ipiv b')
+group('stedc steqr stev stevd sterf', 'd e z')
+
+// Some toolkits ship only a subset of the generic dense drivers.
+export function drivers(family) {
+  switch (family) {
+    case 'hetrf':
+    case 'hptrf':
+      return ['Xhetrf']
+    case 'hetrs':
+    case 'hetrs2':
+    case 'hptrs':
+      return ['Xhetrs']
+    case 'hesv':
+    case 'hpsv':
+      return ['Xhetrf', 'Xhetrs']
+    case 'stedc':
+    case 'steqr':
+    case 'stev':
+    case 'stevd':
+    case 'sterf':
+      return ['Xstedc']
+    default:
+      return []
+  }
+}
+
 group('gels', 'a b')
 group('getrf getrf2 getf2 sytrf', 'a ipiv')
 group('gesv sysv', 'a ipiv b')
@@ -79,6 +111,9 @@ export function solver({ op, prefix, type, real, complex, emit, args }) {
     tptri: 'trtri',
     tptrs: 'trtrs',
     tbtrs: 'trtrs',
+    hptrf: 'hetrf',
+    hptrs: 'hetrs',
+    hpsv: 'hesv',
     sptrf: 'sytrf',
     spsv: 'sysv',
     sptri: 'sytri',
@@ -153,6 +188,55 @@ export function solver({ op, prefix, type, real, complex, emit, args }) {
   if (op === 'geev' || op === 'larft')
     emit('LIB(SOLVER,cusolverDnCreateParams(&call.params));')
   switch (op) {
+    case 'sgesv':
+    case 'cgesv': {
+      // The mixed precision API takes bytes and returns iterations on the host.
+      const fn = dn + op[0].toUpperCase() + 'gesv'
+      const inputs = `ctx->solver,n,nrhs,${a},dev_ipiv,${b},dev_x,ld_x`
+      emit('size_t bytes;')
+      emit(`LIB(SOLVER,${fn}_bufferSize(${inputs},NULL,&bytes));`)
+      emit('RUN(workspace(&call,bytes,0));')
+      emit(`LIB(SOLVER,${fn}(${inputs},call.workspace.data,bytes,iter,info));`)
+      emit('INFO();')
+      return
+    }
+    case 'stedc':
+    case 'steqr':
+    case 'stev':
+    case 'stevd':
+    case 'sterf': {
+      const mode = has('compz')
+        ? "compz=='V'?CUSOLVER_EIG_COMP_V:compz=='I'?CUSOLVER_EIG_COMP_I:CUSOLVER_EIG_COMP_N"
+        : has('job')
+          ? "job=='V'?CUSOLVER_EIG_COMP_I:CUSOLVER_EIG_COMP_N"
+          : 'CUSOLVER_EIG_COMP_N'
+      const z = has('z') ? 'dev_z,n' : 'NULL,1'
+      emit('LIB(SOLVER,cusolverDnCreateParams(&call.params));')
+      return generic(
+        'stedc',
+        `call.params,${mode},n,${dtype.replace('_C_', '_R_')},dev_d,dev_e,${dtype},${z},${dtype}`,
+      )
+    }
+    case 'hetrf':
+    case 'hetrs':
+    case 'hetrs2':
+    case 'hesv': {
+      emit('LIB(SOLVER,cusolverDnCreateParams(&call.params));')
+      emit('void *piv64;')
+      if (op === 'hetrf' || op === 'hesv') {
+        emit('RUN(stage(&call,&piv64,ipiv,sizeof(int64_t),n,1,n,NARROW,1,0));')
+        emit('{')
+        generic('hetrf', `call.params,${u},n,${dtype},${a},piv64,${dtype}`)
+        emit('}')
+        if (op === 'hetrf') return
+        emit('release(ctx,call.workspace); call.workspace=(Block){0};')
+        emit('free(call.host_work); call.host_work=NULL;')
+      } else emit('RUN(widen_pivots(&call,&piv64,n,ipiv));')
+      return generic(
+        'hetrs',
+        `call.params,${u},n,nrhs,${dtype},${a},piv64,${dtype},${b}`,
+      )
+    }
     case 'gelqf':
     case 'gelq2':
     case 'orglq':

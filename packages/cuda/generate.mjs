@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { cblas } from '@nperf/blas/bindgen'
 import { lapacke } from '@nperf/lapack/bindgen'
-import { solver, solvers } from './solver.mjs'
+import { drivers, solver, solvers } from './solver.mjs'
 
 const types = { s: 'float', d: 'double', c: 'cuComplex', z: 'cuDoubleComplex' }
 const scalars = new Set(['alpha', 'beta', 's', 'c', 'b2', 'vl', 'vu', 'abstol'])
@@ -135,7 +135,18 @@ function blas({ short, op, args, type, real, scalar, emit, device, mixed }) {
     )
 }
 
-const metadata = {}
+const root = process.env.CUDA_HOME ?? process.env.CUDA_PATH ?? '/usr/local/cuda'
+// Importing the catalog for coverage must not change an installed build.
+const report = !import.meta.main
+export function declarations(header) {
+  return new Set(
+    Array.from(header.matchAll(/\bcusolverDn(\w+)\s*\(/g), (m) => m[1]),
+  )
+}
+const sdk = report
+  ? null
+  : declarations(readFileSync(root + '/include/cusolverDn.h', 'utf8'))
+export const metadata = {}
 const header = ['#pragma once', '#include "../gpu.h"']
 const source = []
 for (const [kind, plugin] of [
@@ -160,6 +171,8 @@ for (const [kind, plugin] of [
     const real = mixed || 'sc'.includes(prefix) ? 'float' : 'double'
     const family = short.slice(1)
     if (lap && !solvers.has(family)) continue
+    const requires = lap ? drivers(family) : []
+    if (!report && requires.some((fn) => !sdk.has(fn))) continue
     const scalar = !lap && returns === 'number'
     const args = params.split(', ').map((pair) => {
       const [id, ts] = pair.split(': ')
@@ -205,7 +218,8 @@ for (const [kind, plugin] of [
         rule.buffers[id].components = 2
       // cuSOLVER writes eigenvalue counts on the host. The adapter supplies
       // LAPACK's auxiliary support/failure indices after successful execution.
-      if (lap && ['m', 'isuppz', 'ifail'].includes(id)) continue
+      if (lap && ['m', 'isuppz', 'ifail', 'iter'].includes(id)) continue
+      if (id === 'ipiv' && requires.length) continue
       if (
         !lap &&
         (['alpha', 'beta', 'p', 'output'].includes(id) ||
@@ -240,6 +254,14 @@ for (const [kind, plugin] of [
         continue
       }
       let dims
+      if (id === 'a' && requires.includes('Xhetrf')) {
+        emit('int ld_a = n;')
+        stage.push(
+          `RUN(stage(&call,&dev_a,a,${bytes},n,n,lda,layout==ROW?DENSE_ROW:DENSE_COLUMN,1,1));`,
+        )
+        stage.push("call.args[call.count-1].upper = uplo=='U';")
+        continue
+      }
       if (shape.width) {
         dims = matrix(shape)
         if (lap && ['gesvd', 'gesdd'].includes(op)) {
@@ -283,6 +305,7 @@ for (const [kind, plugin] of [
     header.push(signature + ';')
     metadata['nv_' + name] = {
       kind,
+      requires,
       name,
       params:
         family === 'geev'
@@ -322,7 +345,9 @@ for (const [kind, plugin] of [
     )
   }
 }
-mkdirSync('build', { recursive: true })
-writeFileSync('build/adapters.h', header.join('\n') + '\n')
-writeFileSync('build/adapters.inc', source.join('\n') + '\n')
-writeFileSync('build/adapters.json', JSON.stringify(metadata))
+if (!report) {
+  mkdirSync('build', { recursive: true })
+  writeFileSync('build/adapters.h', header.join('\n') + '\n')
+  writeFileSync('build/adapters.inc', source.join('\n') + '\n')
+  writeFileSync('build/adapters.json', JSON.stringify(metadata))
+}
