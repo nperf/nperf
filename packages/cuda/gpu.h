@@ -3,13 +3,14 @@
 
 typedef struct GpuContext GpuContext;
 typedef struct GpuBuffer GpuBuffer;
+int gpu_stats(GpuContext *ctx, int reset, double *values);
 int gpu_probe(void);
 GpuContext *gpu_context(void);
 void gpu_close(GpuContext *ctx);
-GpuBuffer *gpu_alloc(int n, int bits);
+GpuBuffer *gpu_alloc(GpuContext *ctx, int n, int bits);
 void gpu_free(GpuBuffer *buf);
-int gpu_write(GpuBuffer *buf, int size, const unsigned char *bytes);
-int gpu_read(GpuBuffer *buf, int size, unsigned char *bytes);
+int gpu_write(GpuBuffer *buf, int size, int width, int pitch, const unsigned char *bytes);
+int gpu_read(GpuBuffer *buf, int size, int width, int pitch, unsigned char *bytes);
 int gpu_vector(GpuContext *ctx, int op, int n, double alpha, GpuBuffer *x, int incx, GpuBuffer *y,
                int incy, double *result);
 int gpu_gemm(GpuContext *ctx, int ta, int tb, int m, int n, int k, double alpha, GpuBuffer *a,

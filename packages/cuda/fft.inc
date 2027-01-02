@@ -1,7 +1,7 @@
 typedef struct {
     cufftHandle plan;
-    cublasHandle_t scale;
-    void *in, *out;
+    GpuContext *ctx;
+    Block workspace;
 } FFTState;
 
 int gpu_plan_init(NperfPlan *p) {
@@ -11,23 +11,28 @@ int gpu_plan_init(NperfPlan *p) {
     p->state = s;
     const cufftType types[2][4] = {{CUFFT_C2C, CUFFT_C2C, CUFFT_R2C, CUFFT_C2R},
                                    {CUFFT_Z2Z, CUFFT_Z2Z, CUFFT_D2Z, CUFFT_Z2D}};
-    if (cufftPlan1d(&s->plan, p->n, types[p->bits == 64][p->kind], 1))
+    s->ctx = gpu_context();
+    size_t size = 0;
+    if (!s->ctx || cufftCreate(&s->plan) || cufftSetAutoAllocation(s->plan, 0) ||
+        cufftMakePlan1d(s->plan, p->n, types[p->bits == 64][p->kind], 1, &size))
         return 0;
-    if ((p->kind == NPERF_IFFT || p->kind == NPERF_IRFFT) && cublasCreate(&s->scale))
+    if (size &&
+        (acquire(s->ctx, size, &s->workspace) || cufftSetWorkArea(s->plan, s->workspace.data)))
         return 0;
-    size_t width = p->bits / 8;
-    return !cudaMalloc(&s->in, width * p->inputs) && !cudaMalloc(&s->out, width * p->outputs);
+    return 1;
 }
 void gpu_plan_free(NperfPlan *p) {
     FFTState *s = p->state;
     if (!s)
         return;
+    int previous = s->ctx ? enter_device(s->ctx) : -1;
     if (s->plan)
         cufftDestroy(s->plan);
-    if (s->scale)
-        cublasDestroy(s->scale);
-    cudaFree(s->in);
-    cudaFree(s->out);
+    if (s->ctx) {
+        release(s->ctx, s->workspace);
+        gpu_close(s->ctx);
+    }
+    restore_device(previous);
     free(s);
 }
 static int execute(NperfPlan *p, void *in, void *out) {
@@ -52,8 +57,8 @@ static int execute(NperfPlan *p, void *in, void *out) {
             CHECK(FFT, cufftExecC2C(s->plan, in, out, direction));
         }
         float factor = 1.0f / p->n;
-        if (s->scale)
-            CHECK(BLAS, cublasSscal(s->scale, p->outputs, &factor, out, 1));
+        if (p->kind == NPERF_IFFT || p->kind == NPERF_IRFFT)
+            CHECK(BLAS, cublasSscal(s->ctx->blas, p->outputs, &factor, out, 1));
     } else {
         switch (p->kind) {
         case NPERF_RFFT:
@@ -66,32 +71,52 @@ static int execute(NperfPlan *p, void *in, void *out) {
             CHECK(FFT, cufftExecZ2Z(s->plan, in, out, direction));
         }
         double factor = 1.0 / p->n;
-        if (s->scale)
-            CHECK(BLAS, cublasDscal(s->scale, p->outputs, &factor, out, 1));
+        if (p->kind == NPERF_IFFT || p->kind == NPERF_IRFFT)
+            CHECK(BLAS, cublasDscal(s->ctx->blas, p->outputs, &factor, out, 1));
     }
-    SYNC();
     return 0;
 }
 int gpu_plan_host(NperfPlan *p, const void *input, void *output) {
     FFTState *s = p->state;
-    size_t width = p->bits / 8;
-    CUDA(cudaMemcpy(s->in, input, width * p->inputs, cudaMemcpyHostToDevice));
-    int status = execute(p, s->in, s->out);
+    GpuContext *ctx = s->ctx;
+    if (!current(ctx))
+        return INVALID;
+    size_t ni = (size_t)p->inputs * (p->bits / 8), no = (size_t)p->outputs * (p->bits / 8);
+    Block in = {0}, out = {0};
+    CUDA(acquire(ctx, ni, &in));
+    int rc = acquire(ctx, no, &out);
+    int status =
+        rc ? RUNTIME - rc : transfer(ctx, in.data, input, ni, 1, 0, cudaMemcpyHostToDevice);
+    if (!status)
+        status = execute(p, in.data, out.data);
+    // A successful blocking download also completes the transform.
+    if (!status)
+        status = transfer(ctx, output, out.data, no, 1, 0, cudaMemcpyDeviceToHost);
     if (status)
-        return status;
-    CUDA(cudaMemcpy(output, s->out, width * p->outputs, cudaMemcpyDeviceToHost));
-    return 0;
+        status = finish(ctx, status);
+    release(ctx, out);
+    release(ctx, in);
+    return status;
 }
 int gpu_transform(NperfPlan *p, GpuBuffer *input, GpuBuffer *output) {
     FFTState *s = p->state;
-    if (input == output || input->bits != p->bits || output->bits != p->bits ||
-        input->length != p->inputs || output->length != p->outputs)
+    GpuContext *ctx = s->ctx;
+    if (!current(ctx) || input->owner != ctx || output->owner != ctx || input == output ||
+        input->bits != p->bits || output->bits != p->bits || input->length != p->inputs ||
+        output->length != p->outputs)
         return INVALID;
     // cuFFT can overwrite complex-to-real inputs even for out-of-place execution.
-    void *in = input->data;
+    Block copy = {0};
+    void *in = input->block.data;
+    int status = 0;
     if (p->kind == NPERF_IRFFT) {
-        CUDA(cudaMemcpy(s->in, in, bytes(input), cudaMemcpyDeviceToDevice));
-        in = s->in;
+        CUDA(acquire(ctx, bytes(input), &copy));
+        status = transfer(ctx, copy.data, in, bytes(input), 1, 0, cudaMemcpyDeviceToDevice);
+        in = copy.data;
     }
-    return execute(p, in, output->data);
+    if (!status)
+        status = execute(p, in, output->block.data);
+    status = finish(ctx, status);
+    release(ctx, copy);
+    return status;
 }

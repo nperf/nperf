@@ -6,6 +6,7 @@ const gpu: Plugin = {
   name: 'cuda',
   symbols: [
     'gpu_probe',
+    'gpu_stats',
     'gpu_context',
     'gpu_close',
     'gpu_alloc',
@@ -21,6 +22,7 @@ const gpu: Plugin = {
   describe({ name }): FunctionRule {
     if (name === 'gpu_write' || name === 'gpu_read')
       return { buffers: { bytes: { count: 'size' } } }
+    if (name === 'gpu_stats') return { buffers: { values: { count: 10 } } }
     if (name === 'gpu_vector') return { buffers: { result: { count: 1 } } }
     if (name === 'gpu_gesv') return { buffers: { pivots: { count: 'n' } } }
     return {}

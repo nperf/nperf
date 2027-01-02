@@ -19,6 +19,15 @@ jobs:
       - run: nvidia-smi
       - run: npm ci
       - run: npm test
+      - run: npm run coverage
+      - run: node packages/cuda/bench.js > cuda.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuda-measurements
+          path: |
+            cuda.jsonl
+            coverage-out/cuda.json
+          if-no-files-found: error
       - run: node scripts/run.ts package
       - run: npm run test:packages
       - run: npm run release:assemble -- --cuda release

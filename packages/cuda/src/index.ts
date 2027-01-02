@@ -52,7 +52,7 @@ function allocate(length: number, precision: Precision): DeviceBuffer {
   )
     throw RangeError('Invalid CUDA allocation length')
   requireDevice()
-  const h = gpu.gpu_alloc(length, precision === 'float32' ? 32 : 64)
+  const h = gpu.gpu_alloc(context(), length, precision === 'float32' ? 32 : 64)
   const dispose = () => {
     if (handles.delete(buf)) gpu.gpu_free(h)
   }
@@ -115,11 +115,27 @@ function bytes(x: Host) {
 export function upload<T extends Host>(x: T): DeviceBuffer<Width<T>> {
   if (!host(x)) throw TypeError('Expected Float32Array or Float64Array')
   return output(x.length, precision(x), (buf) =>
-    check(gpu.gpu_write(ptr(buf), x.byteLength, bytes(x))),
+    check(
+      gpu.gpu_write(
+        ptr(buf),
+        x.byteLength,
+        x.byteLength,
+        x.byteLength,
+        bytes(x),
+      ),
+    ),
   ) as DeviceBuffer<Width<T>>
 }
 function read(x: DeviceBuffer, out: Host) {
-  check(gpu.gpu_read(ptr(x), out.byteLength, bytes(out)))
+  check(
+    gpu.gpu_read(
+      ptr(x),
+      out.byteLength,
+      out.byteLength,
+      out.byteLength,
+      bytes(out),
+    ),
+  )
 }
 export function download<T extends Host>(x: DeviceBuffer<T>): T {
   ptr(x)
@@ -131,11 +147,38 @@ export function download<T extends Host>(x: DeviceBuffer<T>): T {
   return out as T
 }
 // Host calls own their temporary allocations. Device calls borrow the inputs.
-function borrow<R>(x: Input, run: (b: DeviceBuffer) => R): R {
-  if (!host(x)) return run(x)
-  const buf = upload(x)
+function borrow<R>(
+  x: Input,
+  run: (b: DeviceBuffer, writeBack: () => void) => R,
+  rows = 1,
+  cols = x.length,
+  stride = cols,
+  overwrite = false,
+): R {
+  if (!host(x)) return run(x, () => {})
+  const length = (rows - 1) * stride + cols
+  if (
+    ![rows, cols, stride].every(Number.isSafeInteger) ||
+    rows < 1 ||
+    cols < 1 ||
+    stride < cols ||
+    length > x.length
+  )
+    throw TypeError('Invalid CUDA buffer dimensions or stride')
+  const width = cols * x.BYTES_PER_ELEMENT
+  const pitch = rows === 1 ? width : stride * x.BYTES_PER_ELEMENT
+  const view = new Uint8Array(
+    x.buffer,
+    x.byteOffset,
+    length * x.BYTES_PER_ELEMENT,
+  )
+  const buf = allocate(length, precision(x))
   try {
-    return run(buf)
+    const h = ptr(buf)
+    if (!overwrite) check(gpu.gpu_write(h, view.length, width, pitch, view))
+    return run(buf, () =>
+      check(gpu.gpu_read(h, view.length, width, pitch, view)),
+    )
   } finally {
     buf.dispose()
   }
@@ -161,15 +204,37 @@ function vector(
   matching(x, y)
   if (op >= 4) distinct(x, y)
   const scalar = new Float64Array(1)
-  return borrow(x, (a) =>
-    borrow(x === y ? a : y, (b) => {
-      check(
-        gpu.gpu_vector(context(), op, n, alpha, ptr(a), ix, ptr(b), iy, scalar),
-      )
-      if (host(x) && (op === 3 || op === 6)) read(a, x)
-      if (host(y) && op >= 4) read(b, y)
-      return scalar[0]
-    }),
+  return borrow(
+    x,
+    (a, writeX) =>
+      borrow(
+        x === y && ix === iy ? a : y,
+        (b, writeY) => {
+          check(
+            gpu.gpu_vector(
+              context(),
+              op,
+              n,
+              alpha,
+              ptr(a),
+              ix,
+              ptr(b),
+              iy,
+              scalar,
+            ),
+          )
+          if (op === 3 || op === 6) writeX()
+          if (op >= 4) writeY()
+          return scalar[0]
+        },
+        n,
+        1,
+        iy,
+        op === 5,
+      ),
+    n,
+    1,
+    ix,
   )
 }
 function dot<T extends Input>(x: T, y: NoInfer<T>) {
@@ -208,30 +273,47 @@ function rawGemm(
   matching(a, b, c)
   distinct(a, c)
   distinct(b, c)
-  borrow(a, (x) =>
-    borrow(b, (y) =>
-      borrow(c, (z) => {
-        check(
-          gpu.gpu_gemm(
-            context(),
-            ta,
-            tb,
+  borrow(
+    a,
+    (x) =>
+      borrow(
+        b,
+        (y) =>
+          borrow(
+            c,
+            (z, writeC) => {
+              check(
+                gpu.gpu_gemm(
+                  context(),
+                  ta,
+                  tb,
+                  m,
+                  n,
+                  k,
+                  alpha,
+                  ptr(x),
+                  lda,
+                  ptr(y),
+                  ldb,
+                  beta,
+                  ptr(z),
+                  ldc,
+                ),
+              )
+              writeC()
+            },
             m,
             n,
-            k,
-            alpha,
-            ptr(x),
-            lda,
-            ptr(y),
-            ldb,
-            beta,
-            ptr(z),
             ldc,
+            beta === 0,
           ),
-        )
-        if (host(c)) read(z, c)
-      }),
-    ),
+        tb === 112 ? n : k,
+        tb === 112 ? k : n,
+        ldb,
+      ),
+    ta === 112 ? k : m,
+    ta === 112 ? m : k,
+    lda,
   )
 }
 function matmul<T extends Input>(a: T, b: NoInfer<T>, k: number): T {
@@ -282,23 +364,34 @@ function rawGesv(
   distinct(a, b)
   distinct(pivots, a)
   distinct(pivots, b)
-  return borrow(a, (x) =>
-    borrow(b, (y) => {
-      const info = gpu.gpu_gesv(
-        context(),
+  return borrow(
+    a,
+    (x, writeA) =>
+      borrow(
+        b,
+        (y, writeB) => {
+          const info = gpu.gpu_gesv(
+            context(),
+            n,
+            nrhs,
+            ptr(x),
+            lda,
+            pivots,
+            ptr(y),
+            ldb,
+          )
+          if (info < 0) check(info)
+          writeA()
+          if (!info) writeB()
+          return info
+        },
         n,
         nrhs,
-        ptr(x),
-        lda,
-        pivots,
-        ptr(y),
         ldb,
-      )
-      if (info < 0) check(info)
-      read(x, a)
-      read(y, b)
-      return info
-    }),
+      ),
+    n,
+    n,
+    lda,
   )
 }
 function solve<T extends Input>(a: T, b: NoInfer<T>): T {
